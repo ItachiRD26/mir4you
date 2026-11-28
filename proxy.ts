@@ -1,0 +1,49 @@
+import createIntlMiddleware from "next-intl/middleware";
+import { NextResponse, type NextRequest } from "next/server";
+import { routing } from "./i18n/routing";
+import { SESSION_COOKIE_NAME } from "./lib/firebase/session";
+
+const intlMiddleware = createIntlMiddleware(routing);
+
+// El proxy corre en el Edge runtime, que no soporta el Admin SDK de Firebase (necesita
+// APIs de Node). Por eso aca solo chequeamos que exista la cookie (UX rapida: redirige
+// antes de renderizar nada protegido). La verificacion REAL y segura de la cookie
+// (firma, expiracion, revocacion) pasa server-side en cada route/page via
+// getCurrentUser() -- ver lib/firebase/session.ts. Nunca confiar en este proxy como
+// unica barrera de seguridad.
+const PROTECTED_PREFIXES = ["/dashboard", "/buscar", "/analizar", "/favoritos", "/alertas", "/cuenta"];
+
+function stripLocale(pathname: string): string {
+  for (const locale of routing.locales) {
+    if (pathname === `/${locale}`) return "/";
+    if (pathname.startsWith(`/${locale}/`)) return pathname.slice(locale.length + 1);
+  }
+  return pathname;
+}
+
+export function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const pathWithoutLocale = stripLocale(pathname);
+  const isProtected = PROTECTED_PREFIXES.some((p) => pathWithoutLocale.startsWith(p));
+
+  if (isProtected && !request.cookies.has(SESSION_COOKIE_NAME)) {
+    const localeMatch = routing.locales.find(
+      (l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`),
+    );
+    const locale = localeMatch ?? routing.defaultLocale;
+    const loginUrl = new URL(`/${locale}/login`, request.url);
+    loginUrl.searchParams.set("next", pathname);
+    return NextResponse.redirect(loginUrl);
+  }
+
+  return intlMiddleware(request);
+}
+
+// "icon"/"apple-icon" quedan afuera a mano: son archivos de convencion de Next (generan
+// /icon.svg y /apple-icon via app/icon.svg y app/apple-icon.tsx) -- /icon.svg ya escapaba
+// solo por tener punto en la URL, pero /apple-icon no tiene extension en la URL final asi
+// que el middleware lo tomaba como una pagina mas y lo mandaba a redirigir con locale,
+// rompiendo el apple-touch-icon (bug real encontrado 2026-11-20 al agregar estos iconos).
+export const config = {
+  matcher: ["/((?!api|_next|_vercel|icon|apple-icon|favicon.ico|.*\\..*).*)"],
+};

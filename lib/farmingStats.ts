@@ -1,0 +1,46 @@
+// Catalogo de los stats de farmeo/economia que trae nft/character/stats (mismo
+// endpoint y mismo request que usa lib/pvpStats.ts para los stats avanzados de PvP --
+// confirmado en vivo: 16 entradas de esta familia dentro de las 68 totales). Ninguno de
+// estos viene gratis en nft/lists, asi que lib/engine/categories/mineros.ts los pide
+// como opt-in (solo si el usuario elige alguno), igual que PvP con los suyos.
+//
+// A proposito quedan AFUERA los que ya cataloga lib/pvpStats.ts (Precision/Evasion/
+// Crit/amplificadores de daño PvP/control) y los de combate contra monstruos/jefes
+// (Antidemon Power, Monster/Boss ATK DMG Boost, etc) -- esos no son de farmeo/economia.
+export type FarmingStatGroup = "economia" | "velocidad" | "supervivencia" | "progreso";
+
+export interface FarmingStatDef {
+  key: string;
+  apiName: string;
+  group: FarmingStatGroup;
+}
+
+export const FARMING_STAT_DEFS: FarmingStatDef[] = [
+  // economia: cuanto cobre/energia/acero oscuro saca la cuenta de cazar, y que tan
+  // seguido le caen drops (incluyendo los de suerte).
+  { key: "huntingExpBoost", apiName: "Hunting EXP Boost", group: "economia" },
+  { key: "copperGainBoost", apiName: "Hunting Copper Gain Boost", group: "economia" },
+  { key: "energyGainBoost", apiName: "Energy Gain Boost", group: "economia" },
+  { key: "darksteelGainBoost", apiName: "Darksteel Gain Boost", group: "economia" },
+  { key: "dropChanceBoost", apiName: "Drop Chance Boost", group: "economia" },
+  { key: "luckyDropChanceBoost", apiName: "Lucky Drop Chance Boost", group: "economia" },
+  // velocidad: que tan rapido recolecta/mina/excava/abre cajas.
+  { key: "gatheringBoost", apiName: "Gathering Boost", group: "velocidad" },
+  { key: "energyGatheringBoost", apiName: "Energy Gathering Boost", group: "velocidad" },
+  { key: "miningBoost", apiName: "Mining Boost", group: "velocidad" },
+  { key: "boxOpenTimeBoost", apiName: "Box Open Time Boost", group: "velocidad" },
+  // supervivencia: que tan bien aguanta sesiones largas de farmeo sin volver a pueblo.
+  { key: "hpPotionEffectBoost", apiName: "HP Potion Effect Boost", group: "supervivencia" },
+  { key: "mpPotionEffectBoost", apiName: "MP Potion Effect Boost", group: "supervivencia" },
+  { key: "skillHpRecoveryBoost", apiName: "Skill HP Recovery Am't Boost", group: "supervivencia" },
+  // progreso: inversion de mediano/largo plazo (entrenamiento solitario, vigor, orbe de alma).
+  { key: "solitudeTrainingBoost", apiName: "Solitude Training Success Chance Boost", group: "progreso" },
+  { key: "maxVigorBoost", apiName: "Max Vigor Boost (sec)", group: "progreso" },
+  { key: "soulOrbExpBoost", apiName: "Magical Soul Orb Upgrade EXP Boost", group: "progreso" },
+];
+
+export const FARMING_STAT_GROUPS: FarmingStatGroup[] = ["economia", "velocidad", "supervivencia", "progreso"];
+
+export function findFarmingStatDef(key: string): FarmingStatDef | undefined {
+  return FARMING_STAT_DEFS.find((d) => d.key === key);
+}

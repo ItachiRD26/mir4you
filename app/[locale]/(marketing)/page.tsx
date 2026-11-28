@@ -1,0 +1,352 @@
+import Image from "next/image";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import {
+  FavoritesSealIcon,
+  GeneralSealIcon,
+  LegendarySealIcon,
+  MinersSealIcon,
+  PvpSealIcon,
+} from "@/app/MarketingIcons";
+
+// Retratos reales por clase/grado -- confirmado en vivo contra el CDN de MIR4
+// (file.mir4global.com/xdraco-thumb/wallet/wallet_thumb_{clase}_{grado}_0.png devuelve
+// 200 para las 7 clases en uncommon/rare/epic/legendary), no son placeholders.
+function classThumb(className: string, grade: string) {
+  return `https://file.mir4global.com/xdraco-thumb/wallet/wallet_thumb_${className}_${grade}_0.png`;
+}
+
+// La primera entrada es la protagonista del hero (la "tarjeta de legajo" grande); el
+// resto son la cola compacta de la lista debajo, para seguir transmitiendo que esto
+// escanea de forma continua sin volver a una tabla densa de filas iguales.
+const HERO_MATCH = {
+  price: "$31.40",
+  level: "103",
+  power: "241,876",
+  server: "Asia 011",
+  classLabel: "Lancer",
+  grade: "Legendaria",
+  thumb: classThumb("lancer", "legendary"),
+};
+
+const FEED_ITEMS = [
+  { price: "$14.20", level: "Lv. 88", power: "182,400", ago: "2m", thumb: classThumb("warrior", "epic") },
+  { price: "$8.90", level: "Lv. 76", power: "137,552", ago: "11m", thumb: classThumb("sorcerer", "rare") },
+  { price: "$22.00", level: "Lv. 95", power: "191,886", ago: "15m", thumb: classThumb("taoist", "epic") },
+];
+
+const CATEGORY_KEYS = ["inventario", "pvp", "mineros", "legendarios", "favoritos"] as const;
+const CATEGORY_ICONS: Record<(typeof CATEGORY_KEYS)[number], React.ComponentType<{ className?: string }>> = {
+  inventario: GeneralSealIcon,
+  pvp: PvpSealIcon,
+  mineros: MinersSealIcon,
+  legendarios: LegendarySealIcon,
+  favoritos: FavoritesSealIcon,
+};
+
+const STEP_KEYS = ["step1", "step2", "step3"] as const;
+const STAT_KEYS = ["stat1", "stat2", "stat3"] as const;
+const TERM_KEYS = ["term1", "term2", "term3", "term4", "term5", "term6", "term7", "term8"] as const;
+
+// Mismos 3 planes que /cuenta/page.tsx (TIERS) -- mantener ambas listas en sync si se
+// agrega/saca un plan.
+const PLAN_TIERS = [
+  { key: "weekly", badge: null as "mostChosen" | "bestValue" | null },
+  { key: "monthly", badge: "mostChosen" as const },
+  { key: "annual", badge: "bestValue" as const },
+];
+
+export default function LandingPage() {
+  const t = useTranslations("Landing");
+  const tc = useTranslations("Cuenta");
+
+  return (
+    <div>
+      {/* Hero -- fondo con profundidad (scene-depth) en vez del --bg solido plano, mas un
+          watermark gigante y muy tenue del escudo-dragon detras del texto (pedido
+          explicito del dueño: dar mas presencia al nuevo logo dramatico en algun lugar
+          sin saturar). El resto de la pagina se queda plana a proposito. */}
+      <div className="relative overflow-hidden scene-depth">
+        <Image
+          src="/logo/mark-generated.png"
+          alt=""
+          width={960}
+          height={960}
+          aria-hidden
+          className="pointer-events-none absolute -right-40 -top-28 z-0 h-[36rem] w-[36rem] select-none opacity-[0.06] blur-[1px] sm:-right-56 sm:h-[44rem] sm:w-[44rem]"
+        />
+        <section className="relative z-10 mx-auto max-w-6xl px-5 pb-16 pt-14 sm:pt-20">
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1.05fr_1fr]">
+            <div>
+              <div className="flex items-center gap-2 text-sm font-medium text-accent">
+                <span className="h-3 w-0.5 bg-accent" aria-hidden />
+                {t("eyebrow")}
+              </div>
+              <h1 className="mt-4 font-headline text-4xl leading-[1.05] tracking-tight text-text sm:text-5xl lg:text-6xl">
+                {t("heroTitleLine1")}
+                <br />
+                <span className="text-glow-accent text-accent">{t("heroTitleLine2")}</span>
+              </h1>
+              <p className="mt-5 max-w-md text-text-dim">{t("heroSubtitle")}</p>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <Link
+                  href="/register"
+                  className="glow-cta rounded-full bg-accent px-6 py-3 font-medium text-accent-ink transition hover:opacity-90"
+                >
+                  {t("ctaRegister")}
+                </Link>
+                <a
+                  href="#features"
+                  className="rounded-full border border-line px-6 py-3 font-medium text-text transition hover:border-text"
+                >
+                  {t("ctaSecondary")}
+                </a>
+              </div>
+              <p className="mt-3 text-sm text-text-dim">{t("ctaFreeNote")}</p>
+
+            {/* Delta concreto en vez de metrica de vanidad -- el producto es nuevo, no
+                hay "10,000+ usuarios" que mostrar honestamente, pero si hay un numero
+                real sobre lo que hace: cuanto revisa y que tan rapido avisa. */}
+            <div className="mt-9 flex items-center gap-8 border-t border-line pt-6">
+              <div>
+                <p className="font-data text-2xl text-text tabular">{t("heroStatValue")}</p>
+                <p className="mt-0.5 max-w-[14rem] text-xs text-text-dim">{t("heroStatLabel")}</p>
+              </div>
+              <div className="h-9 w-px bg-line" aria-hidden />
+              <div>
+                <p className="font-data text-2xl text-text tabular">{t("heroStatLatencyValue")}</p>
+                <p className="mt-0.5 max-w-[14rem] text-xs text-text-dim">{t("heroStatLatencyLabel")}</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Ancla visual del hero: una tarjeta de cuenta real-feeling, tratada como un
+              legajo de tasacion (jade + oro de "legendary" para el precio) en vez de un
+              mockup generico. Panel oscuro fijo, independiente del tema claro/oscuro del
+              resto del sitio -- es una ventana a la herramienta real. */}
+          <div className="relative">
+            <div className="ledger-settle panel-angular-lg glow-drop-accent overflow-hidden border border-dark-panel-line bg-dark-panel-bg">
+              <div className="scan-sweep" aria-hidden />
+              <div className="relative flex items-center justify-between border-b border-dark-panel-line px-5 py-3.5">
+                <span className="flex items-center gap-2 text-xs font-medium text-accent">
+                  <span className="status-dot--active h-1.5 w-1.5 rounded-full bg-accent" />
+                  {t("scanning")}
+                </span>
+                <span className="font-data text-xs text-dark-panel-text-dim">{t("live")}</span>
+              </div>
+
+              {/* Tarjeta principal -- el "legajo" */}
+              <div className="relative px-5 py-5">
+                <div className="flex items-start gap-4">
+                  <div className="relative flex h-16 w-16 shrink-0 items-center justify-center">
+                    <div
+                      className="absolute h-12 w-12 rounded-md border border-legendary/60"
+                      style={{ transform: "rotate(45deg)" }}
+                    />
+                    <Image
+                      src={HERO_MATCH.thumb}
+                      alt=""
+                      width={40}
+                      height={40}
+                      unoptimized
+                      className="relative h-10 w-10 rounded-full object-cover"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-headline text-lg text-dark-panel-text">
+                        {t("mockup.level")} {HERO_MATCH.level} · {HERO_MATCH.classLabel}
+                      </p>
+                      <span className="rounded border border-legendary/50 bg-legendary-soft px-1.5 py-0.5 text-[10px] font-medium text-legendary">
+                        {HERO_MATCH.grade}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 font-data text-xs text-dark-panel-text-dim">{HERO_MATCH.server}</p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className="font-data text-2xl text-legendary tabular">{HERO_MATCH.price}</p>
+                    <p className="font-data text-[11px] text-dark-panel-text-dim tabular">
+                      {t("mockup.power")} {HERO_MATCH.power}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Cola compacta -- sigue transmitiendo escaneo continuo sin repetir la
+                  misma jerarquia visual que la tarjeta principal */}
+              <div className="relative border-t border-dark-panel-line px-5 py-3">
+                <p className="text-[11px] text-dark-panel-text-dim">{t("moreMatches")}</p>
+                <ul className="mt-2 divide-y divide-dark-panel-line">
+                  {FEED_ITEMS.map((item) => (
+                    <li key={item.price} className="flex items-center gap-3 py-2 text-xs">
+                      <Image
+                        src={item.thumb}
+                        alt=""
+                        width={22}
+                        height={22}
+                        unoptimized
+                        className="h-[22px] w-[22px] shrink-0 rounded-full border border-dark-panel-line object-cover"
+                      />
+                      <span className="w-14 font-data text-dark-panel-text-dim tabular">{item.level}</span>
+                      <span className="flex-1 font-data text-dark-panel-text-dim tabular">{item.power}</span>
+                      <span className="font-data text-dark-panel-text tabular">{item.price}</span>
+                      <span className="w-6 text-right font-data text-[10px] text-dark-panel-text-dim">{item.ago}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <div className="ledger-settle panel-angular-sm absolute -bottom-5 right-4 flex items-center gap-2 border border-dark-panel-line bg-dark-panel-bg px-4 py-3 shadow-lg sm:right-8">
+              <span className="h-2 w-2 shrink-0 rounded-full bg-accent" />
+              <div className="text-xs">
+                <p className="font-medium text-dark-panel-text">{t("newMatch")}</p>
+                <p className="font-data text-dark-panel-text-dim">
+                  {t("mockup.level")} {HERO_MATCH.level} · {HERO_MATCH.power} · {HERO_MATCH.price}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+        </section>
+      </div>
+
+      {/* Tira de estadisticas -- hechos del producto, no prueba social inventada */}
+      <section className="mx-auto max-w-6xl px-5 py-10">
+        <div className="grid grid-cols-1 gap-6 border-y border-line py-8 sm:grid-cols-3">
+          {STAT_KEYS.map((key) => (
+            <div key={key}>
+              <p className="font-headline text-3xl text-text">{t(`${key}Value`)}</p>
+              <p className="mt-1 text-sm text-text-dim">{t(`${key}Label`)}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Categorias */}
+      <section id="features" className="mx-auto max-w-6xl px-5 py-16">
+        <h2 className="font-headline text-2xl tracking-tight text-text sm:text-3xl">{t("categoriesTitle")}</h2>
+        <p className="mt-2 max-w-xl text-sm text-text-dim">{t("categoriesSubtitle")}</p>
+        <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {CATEGORY_KEYS.map((key) => {
+            const Icon = CATEGORY_ICONS[key];
+            return (
+              <Link
+                key={key}
+                href="/register"
+                className="group panel-angular-sm flex flex-col gap-3 border border-line bg-surface px-6 py-6 transition hover:border-accent/40 hover:glow-drop-accent"
+              >
+                <Icon className="h-9 w-9 text-accent drop-shadow-[0_0_6px_var(--glow-accent)]" />
+                <h3 className="font-headline text-lg text-text">{t(`cat.${key}.label`)}</h3>
+                <p className="text-sm text-text-dim">{t(`cat.${key}.description`)}</p>
+                <span className="mt-1 flex items-center gap-1.5 text-xs font-medium text-accent opacity-0 transition group-hover:opacity-100">
+                  {t(`cat.${key}.readout`)}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Vocabulario del juego -- ancla la herramienta en MIR4 especificamente, en vez
+          de un dashboard de filtros generico */}
+      <section className="mx-auto max-w-6xl px-5 py-16">
+        <div className="panel-angular-sm border border-line bg-surface px-6 py-10 sm:px-10">
+          <h2 className="max-w-lg font-headline text-2xl tracking-tight text-text sm:text-3xl">{t("vernacularTitle")}</h2>
+          <p className="mt-2 max-w-lg text-sm text-text-dim">{t("vernacularSubtitle")}</p>
+          <div className="mt-7 flex flex-wrap gap-2.5">
+            {TERM_KEYS.map((key) => (
+              <span
+                key={key}
+                className="rounded-full border border-legendary/40 bg-legendary-soft px-3.5 py-1.5 font-data text-sm text-legendary"
+              >
+                {t(key)}
+              </span>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Como funciona -- es una secuencia real de 3 pasos, la numeracion esta
+          justificada (no es un adorno), asi que se mantiene */}
+      <section id="how-it-works" className="mx-auto max-w-6xl px-5 py-16">
+        <h2 className="max-w-lg font-headline text-2xl tracking-tight text-text sm:text-3xl">{t("howItWorksTitle")}</h2>
+        <div className="relative mt-10 grid grid-cols-1 gap-8 sm:grid-cols-3">
+          <div className="absolute top-[0.9rem] left-0 right-0 hidden h-px bg-line sm:block" aria-hidden />
+          {STEP_KEYS.map((key, i) => (
+            <div key={key} className="relative">
+              <span className="relative inline-flex h-8 w-8 items-center justify-center rounded-full border border-accent bg-bg font-data text-sm text-accent">
+                {i + 1}
+              </span>
+              <h3 className="mt-3 font-headline text-lg text-text">{t(`${key}Title`)}</h3>
+              <p className="mt-1.5 text-sm text-text-dim">{t(`${key}Body`)}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Precio -- los 3 planes (semanal/mensual/anual), mismo contenido que /cuenta
+          (namespace Cuenta reusado aca para no duplicar 24 strings x 3 idiomas). Antes
+          la landing solo mostraba el mensual, lo cual era inconsistente con /cuenta --
+          reporte del dueño (nov 2026). Las tarjetas son informativas (sin boton propio);
+          la accion real sigue siendo un solo CTA de registro debajo, como ya era. */}
+      <section id="pricing" className="mx-auto max-w-6xl px-5 pb-20">
+        <div className="panel-angular-lg glow-drop-accent bg-dark-panel-bg px-6 py-10 sm:px-10">
+          <div>
+            <h2 className="font-headline text-2xl tracking-tight text-dark-panel-text sm:text-3xl">{t("pricingTitle")}</h2>
+            <p className="mt-2 max-w-md text-sm text-dark-panel-text-dim">{t("pricingSubtitle")}</p>
+          </div>
+
+          <div className="mt-7 grid grid-cols-1 gap-4 border-t border-dark-panel-line pt-7 sm:grid-cols-3">
+            {PLAN_TIERS.map(({ key, badge }) => (
+              <div key={key} className="relative">
+                {badge && (
+                  <span className="glow-cta absolute -top-3 left-5 z-10 rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-ink">
+                    {tc(`plan${badge === "mostChosen" ? "MostChosen" : "BestValue"}`)}
+                  </span>
+                )}
+                <div
+                  className={`panel-angular-sm flex h-full flex-col border px-5 py-5 ${
+                    badge ? "border-accent bg-accent-soft glow-drop-accent" : "border-dark-panel-line bg-dark-panel-surface"
+                  }`}
+                >
+                  <h3 className="font-headline text-base tracking-tight text-dark-panel-text">{tc(`${key}Name`)}</h3>
+                  <p className="mt-1 text-xs text-dark-panel-text-dim">{tc(`${key}Tagline`)}</p>
+                  <div className="mt-3 flex items-baseline gap-1">
+                    <span className="text-glow-legendary font-data text-2xl text-legendary tabular">{tc(`${key}Price`)}</span>
+                    <span className="text-xs text-dark-panel-text-dim">{tc(`${key}Period`)}</span>
+                  </div>
+                  {key === "annual" && <p className="mt-1 text-xs text-dark-panel-text-dim">{tc("annualNote")}</p>}
+
+                  <ul className="mt-4 flex flex-1 flex-col gap-1.5 border-t border-dark-panel-line pt-4 text-xs text-dark-panel-text-dim">
+                    <li className="flex items-start gap-2">
+                      <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-accent" />
+                      {tc(`${key}Feature1`)}
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-accent" />
+                      {tc(`${key}Feature2`)}
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-accent" />
+                      {tc(`${key}Feature3`)}
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-7 flex flex-wrap items-center gap-4 border-t border-dark-panel-line pt-6">
+            <Link
+              href="/register"
+              className="glow-cta inline-flex rounded-full bg-accent px-6 py-3 font-medium text-accent-ink transition hover:opacity-90"
+            >
+              {t("ctaStart")}
+            </Link>
+            <p className="text-xs text-dark-panel-text-dim">{t("pricingNote")}</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

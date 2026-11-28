@@ -1,0 +1,29 @@
+{
+  "levelMin": 1,
+  "levelMax": 180,
+  "classId": 0,
+  "region": "",
+  "minPriceUsd": 7,
+  "maxPriceUsd": 200,
+  "minPowerScore": 0,
+  "minSlotsUsed": 10,
+  "itemFilters": [
+    {
+      "presetId": "forsaken-badge",
+      "customSearchTerm": "",
+      "minQuantity": 1,
+      "onlyTradeable": false
+    }
+  ],
+  "matchMode": "any",
+  "targetGrades": [
+    "4"
+  ],
+  "resourceEnabled": false,
+  "resourceType": "acientcoins",
+  "resourceMin": 2000000,
+  "cycleMinutes": 100,
+  "maxDetailPerCycle": 500,
+  "detailPauseMs": 800,
+  "wemixFallbackUsd": 0.26
+}

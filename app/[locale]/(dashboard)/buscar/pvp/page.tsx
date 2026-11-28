@@ -1,0 +1,806 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  AccountAvatar,
+  ArrowRightIcon,
+  CLASS_LABELS,
+  CompactField,
+  CompactMatchRow,
+  ExternalLinkIcon,
+  FilterTabs,
+  ItemSlot,
+  LockIcon,
+  MoreFiltersDisclosure,
+  PowerIcon,
+  SearchIcon,
+  SlidersIcon,
+  StopIcon,
+  UsersIcon,
+} from "@/app/shared";
+import { Link } from "@/i18n/navigation";
+import FavoriteButton from "@/app/FavoriteButton";
+import ResultsList from "@/app/ResultsList";
+import { useSubscribed } from "@/app/SubscriptionContext";
+import { CLASS_OPTIONS, REGION_OPTIONS } from "@/lib/presets";
+import { ADVANCED_STAT_DEFS, ADVANCED_STAT_GROUPS } from "@/lib/pvpStats";
+import type { CombatStats, GearPiece, PotentialInfo } from "@/lib/types";
+import { AdvancedStatPicker } from "@/app/AdvancedStatPicker";
+
+interface AdvancedStatFilterField {
+  key: string;
+  min: number;
+}
+
+interface PvpCriteriaFields {
+  levelMin: number;
+  levelMax: number;
+  classId: number;
+  region: string;
+  minPriceUsd: number;
+  maxPriceUsd: number;
+  minPowerScore: number;
+  minHp: number;
+  minMp: number;
+  minPhysAtk: number;
+  minSpellAtk: number;
+  minPhysDef: number;
+  minSpellDef: number;
+  minPvpPotential: number;
+  minCodex: number;
+  advancedStatFilters: AdvancedStatFilterField[];
+}
+
+interface PvpMatch {
+  id: string;
+  url: string;
+  nivel: number;
+  clase: number;
+  servidor: string;
+  precio_usd: number;
+  poder: number;
+  stats: CombatStats;
+  potential: PotentialInfo;
+  codexTotal: number;
+  advancedStats: Record<string, number>;
+  equipo: GearPiece[];
+}
+
+const DEFAULT_FIELDS: PvpCriteriaFields = {
+  levelMin: 1,
+  levelMax: 200,
+  classId: 0,
+  region: "",
+  minPriceUsd: 5,
+  maxPriceUsd: 100,
+  minPowerScore: 100000,
+  minHp: 0,
+  minMp: 0,
+  minPhysAtk: 0,
+  minSpellAtk: 0,
+  minPhysDef: 0,
+  minSpellDef: 0,
+  minPvpPotential: 0,
+  minCodex: 0,
+  advancedStatFilters: [],
+};
+
+const PRESETS: Record<string, Partial<PvpCriteriaFields>> = {
+  duelist: { minPowerScore: 300000, minPvpPotential: 150 },
+  survivor: { minHp: 150000, minPhysDef: 8000, minSpellDef: 8000 },
+  highDamage: { minPhysAtk: 6000, minSpellAtk: 6000 },
+};
+
+// Los 4 de los 26 stats avanzados que mas probablemente le importan a alguien buscando
+// PvP sin saber el catalogo completo de memoria. Quedan como chips de un solo click,
+// fuera del picker completo (que tiene los 26 y se queda colapsado).
+const QUICK_ADVANCED_STAT_KEYS = ["crit", "critDmgBoost", "pvpDmgBoost", "stunResist"];
+
+function ChipRow({
+  label,
+  options,
+  activeCode,
+  onSelect,
+}: {
+  label: string;
+  options: { code: string | number; label: string; title?: string }[];
+  activeCode: string | number;
+  onSelect: (code: string | number) => void;
+}) {
+  return (
+    <div className="flex min-w-0 items-center gap-2">
+      <span className="shrink-0 text-[11px] text-text-dim">{label}</span>
+      <div className="flex min-w-0 gap-1.5 overflow-x-auto pb-0.5">
+        {options.map((o) => {
+          const active = activeCode === o.code;
+          return (
+            <button
+              key={o.code}
+              type="button"
+              title={o.title}
+              onClick={() => onSelect(o.code)}
+              className={`shrink-0 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs transition ${
+                active
+                  ? "border-accent bg-accent-soft text-accent"
+                  : "border-line text-text-dim hover:border-accent hover:text-accent"
+              }`}
+            >
+              {o.label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// Acceso rapido a un puñado de los 26 stats avanzados, para el usuario que "no sabe lo
+// que busca" y solo quiere tildar un par de cosas conocidas (critico, aturdir, etc) sin
+// entrar al picker completo de 26 items con buscador. El picker completo sigue abierto
+// abajo (colapsado) para el usuario que si sabe exactamente que stat quiere.
+function QuickStatChip({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={`shrink-0 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs transition ${
+        active ? "border-accent bg-accent text-accent-ink" : "border-line text-text-dim hover:border-accent hover:text-accent"
+      }`}
+    >
+      {label}
+    </button>
+  );
+}
+
+function PotentialBar({ value, max, label }: { value: number; max: number; label: string }) {
+  const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0;
+  return (
+    <div className="flex flex-col gap-1">
+      <div className="flex items-center justify-between text-xs text-text-dim">
+        <span>{label}</span>
+        <span className="font-data tabular">
+          {value}/{max}
+        </span>
+      </div>
+      <div className="h-1.5 w-full overflow-hidden rounded-full bg-line">
+        <div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
+      </div>
+    </div>
+  );
+}
+
+function StatCell({ icon, label, value }: { icon?: React.ReactNode; label: string; value: string }) {
+  return (
+    <div className="flex flex-col items-start gap-0.5">
+      <span className="flex items-center gap-1 text-[11px] text-text-dim">
+        {icon}
+        {label}
+      </span>
+      <span className="font-data text-text tabular">{value}</span>
+    </div>
+  );
+}
+
+function PvpResultCard({ m, t }: { m: PvpMatch; t: ReturnType<typeof useTranslations> }) {
+  const advEntries = Object.entries(m.advancedStats);
+  const classLabel = CLASS_LABELS[m.clase] ?? m.clase;
+  return (
+    <div className="flex flex-col gap-3 rounded-xl border border-line bg-bg p-4 transition hover:border-accent/50">
+      <div className="flex flex-wrap items-center gap-3">
+        <AccountAvatar clase={m.clase} size={52} />
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-medium text-text">
+            {t("levelAbbrev")} {m.nivel} · {classLabel}
+          </p>
+          <p className="text-xs text-text-dim">{m.servidor || "—"}</p>
+        </div>
+        <div className="flex shrink-0 items-center gap-3">
+          <p className="font-data text-lg text-accent tabular">${m.precio_usd.toFixed(2)}</p>
+          <div className="flex items-center gap-2">
+            <FavoriteButton listingSeq={m.id} url={m.url} nivel={m.nivel} clase={m.clase} servidor={m.servidor} precioUsd={m.precio_usd} />
+            <a
+              href={m.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 rounded-lg border border-accent bg-accent-soft px-3 py-1.5 text-xs font-medium text-accent transition hover:bg-accent hover:text-accent-ink"
+            >
+              {t("viewAccount")}
+              <ExternalLinkIcon />
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {m.equipo.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {m.equipo.slice(0, 7).map((g, i) => (
+            <ItemSlot key={`${m.id}-gear-${i}`} iconUrl={g.icono} label={g.nombre} grade={g.grado} />
+          ))}
+        </div>
+      )}
+
+      <div className="grid grid-cols-3 gap-3 border-t border-line pt-3 sm:grid-cols-6">
+        <StatCell icon={<PowerIcon />} label={t("colPower")} value={m.poder.toLocaleString("es")} />
+        <StatCell label={t("physAtk")} value={m.stats.physAtk.toLocaleString("es")} />
+        <StatCell label={t("spellAtk")} value={m.stats.spellAtk.toLocaleString("es")} />
+        <StatCell label={t("physDef")} value={m.stats.physDef.toLocaleString("es")} />
+        <StatCell label={t("spellDef")} value={m.stats.spellDef.toLocaleString("es")} />
+        <StatCell label={t("chipCodex")} value={String(m.codexTotal)} />
+      </div>
+
+      <div className="border-t border-line pt-3 sm:w-1/3">
+        <PotentialBar value={m.potential.pvp} max={m.potential.pvpMax || 294} label={t("pvpPotentialLabel")} />
+      </div>
+
+      {advEntries.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 border-t border-line pt-3">
+          {advEntries.map(([key, value]) => (
+            <span key={key} className="rounded-full border border-line bg-surface px-2.5 py-1 text-xs text-text-dim">
+              {t(`stat.${key}`)}: <span className="font-data text-text tabular">{value}</span>
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function BuscarPvpPage() {
+  const t = useTranslations("BuscarPvp");
+  const tp = useTranslations("Presets");
+  const subscribed = useSubscribed();
+  const [fields, setFields] = useState<PvpCriteriaFields>(DEFAULT_FIELDS);
+  const [searching, setSearching] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [paywalled, setPaywalled] = useState(false);
+  const [matches, setMatches] = useState<PvpMatch[] | null>(null);
+  const [searchMeta, setSearchMeta] = useState<{ candidatesFound: number; checked: number } | null>(null);
+  const [filtersOpen, setFiltersOpen] = useState(true);
+  const [secondaryTab, setSecondaryTab] = useState<"classRegion" | "combat">("classRegion");
+  const [relaxed, setRelaxed] = useState(false);
+  const [cancelled, setCancelled] = useState(false);
+  const abortControllerRef = useRef<AbortController | null>(null);
+
+  // Recupera el ultimo set de filtros que el usuario uso en esta categoria (atado a su
+  // cuenta, no al navegador) para que no tenga que volver a armarlo cada vez que entra.
+  useEffect(() => {
+    fetch("/api/search-filters/pvp", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data: { criteria: Partial<PvpCriteriaFields> | null }) => {
+        if (data.criteria) {
+          setFields((prev) => ({ ...prev, ...data.criteria }));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  function update<K extends keyof PvpCriteriaFields>(key: K, value: PvpCriteriaFields[K]) {
+    setFields((prev) => ({ ...prev, [key]: value }));
+  }
+
+  function applyPreset(key: keyof typeof PRESETS) {
+    setFields((prev) => ({ ...prev, ...PRESETS[key] }));
+  }
+
+  function toggleAdvancedStat(key: string) {
+    setFields((prev) => {
+      const exists = prev.advancedStatFilters.some((f) => f.key === key);
+      const advancedStatFilters = exists
+        ? prev.advancedStatFilters.filter((f) => f.key !== key)
+        : [...prev.advancedStatFilters, { key, min: 0 }];
+      return { ...prev, advancedStatFilters };
+    });
+  }
+
+  function updateAdvancedStat(key: string, min: number) {
+    setFields((prev) => ({
+      ...prev,
+      advancedStatFilters: prev.advancedStatFilters.map((f) => (f.key === key ? { ...f, min } : f)),
+    }));
+  }
+
+  function clearFilters() {
+    setFields(DEFAULT_FIELDS);
+    setMatches(null);
+    setSearchMeta(null);
+    setFiltersOpen(true);
+  }
+
+  async function runSearch(overrides?: Partial<PvpCriteriaFields>) {
+    const toSubmit = overrides ? { ...fields, ...overrides } : fields;
+    if (overrides) setFields(toSubmit);
+    setSearching(true);
+    setError(null);
+    setCancelled(false);
+    setPaywalled(false);
+    fetch("/api/search-filters/pvp", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(toSubmit),
+    }).catch(() => {});
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+    try {
+      const res = await fetch("/api/search/pvp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...toSubmit, wemixFallbackUsd: 0.26 }),
+        signal: controller.signal,
+      });
+      const data = await res.json();
+      if (res.status === 402) {
+        setPaywalled(true);
+        return;
+      }
+      if (!res.ok) throw new Error(data.error ?? t("errorGeneric"));
+      setMatches(data.matches);
+      setSearchMeta({ candidatesFound: data.candidatesFound, checked: data.checked });
+      setFiltersOpen(false);
+      setRelaxed(!!overrides);
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") {
+        setCancelled(true);
+      } else {
+        setError(err instanceof Error ? err.message : String(err));
+      }
+    } finally {
+      setSearching(false);
+      abortControllerRef.current = null;
+    }
+  }
+
+  function stopSearch() {
+    abortControllerRef.current?.abort();
+  }
+
+  function seeSimilar() {
+    const factor = 0.7;
+    runSearch({
+      maxPriceUsd: Math.round(fields.maxPriceUsd * 1.5),
+      minPowerScore: Math.floor(fields.minPowerScore * factor),
+      minHp: Math.floor(fields.minHp * factor),
+      minMp: Math.floor(fields.minMp * factor),
+      minPhysAtk: Math.floor(fields.minPhysAtk * factor),
+      minSpellAtk: Math.floor(fields.minSpellAtk * factor),
+      minPhysDef: Math.floor(fields.minPhysDef * factor),
+      minSpellDef: Math.floor(fields.minSpellDef * factor),
+      minPvpPotential: Math.floor(fields.minPvpPotential * factor),
+      minCodex: Math.floor(fields.minCodex * factor),
+      advancedStatFilters: fields.advancedStatFilters.map((f) => ({ ...f, min: Math.floor(f.min * factor) })),
+    });
+  }
+
+  const intFormat = (n: number) => n.toLocaleString("es");
+
+  const activeCriteria = useMemo(() => {
+    const chips: { key: string; label: string; onRemove: () => void }[] = [];
+    if (fields.minPriceUsd !== DEFAULT_FIELDS.minPriceUsd || fields.maxPriceUsd !== DEFAULT_FIELDS.maxPriceUsd) {
+      chips.push({
+        key: "price",
+        label: `${t("chipPrice")}: $${fields.minPriceUsd} - $${fields.maxPriceUsd}`,
+        onRemove: () => setFields((p) => ({ ...p, minPriceUsd: DEFAULT_FIELDS.minPriceUsd, maxPriceUsd: DEFAULT_FIELDS.maxPriceUsd })),
+      });
+    }
+    if (fields.levelMin !== DEFAULT_FIELDS.levelMin || fields.levelMax !== DEFAULT_FIELDS.levelMax) {
+      chips.push({
+        key: "level",
+        label: `${t("chipLevel")}: ${fields.levelMin} - ${fields.levelMax}`,
+        onRemove: () => setFields((p) => ({ ...p, levelMin: DEFAULT_FIELDS.levelMin, levelMax: DEFAULT_FIELDS.levelMax })),
+      });
+    }
+    if (fields.minPowerScore !== DEFAULT_FIELDS.minPowerScore) {
+      chips.push({
+        key: "power",
+        label: `${t("chipPower")}: ${intFormat(fields.minPowerScore)}+`,
+        onRemove: () => setFields((p) => ({ ...p, minPowerScore: DEFAULT_FIELDS.minPowerScore })),
+      });
+    }
+    if (fields.classId !== 0) {
+      chips.push({
+        key: "class",
+        label: `${t("chipClass")}: ${CLASS_LABELS[fields.classId] ?? fields.classId}`,
+        onRemove: () => setFields((p) => ({ ...p, classId: 0 })),
+      });
+    }
+    if (fields.region) {
+      chips.push({
+        key: "region",
+        label: `${t("chipRegion")}: ${fields.region}`,
+        onRemove: () => setFields((p) => ({ ...p, region: "" })),
+      });
+    }
+    const statFields: { key: string; chipKey: string; field: "minHp" | "minMp" | "minPhysAtk" | "minSpellAtk" | "minPhysDef" | "minSpellDef" }[] = [
+      { key: "hp", chipKey: "chipHp", field: "minHp" },
+      { key: "mp", chipKey: "chipMp", field: "minMp" },
+      { key: "physAtk", chipKey: "chipPhysAtk", field: "minPhysAtk" },
+      { key: "spellAtk", chipKey: "chipSpellAtk", field: "minSpellAtk" },
+      { key: "physDef", chipKey: "chipPhysDef", field: "minPhysDef" },
+      { key: "spellDef", chipKey: "chipSpellDef", field: "minSpellDef" },
+    ];
+    for (const { key, chipKey, field } of statFields) {
+      if (fields[field] > 0) {
+        chips.push({
+          key,
+          label: `${t(chipKey)}: ${intFormat(fields[field])}+`,
+          onRemove: () => setFields((p) => ({ ...p, [field]: 0 })),
+        });
+      }
+    }
+    if (fields.minPvpPotential > 0) {
+      chips.push({
+        key: "potential",
+        label: `${t("chipPotential")}: ${fields.minPvpPotential}+`,
+        onRemove: () => setFields((p) => ({ ...p, minPvpPotential: 0 })),
+      });
+    }
+    if (fields.minCodex > 0) {
+      chips.push({
+        key: "codex",
+        label: `${t("chipCodex")}: ${fields.minCodex}+`,
+        onRemove: () => setFields((p) => ({ ...p, minCodex: 0 })),
+      });
+    }
+    for (const filter of fields.advancedStatFilters) {
+      if (filter.min > 0) {
+        chips.push({
+          key: `adv-${filter.key}`,
+          label: `${t(`stat.${filter.key}`)}: ${intFormat(filter.min)}+`,
+          onRemove: () => toggleAdvancedStat(filter.key),
+        });
+      }
+    }
+    return chips;
+  }, [fields, t]);
+
+  const classChipOptions = CLASS_OPTIONS.map((c) => ({
+    code: c.code,
+    label: c.code === 0 ? tp("classesAll") : c.label,
+  }));
+  const regionChipOptions = REGION_OPTIONS.map((r) => {
+    const label = r.code === "" ? tp("regionsAll") : tp.has(`regions.${r.code}`) ? tp(`regions.${r.code}`) : r.label;
+    return { code: r.code, label: r.code || label, title: label };
+  });
+
+  return (
+    <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-5 py-6 sm:py-8">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs text-text-dim">{t("presetsLabel")}</span>
+            <button
+              type="button"
+              onClick={() => applyPreset("duelist")}
+              className="rounded-full border border-line px-2.5 py-1 text-xs text-text-dim transition hover:border-accent hover:text-accent"
+            >
+              {t("presetDuelist")}
+            </button>
+            <button
+              type="button"
+              onClick={() => applyPreset("survivor")}
+              className="rounded-full border border-line px-2.5 py-1 text-xs text-text-dim transition hover:border-accent hover:text-accent"
+            >
+              {t("presetSurvivor")}
+            </button>
+            <button
+              type="button"
+              onClick={() => applyPreset("highDamage")}
+              className="rounded-full border border-line px-2.5 py-1 text-xs text-text-dim transition hover:border-accent hover:text-accent"
+            >
+              {t("presetHighDamage")}
+            </button>
+          </div>
+
+          {filtersOpen ? (
+            <section className="rounded-2xl border border-line bg-surface px-5 py-5">
+              <h2 className="flex items-center gap-2 font-display text-base text-text">
+                <SlidersIcon className="h-4.5 w-4.5 text-accent" />
+                {t("filtersTitle")}
+              </h2>
+
+              <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+                <CompactField label={t("minPrice")} value={fields.minPriceUsd} onChange={(v) => update("minPriceUsd", v)} prefix="$" />
+                <CompactField label={t("maxPrice")} value={fields.maxPriceUsd} onChange={(v) => update("maxPriceUsd", v)} prefix="$" />
+                <CompactField label={t("minPower")} value={fields.minPowerScore} onChange={(v) => update("minPowerScore", v)} />
+                <CompactField label={t("minLevel")} value={fields.levelMin} onChange={(v) => update("levelMin", v)} />
+                <CompactField label={t("maxLevel")} value={fields.levelMax} onChange={(v) => update("levelMax", v)} />
+              </div>
+
+              {/* Lo que de verdad distingue una busqueda de PvP de otra: los stats
+                  avanzados. Es lo primero despues de los esenciales (precio/nivel/poder),
+                  no lo ultimo despues de clase/region/combate -- y arranca abierto con
+                  acento, igual que ya hacen Conquista en Mineros y crafteo en
+                  Legendarios, en vez de ser un acordeon gris mas entre varios iguales. */}
+              <div className="mt-3 flex flex-col gap-1.5">
+                <span className="text-[11px] text-text-dim">{t("advancedQuickLabel")}</span>
+                <div className="flex flex-wrap gap-1.5">
+                  {QUICK_ADVANCED_STAT_KEYS.map((key) => (
+                    <QuickStatChip
+                      key={key}
+                      label={t(`stat.${key}`)}
+                      active={fields.advancedStatFilters.some((f) => f.key === key)}
+                      onClick={() => toggleAdvancedStat(key)}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <AdvancedStatPicker
+                t={t}
+                statDefs={ADVANCED_STAT_DEFS}
+                groups={ADVANCED_STAT_GROUPS}
+                filters={fields.advancedStatFilters}
+                onToggle={toggleAdvancedStat}
+                onUpdateMin={updateAdvancedStat}
+                defaultOpen
+              />
+
+              {/* Todo lo demas (clase/region, stats de combate base, potencial/codex) es
+                  secundario para un flipper de PvP -- un solo acordeon discreto con
+                  pestañas adentro, en vez de 2-3 secciones con el mismo peso visual que
+                  el filtro principal de arriba. */}
+              <MoreFiltersDisclosure
+                label={t("moreFiltersLabel")}
+                badge={
+                  (fields.classId !== 0 ? 1 : 0) +
+                  (fields.region ? 1 : 0) +
+                  [fields.minHp, fields.minMp, fields.minPhysAtk, fields.minSpellAtk, fields.minPhysDef, fields.minSpellDef, fields.minPvpPotential, fields.minCodex].filter(
+                    (v) => v > 0,
+                  ).length || undefined
+                }
+              >
+                <FilterTabs
+                  tabs={[
+                    {
+                      key: "classRegion",
+                      label: t("tabClassRegion"),
+                      badge: (fields.classId !== 0 ? 1 : 0) + (fields.region ? 1 : 0) || undefined,
+                    },
+                    {
+                      key: "combat",
+                      label: t("tabCombatPotential"),
+                      badge:
+                        [fields.minHp, fields.minMp, fields.minPhysAtk, fields.minSpellAtk, fields.minPhysDef, fields.minSpellDef, fields.minPvpPotential, fields.minCodex].filter(
+                          (v) => v > 0,
+                        ).length || undefined,
+                    },
+                  ]}
+                  active={secondaryTab}
+                  onChange={(k) => setSecondaryTab(k as "classRegion" | "combat")}
+                />
+
+                {secondaryTab === "classRegion" ? (
+                  <div className="flex flex-col gap-2.5">
+                    <ChipRow label={t("classLabel")} options={classChipOptions} activeCode={fields.classId} onSelect={(c) => update("classId", c as number)} />
+                    <ChipRow label={t("regionLabel")} options={regionChipOptions} activeCode={fields.region} onSelect={(c) => update("region", c as string)} />
+                  </div>
+                ) : (
+                  <div className="flex flex-col gap-3">
+                    <p className="text-xs text-text-dim">{t("combatSectionHint")}</p>
+                    <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+                      <CompactField label={t("hp")} value={fields.minHp} onChange={(v) => update("minHp", v)} />
+                      <CompactField label={t("mp")} value={fields.minMp} onChange={(v) => update("minMp", v)} />
+                      <CompactField label={t("physAtk")} value={fields.minPhysAtk} onChange={(v) => update("minPhysAtk", v)} />
+                      <CompactField label={t("spellAtk")} value={fields.minSpellAtk} onChange={(v) => update("minSpellAtk", v)} />
+                      <CompactField label={t("physDef")} value={fields.minPhysDef} onChange={(v) => update("minPhysDef", v)} />
+                      <CompactField label={t("spellDef")} value={fields.minSpellDef} onChange={(v) => update("minSpellDef", v)} />
+                    </div>
+                    <div className="grid grid-cols-2 gap-2.5 sm:w-1/2">
+                      <CompactField label={t("minPvpPotential")} value={fields.minPvpPotential} onChange={(v) => update("minPvpPotential", v)} />
+                      <CompactField label={t("minCodex")} value={fields.minCodex} onChange={(v) => update("minCodex", v)} />
+                    </div>
+                  </div>
+                )}
+              </MoreFiltersDisclosure>
+
+              <div className="mt-4 flex flex-col gap-3 border-t border-line pt-4">
+                <div className="flex items-center gap-2">
+                  {!subscribed ? (
+                    <button
+                      type="button"
+                      onClick={() => setPaywalled(true)}
+                      title={t("needsPremiumTooltip")}
+                      className="flex flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-line bg-bg px-5 py-3 text-sm font-semibold text-text-dim opacity-60 transition hover:opacity-80"
+                    >
+                      <LockIcon />
+                      {t("needsPremiumButton")}
+                    </button>
+                  ) : searching ? (
+                    <button
+                      type="button"
+                      onClick={stopSearch}
+                      className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-epic bg-epic-soft px-5 py-3 text-sm font-semibold text-epic transition hover:bg-epic hover:text-bg"
+                    >
+                      <StopIcon />
+                      {t("stopSearch")}
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => runSearch()}
+                      className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-accent-ink transition hover:brightness-110"
+                    >
+                      <SearchIcon className="shrink-0" />
+                      {t("search")}
+                      <ArrowRightIcon />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={clearFilters}
+                    disabled={searching}
+                    className="shrink-0 rounded-xl border border-line px-4 py-3 text-sm text-text-dim transition hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {t("clearFilters")}
+                  </button>
+                </div>
+                {searching && <span className="text-center text-xs text-text-dim">{t("searchingHint")}</span>}
+                {cancelled && !searching && <span className="text-center text-xs text-text-dim">{t("searchCancelled")}</span>}
+                {error && (
+                  <div className="flex flex-wrap items-center justify-center gap-2 text-center text-sm text-epic">
+                    {error}
+                    <button
+                      type="button"
+                      onClick={() => runSearch()}
+                      disabled={searching}
+                      className="rounded-full border border-epic px-3 py-1 text-xs text-epic transition hover:bg-epic hover:text-bg disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {t("retrySearch")}
+                    </button>
+                  </div>
+                )}
+              </div>
+            </section>
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-6 py-4">
+              <span className="text-sm text-text-dim">{t("filtersTitle")}</span>
+              <button
+                type="button"
+                onClick={() => setFiltersOpen(true)}
+                className="rounded-full border border-line px-4 py-1.5 text-sm text-text transition hover:border-accent hover:text-accent"
+              >
+                {t("editFilters")}
+              </button>
+            </div>
+          )}
+        </div>
+
+        <div className="flex flex-col gap-4 lg:sticky lg:top-20">
+          <section className="rounded-2xl border border-line bg-surface px-5 py-5">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-sm text-text">{t("activeCriteriaTitle")}</h2>
+              {activeCriteria.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setFields((p) => ({ ...DEFAULT_FIELDS, classId: p.classId, region: p.region }))}
+                  className="text-xs text-text-dim transition hover:text-epic"
+                >
+                  {t("clearAll")}
+                </button>
+              )}
+            </div>
+            {activeCriteria.length === 0 ? (
+              <p className="mt-3 text-xs text-text-dim">{t("noActiveCriteria")}</p>
+            ) : (
+              <div className="mt-3 flex flex-col gap-2">
+                {activeCriteria.map((chip) => (
+                  <span
+                    key={chip.key}
+                    className="flex items-center justify-between gap-2 rounded-lg border border-line bg-bg px-3 py-1.5 text-xs text-text"
+                  >
+                    {chip.label}
+                    <button
+                      type="button"
+                      onClick={chip.onRemove}
+                      aria-label={t("clearAll")}
+                      className="text-text-dim transition hover:text-epic"
+                    >
+                      ✕
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section className="rounded-2xl border border-line bg-surface px-5 py-5">
+            <h2 className="font-display text-sm text-text">{t("resultsCountTitle")}</h2>
+            {matches ? (
+              <>
+                <p className="mt-2 font-data text-3xl text-accent tabular">{matches.length}</p>
+                <p className="mt-1 text-xs text-text-dim">{t("resultsCountHint")}</p>
+                {searchMeta && (
+                  <>
+                    <p className="mt-2 text-xs text-text-dim">
+                      {t("resultsMeta", { checked: searchMeta.checked, total: searchMeta.candidatesFound })}
+                    </p>
+                    {searchMeta.checked < searchMeta.candidatesFound && (
+                      <p className="mt-1.5 text-xs text-text-dim">{t("resultsMetaHint")}</p>
+                    )}
+                  </>
+                )}
+              </>
+            ) : (
+              <p className="mt-2 text-xs text-text-dim">{t("resultsCountBeforeSearch")}</p>
+            )}
+          </section>
+        </div>
+      </div>
+
+      {paywalled && (
+        <div className="rounded-2xl border border-new bg-new-soft px-6 py-5 text-sm text-text">
+          {t("paywallText")}{" "}
+          <Link href="/cuenta" className="text-accent hover:underline">
+            {t("paywallCta")}
+          </Link>{" "}
+          {t("paywallSuffix")}
+        </div>
+      )}
+
+      {matches && (
+        <section className="rounded-2xl border border-line bg-surface">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-6 py-4">
+            <div className="flex items-center gap-2">
+              <UsersIcon className="h-4.5 w-4.5 text-accent" />
+              <h2 className="font-display text-xl text-text">{t("results")}</h2>
+              <span className="rounded-full border border-line bg-bg px-2.5 py-0.5 font-data text-xs text-text-dim tabular">
+                {matches.length}
+              </span>
+            </div>
+            {relaxed && matches.length > 0 && <span className="text-xs text-text-dim">{t("seeSimilarHint")}</span>}
+          </div>
+
+          {matches.length === 0 ? (
+            <div className="flex flex-col items-center gap-4 px-6 py-14 text-center">
+              <div>
+                <p className="font-display text-base text-text">{t("noMatchesTitle")}</p>
+                <p className="mt-1 text-sm text-text-dim">{t("noMatches")}</p>
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={seeSimilar}
+                  disabled={searching}
+                  className="rounded-full border border-accent bg-accent-soft px-4 py-2 text-sm font-medium text-accent transition hover:bg-accent hover:text-bg disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {t("seeSimilar")}
+                </button>
+                <button
+                  type="button"
+                  disabled
+                  title={t("activateAlertTooltip")}
+                  className="cursor-not-allowed rounded-full border border-line bg-bg px-4 py-2 text-sm text-text-dim opacity-60"
+                >
+                  {t("activateAlert")}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <ResultsList
+              items={matches}
+              getKey={(m) => m.id}
+              containerClassName="flex flex-col gap-3 px-6 py-5"
+              renderCard={(m) => <PvpResultCard m={m} t={t} />}
+              renderCompactRow={(m) => (
+                <CompactMatchRow
+                  clase={m.clase}
+                  nivel={m.nivel}
+                  servidor={m.servidor}
+                  poder={m.poder}
+                  precioUsd={m.precio_usd}
+                  url={m.url}
+                  classLabel={CLASS_LABELS[m.clase] ?? m.clase}
+                  levelAbbrev={t("levelAbbrev")}
+                  viewLabel={t("viewAccount")}
+                />
+              )}
+              viewMoreLabel={t("viewMoreResults", { count: matches.length })}
+              modalTitle={t("allResultsTitle")}
+              closeLabel={t("close")}
+            />
+          )}
+        </section>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,261 @@
+import Image from "next/image";
+import { getTranslations } from "next-intl/server";
+import { isSubscriptionActive } from "@/lib/access";
+import { getCurrentUser } from "@/lib/firebase/session";
+import { usersCol, type UserDoc } from "@/lib/firebase/collections";
+import { getWemixUsdRate } from "@/lib/priceRate";
+import { isNftStillListed, scanSaleList } from "@/lib/scraper";
+import type { ListCandidate, WatcherConfig } from "@/lib/types";
+import { AccountAvatar, CLASS_ACCENT, CLASS_LABELS, ExternalLinkIcon, PowerIcon } from "@/app/shared";
+
+// Sin esto, Next cacheaba la respuesta entera de la pagina (confirmado en vivo: header
+// "x-nextjs-cache: HIT" en requests nuevas) -- una vez que el escaneo de mercado devolvia
+// vacio una vez (por el bug del rango $0-$100.000 de arriba, o por competencia con otro
+// scraping corriendo a la vez), esa respuesta vacia quedaba pegada para todo el mundo
+// hasta reiniciar el server. El resto de las paginas de (dashboard) no lo necesitan
+// porque usan fetch de cliente (useEffect) en vez de traer los datos en el Server
+// Component como hace esta.
+export const dynamic = "force-dynamic";
+
+// Escaneo amplio (sin filtro de precio/nivel/poder) solo para el resumen del mercado --
+// no es "el mercado entero" (scanSaleList tiene un tope de paginas por seguridad), es
+// una muestra honesta de lo mas reciente. Si la API de MIR4 esta caida, scanSaleList ya
+// devuelve un array vacio en vez de tirar error, asi que esta pagina solo necesita
+// manejar bien el caso "sin datos" en vez de un try/catch.
+//
+// PERO: si la API esta lenta (no caida, solo lenta -- confirmado ~8s por pedido el dia
+// que xdraco salio de mantenimiento) scanSaleList puede paginar 10+ pedidos y tardar
+// 30s+ en total, bloqueando el login entero (el usuario queda viendo una pantalla en
+// blanco pensando que el login no funciona). Esta pagina no necesita el mercado entero,
+// solo una muestra -- un timeout corto que cae a "sin datos" evita que un dato
+// decorativo bloquee el login real.
+//
+// Bug real encontrado 2026-11-20 (reporte del usuario: Overview no mostraba nada): el
+// rango de precio de abajo era $0-$100.000, es decir "escaneame TODO xdraco" -- eso
+// pagina cientos de veces y jamas entraba en los 6s de margen (ni siquiera sin
+// competencia; con el job de catalog-scan corriendo en paralelo, mucho menos). Esta
+// pagina solo necesita una MUESTRA reciente para el ticker, no el catalogo entero -- se
+// acota el precio a algo realista (cubre la gran mayoria de listados reales) para que
+// pagine poco y rapido, y se da un poco mas de margen de tiempo por las dudas.
+const MARKET_SNAPSHOT_MAX_PRICE_USD = 500;
+const MARKET_SNAPSHOT_TIMEOUT_MS = 10000;
+
+// Cuantos de los mas baratos se verifican contra el marketplace real antes de confiar en
+// el "lowest price" -- reporte real del dueño (nov 2026): el ticker mostro $3.18, "es
+// imposible", y senalo la causa correcta: el feed de "latest" de xdraco a veces deja un
+// rato listados ya vendidos/caidos antes de limpiarlos, y este ticker (a diferencia de
+// las busquedas reales) nunca habia verificado nada contra el marketplace. Se verifican
+// solo los N mas baratos (los unicos que de verdad se notan si estan mal), no todo el
+// pool, para no multiplicar pedidos de red sobre un dato decorativo.
+const MARKET_SNAPSHOT_VERIFY_COUNT = 10;
+const MARKET_SNAPSHOT_VERIFY_TIMEOUT_MS = 4500;
+
+async function loadMarketSnapshot(): Promise<{ candidates: ListCandidate[]; verifiedCheap: ListCandidate[]; rate: number }> {
+  const rate = await getWemixUsdRate(0.26);
+  const config: WatcherConfig = {
+    levelMin: 1,
+    levelMax: 200,
+    classIds: [],
+    regions: [],
+    minPriceUsd: 0,
+    maxPriceUsd: MARKET_SNAPSHOT_MAX_PRICE_USD,
+    minPowerScore: 0,
+    minSlotsUsed: 0,
+    itemFilters: [],
+    resourceEnabled: false,
+    resourceType: "speedups",
+    resourceMin: 0,
+    cycleMinutes: 0,
+    maxDetailPerCycle: 0,
+    detailPauseMs: 0,
+    wemixFallbackUsd: 0.26,
+  };
+  const candidates = await Promise.race([
+    scanSaleList(config, 0, MARKET_SNAPSHOT_MAX_PRICE_USD / rate),
+    new Promise<ListCandidate[]>((resolve) => setTimeout(() => resolve([]), MARKET_SNAPSHOT_TIMEOUT_MS)),
+  ]).catch(() => [] as ListCandidate[]);
+
+  const cheapestFirst = [...candidates].sort((a, b) => a.priceWemix - b.priceWemix).slice(0, MARKET_SNAPSHOT_VERIFY_COUNT);
+  const verifiedCheap = await Promise.race([
+    verifyStillListed(cheapestFirst),
+    new Promise<ListCandidate[]>((resolve) => setTimeout(() => resolve(cheapestFirst), MARKET_SNAPSHOT_VERIFY_TIMEOUT_MS)),
+  ]).catch(() => cheapestFirst);
+
+  return { candidates, verifiedCheap, rate };
+}
+
+// Filtra los que la API ya no muestra como disponibles para comprar (vendidos/caidos).
+// Si la verificacion de un item falla (red/timeout), isNftStillListed ya devuelve true por
+// las dudas (ver su propio comentario) -- no se descarta un posible match por un hiccup.
+async function verifyStillListed(items: ListCandidate[]): Promise<ListCandidate[]> {
+  const checked = await Promise.all(items.map(async (c) => ({ c, ok: await isNftStillListed(c.nftID) })));
+  return checked.filter((x) => x.ok).map((x) => x.c);
+}
+
+// Insignias generadas con IA (VidoGrid, nov 2026 -- pedido explicito del dueño: "los
+// iconos... genera iconos mejores... dale un estilo mas personalizado") en vez de los
+// SVG de trazo fino de antes, que se perdian contra el resto del panel. Son imagenes de
+// fondo oscuro fijo (no reactivas a tema, mismo criterio que el mockup "siempre oscuro"
+// del hero de la landing) -- por eso el badge que las envuelve tambien es oscuro fijo
+// (bg-dark-panel-surface), no bg-accent-soft, para que nunca se vea un recorte cuadrado
+// raro en modo claro.
+const BADGE_SRC = {
+  scan: "/badges/scan.png",
+  price: "/badges/price-tag.png",
+  trend: "/badges/trend.png",
+} as const;
+
+function MarketBadge({ src }: { src: string }) {
+  return (
+    <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dark-panel-line bg-dark-panel-surface">
+      <Image src={src} alt="" aria-hidden width={44} height={44} unoptimized className="h-full w-full object-cover" />
+    </span>
+  );
+}
+
+// Un solo panel con 3 columnas separadas por una linea, no 3 cards identicas sueltas --
+// se lee como un ticker de mercado (un instrumento), no como el kit generico de cards de
+// cualquier SaaS. Panel angular + resplandor (mismo lenguaje "de juego" que ya usan
+// landing/login/registro -- pedido explicito del dueño de llevarlo tambien al dashboard,
+// que antes se quedaba deliberadamente plano y ahora "se ve feisimo" en comparacion).
+function MarketStrip({ cells }: { cells: { badge: keyof typeof BADGE_SRC; label: string; value: string; hint?: string }[] }) {
+  return (
+    <div className="panel-angular-sm glow-drop-accent grid grid-cols-1 divide-y divide-line border border-line bg-surface sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      {cells.map((cell, i) => (
+        <div key={i} className="flex items-center gap-3.5 px-5 py-4">
+          <MarketBadge src={BADGE_SRC[cell.badge]} />
+          <div className="min-w-0">
+            <p className="text-xs text-text-dim">{cell.label}</p>
+            <p className="mt-0.5 font-data text-xl text-text tabular leading-tight">{cell.value}</p>
+            {cell.hint && <p className="mt-0.5 text-[11px] leading-snug text-text-dim">{cell.hint}</p>}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export default async function DashboardPage() {
+  const user = await getCurrentUser();
+  const userDoc = user ? ((await usersCol.doc(user.uid).get()).data() as UserDoc | undefined) : undefined;
+  const t = await getTranslations("DashboardOverview");
+
+  const { candidates, verifiedCheap, rate } = await loadMarketSnapshot();
+  const prices = candidates.map((c) => c.priceWemix * rate);
+  // "Lowest price" sale del pool YA verificado como todavia disponible (ver
+  // verifyStillListed) en vez del pool crudo -- evita mostrar un precio de un listado ya
+  // vendido/caido que xdraco no limpio a tiempo. Cae al pool crudo si la verificacion no
+  // encontro nada (ej. timeout), mejor un numero aproximado que ninguno.
+  const verifiedPrices = verifiedCheap.map((c) => c.priceWemix * rate);
+  const lowestPrice = verifiedPrices.length > 0 ? Math.min(...verifiedPrices) : prices.length > 0 ? Math.min(...prices) : null;
+  const avgPrice = prices.length > 0 ? prices.reduce((a, b) => a + b, 0) / prices.length : null;
+  const avgPower =
+    candidates.length > 0 ? Math.round(candidates.reduce((a, c) => a + c.powerScore, 0) / candidates.length) : null;
+  const latest = candidates.slice(0, 6);
+
+  const subscribed = isSubscriptionActive(userDoc);
+
+  return (
+    <div className="relative overflow-hidden scene-depth">
+      <Image
+        src="/logo/mark-generated.png"
+        alt=""
+        width={820}
+        height={820}
+        aria-hidden
+        className="pointer-events-none absolute -right-48 -top-32 -z-10 h-[32rem] w-[32rem] select-none opacity-[0.05] blur-[1px] sm:h-[38rem] sm:w-[38rem]"
+      />
+      <div className="relative mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-5 py-8 sm:py-10">
+        <div>
+          <h1 className="font-headline text-3xl tracking-tight text-text">
+            {t("greeting")}
+            {userDoc?.name ? <span className="text-glow-accent text-accent">, {userDoc.name}</span> : ""}
+          </h1>
+          <span
+            className={`mt-2.5 inline-flex w-fit rounded-full border px-2.5 py-1 text-xs ${
+              subscribed ? "border-positive bg-positive-soft text-positive" : "border-new bg-new-soft text-new"
+            }`}
+          >
+            {subscribed ? t("subscribed") : t("needsSubscription")}
+          </span>
+        </div>
+
+        <div>
+          <h2 className="font-display text-base text-text">{t("marketTitle")}</h2>
+          <p className="mt-1 text-xs text-text-dim">{t("marketSubtitle")}</p>
+          <div className="mt-3">
+            <MarketStrip
+              cells={[
+                {
+                  badge: "scan",
+                  label: t("marketScanned"),
+                  value: candidates.length.toLocaleString("es"),
+                  hint: t("marketScannedHint"),
+                },
+                {
+                  badge: "price",
+                  label: t("marketLowestPrice"),
+                  value: lowestPrice !== null ? `$${lowestPrice.toFixed(2)}` : "—",
+                },
+                {
+                  badge: "trend",
+                  label: t("marketAvgPrice"),
+                  value: avgPrice !== null ? `$${avgPrice.toFixed(2)}` : "—",
+                },
+              ]}
+            />
+          </div>
+        </div>
+
+        <section className="panel-angular-md glow-drop-accent border border-line bg-surface">
+          <div className="border-b border-line px-5 py-4">
+            <h2 className="font-display text-base text-text">{t("latestListedTitle")}</h2>
+            {avgPower !== null && (
+              <p className="mt-1 text-xs text-text-dim">{t("latestListedHint", { power: avgPower.toLocaleString("es") })}</p>
+            )}
+          </div>
+          {latest.length === 0 ? (
+            <div className="flex flex-col items-center gap-3 px-5 py-12 text-center">
+              <MarketBadge src={BADGE_SRC.scan} />
+              <p className="max-w-xs text-sm text-text-dim">{t("marketUnavailable")}</p>
+            </div>
+          ) : (
+          <div className="flex flex-col divide-y divide-line">
+            {latest.map((c) => {
+              const accent = CLASS_ACCENT[c.classId] ?? "#6b7280";
+              return (
+                <a
+                  key={c.id}
+                  href={c.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group relative flex items-center gap-3 overflow-hidden px-5 py-3 transition hover:bg-surface-hover"
+                >
+                  <span
+                    className="absolute inset-y-0 left-0 w-0.5 opacity-70 transition group-hover:opacity-100"
+                    style={{ background: accent }}
+                  />
+                  <AccountAvatar clase={c.classId} size={40} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm text-text">
+                      Lv. {c.level} · {CLASS_LABELS[c.classId] ?? c.classId}
+                    </p>
+                    <p className="flex items-center gap-1 text-[11px] text-text-dim">
+                      <PowerIcon />
+                      {c.powerScore.toLocaleString("es")}
+                    </p>
+                  </div>
+                  <p className="shrink-0 font-data text-base font-medium text-accent tabular">
+                    ${(c.priceWemix * rate).toFixed(2)}
+                  </p>
+                  <ExternalLinkIcon className="shrink-0 text-text-dim transition group-hover:text-accent" />
+                </a>
+              );
+            })}
+          </div>
+        )}
+        </section>
+      </div>
+    </div>
+  );
+}

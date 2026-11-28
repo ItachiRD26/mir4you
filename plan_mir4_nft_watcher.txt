@@ -1,0 +1,198 @@
+===========================================================
+PLAN: MIR4 NFT WATCHER - xdraco.com
+===========================================================
+Objetivo: monitorear xdraco.com y ENCONTRAR (no comprar)
+cuentas/NFT de MIR4 que cumplan:
+  - Nivel entre 100 y 120 (ajustable)
+  - Precio <= $30 USD
+  - Inventario con 20 o mas "TE Selection Box"
+Guardar los enlaces de los que califican en un archivo local
+para revisarlos y comprar manualmente despues.
+
+NO automatiza compras. Solo busca, filtra y guarda enlaces.
+
+-----------------------------------------------------------
+1. CONTEXTO DEL SITIO
+-----------------------------------------------------------
+- URL de busqueda base:
+  https://www.xdraco.com/nft/?levMin=100&levMax=120
+- URL de detalle de un NFT (ejemplo):
+  https://www.xdraco.com/nft/trade/2354412
+- El sitio es una SPA (Single Page Application): el contenido
+  NO esta en el HTML plano, se carga con JavaScript despues.
+  Por eso cualquier scraper necesita un navegador real
+  (headless) que ejecute JS, no un simple fetch/curl del HTML.
+  Herramienta recomendada: Playwright (o Puppeteer).
+
+-----------------------------------------------------------
+2. COMO IDENTIFICAR EL ITEM "TE Selection Box"
+-----------------------------------------------------------
+El icono del item en el HTML se ve asi:
+
+  <img src="https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Consume_09/ITEM_SELECT_BOX_045.png"
+       width="48" alt="TE Selection Box" class="item">
+
+IMPORTANTE: usar el nombre de archivo de la imagen como
+identificador, NO el texto "alt":
+  - Identificador estable: "ITEM_SELECT_BOX_045.png"
+  - El atributo alt="TE Selection Box" puede cambiar si el
+    sitio cambia de idioma o de version; el nombre del archivo
+    de imagen (asset) generalmente no cambia.
+  - Selector recomendado (concepto, en cualquier libreria de
+    scraping): buscar cualquier <img> cuyo atributo "src"
+    CONTENGA la cadena "ITEM_SELECT_BOX_045".
+
+-----------------------------------------------------------
+3. COMO ENCONTRAR LA CANTIDAD DE CAJAS (ej. "+20")
+-----------------------------------------------------------
+El numero de cajas casi nunca esta dentro del propio <img>.
+Normalmente es un elemento hermano o esta superpuesto encima
+del icono (un <span>, <div> u otro texto con la cantidad,
+tipo "x23", "23", "×23").
+
+Pasos para encontrarlo en el navegador (Chrome/Edge/Firefox):
+  1. Abrir xdraco.com y entrar al detalle de un NFT que SI
+     tenga cajas "TE Selection Box" visibles.
+  2. Click derecho SOBRE EL NUMERO que muestra la cantidad
+     (no sobre el icono) -> Inspeccionar elemento.
+  3. Anotar la estructura HTML alrededor: normalmente hay un
+     contenedor padre tipo "item-slot" o similar que agrupa:
+       - el <img> del icono
+       - un elemento con el numero/cantidad
+  4. Ese contenedor "item-slot" (o como se llame realmente)
+     es la unidad de trabajo: por cada uno que aparezca en la
+     pagina, hay que revisar si el <img> de adentro corresponde
+     a "ITEM_SELECT_BOX_045" y, si es asi, leer el numero del
+     elemento vecino.
+
+Nota: si el inventario tiene varios slots con el mismo item
+repartido (en vez de uno solo con el total), hay que sumar
+las cantidades de todos los slots que correspondan a ese
+mismo item antes de comparar contra el minimo de 20.
+
+-----------------------------------------------------------
+4. DONDE BUSCAR: LISTA vs DETALLE
+-----------------------------------------------------------
+Antes de programar nada, confirmar manualmente:
+  a) Al entrar a la URL de busqueda (la lista con varias
+     tarjetas de NFT), ¿ya se ve el inventario/sundry con las
+     cajas en cada tarjeta? Si es asi, se puede filtrar todo
+     desde la lista sin visitar cada detalle -> mucho mas
+     rapido y con menos requests al sitio.
+  b) Si el inventario SOLO se ve al entrar al detalle de cada
+     NFT (/nft/trade/ID), entonces el flujo debe ser en dos
+     pasos:
+       1. Escanear la lista y aplicar el filtro de nivel y
+          precio (eso si suele verse en la tarjeta).
+       2. Para los que pasen ese primer filtro, abrir el
+          detalle uno por uno y ahi si contar las cajas.
+  Este segundo flujo es mas lento (una pagina extra por
+  candidato) pero evita perderse informacion que no esta en
+  la lista.
+
+-----------------------------------------------------------
+5. FLUJO GENERAL DEL PROGRAMA
+-----------------------------------------------------------
+1. Abrir la URL de busqueda con los filtros de nivel ya
+   aplicados en la propia URL (levMin/levMax).
+2. Extraer de la lista: id del NFT, url de detalle, nivel
+   (si se ve), precio (si se ve).
+3. Filtrar por nivel (100-120) y precio (<= $30 USD). El
+   precio probablemente se muestra en WEMIX o DRACO, no en
+   USD directo -> hay que convertirlo usando el precio actual
+   del token (por ejemplo via la API publica de CoinGecko,
+   buscando el id correcto del token: "wemix-token" u otro
+   equivalente para DRACO si cotiza aparte).
+4. Para los candidatos que pasan ese filtro (y no han sido
+   revisados antes, ver punto 6), abrir el detalle si hace
+   falta y contar las cajas "ITEM_SELECT_BOX_045" segun el
+   metodo del punto 3.
+5. Si el total de cajas es >= 20, guardar el resultado (ver
+   punto 7).
+6. Repetir el proceso cada X minutos (ej. cada 5 minutos) de
+   forma automatica, respetando pausas entre requests para no
+   saturar el sitio.
+
+-----------------------------------------------------------
+6. EVITAR TRABAJO REPETIDO (no re-revisar lo mismo)
+-----------------------------------------------------------
+Guardar en un archivo local (ej. "seen.json") la lista de IDs
+de NFT ya revisados en corridas anteriores. En cada corrida
+nueva, saltarse los que ya esten en esa lista y solo procesar
+los IDs nuevos que aparecen en el marketplace. Esto evita abrir
+la pagina de detalle de la misma cuenta una y otra vez cada 5
+minutos.
+
+-----------------------------------------------------------
+7. GUARDAR LOS RESULTADOS QUE CALIFICAN
+-----------------------------------------------------------
+Crear un archivo separado (ej. "matches.json" o "matches.csv")
+donde cada resultado que SI cumple todos los filtros se agregue
+con estos campos:
+  - id            (id del NFT en xdraco)
+  - url           (link directo al detalle, ej.
+                    https://www.xdraco.com/nft/trade/2354412)
+  - nivel
+  - precio_usd
+  - cantidad_cajas
+  - fecha_encontrado (timestamp de cuando se detecto)
+
+Este archivo es el que se revisa manualmente para decidir que
+comprar. Se recomienda JSON porque es facil evitar duplicados
+comparando por "id" antes de agregar un nuevo registro.
+
+-----------------------------------------------------------
+8. LIMITES Y BUENAS PRACTICAS TECNICAS
+-----------------------------------------------------------
+- Meter una pausa (ej. 2-3 segundos) entre cada apertura de
+  pagina de detalle, para no mandar requests demasiado rapido
+  al sitio.
+- Limitar cuantas paginas de detalle se abren por corrida (ej.
+  maximo 15 por ciclo de 5 minutos); lo que sobre se procesa en
+  el siguiente ciclo.
+- Cachear el precio del token (USD) por unos minutos en vez de
+  consultarlo en cada NFT individual, para no golpear la API de
+  precios innecesariamente.
+- Si el sitio cambia su estructura HTML en el futuro, los
+  puntos a revisar primero son: el selector del contenedor de
+  cada tarjeta/slot de item, y el nombre del archivo de imagen
+  del item (deberia seguir siendo estable, pero conviene
+  verificarlo si algo deja de matchear).
+
+-----------------------------------------------------------
+9. NOTIFICACIONES (OPCIONAL, YA NO ES LO PRIORITARIO)
+-----------------------------------------------------------
+Como la prioridad ahora es guardar enlaces (no notificar en
+tiempo real), las notificaciones de escritorio pasan a ser
+secundarias. Se pueden agregar despues como un aviso simple
+cada vez que se agrega una fila nueva al archivo de matches,
+pero no son necesarias para que el sistema cumpla su proposito
+principal.
+
+-----------------------------------------------------------
+10. RESUMEN PARA EMPEZAR EN CLAUDE CODE
+-----------------------------------------------------------
+1. Definir en un archivo de configuracion: nivel min/max,
+   precio maximo en USD, nombre del archivo de imagen del item
+   objetivo (ITEM_SELECT_BOX_045), cantidad minima requerida
+   (20).
+2. Implementar el scraper con Playwright:
+   a) Funcion para escanear la lista de busqueda.
+   b) Funcion para abrir el detalle de un NFT especifico (si
+      hace falta, segun lo confirmado en el punto 4).
+   c) Funcion para contar cajas del item objetivo dentro de una
+      pagina, buscando por el nombre de archivo de imagen y
+      leyendo la cantidad del elemento vecino.
+3. Implementar el archivo de "ya revisados" (seen.json) para no
+   repetir trabajo.
+4. Implementar el archivo de "matches" (matches.json) donde se
+   guardan los que si califican.
+5. Implementar el ciclo programado (cada X minutos) que corre
+   todo el flujo automaticamente.
+6. Probar primero en modo visible (navegador no headless) para
+   confirmar visualmente que efectivamente esta encontrando y
+   contando bien las cajas antes de dejarlo corriendo solo.
+
+===========================================================
+FIN DEL PLAN
+===========================================================

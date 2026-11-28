@@ -1,0 +1,1839 @@
+{
+  "Nav": {
+    "login": "Log in",
+    "register": "Create free account",
+    "getStarted": "Get started",
+    "features": "Features",
+    "howItWorks": "How it works",
+    "pricing": "Pricing",
+    "footer": "MIR4ForYou is not affiliated with Wemade or MIR4. It tracks public data from the xdraco.com marketplace.",
+    "privacyLink": "Privacy",
+    "termsLink": "Terms"
+  },
+  "Landing": {
+    "eyebrow": "MIR4 marketplace monitoring",
+    "heroTitleLine1": "Find your next MIR4 account.",
+    "heroTitleLine2": "Before anyone else.",
+    "heroSubtitle": "We scan the xdraco.com marketplace non-stop, match every account against your filters, and alert you the instant the right one shows up.",
+    "ctaRegister": "Create account",
+    "ctaSecondary": "See features",
+    "ctaFreeNote": "100% paid in crypto, no card required.",
+    "heroStatValue": "3,482",
+    "heroStatLabel": "accounts reviewed in the last 24 h",
+    "heroStatLatencyValue": "47 s",
+    "heroStatLatencyLabel": "average time to alert",
+    "scanning": "live scanning",
+    "live": "MIR4 Marketplace",
+    "mockup": {
+      "price": "Price",
+      "level": "Level",
+      "power": "Power",
+      "gear": "Gear / Materials",
+      "time": "Ago"
+    },
+    "newMatch": "New match found",
+    "moreMatches": "More recent matches",
+    "stat1Value": "6",
+    "stat1Label": "search categories, each with its own filters",
+    "stat2Value": "24/7",
+    "stat2Label": "the xdraco.com marketplace never stops -- neither do we",
+    "stat3Value": "0",
+    "stat3Label": "tabs you need to keep open to get notified",
+    "featuresEyebrow": "Features",
+    "categoriesTitle": "Six ways to search, one account that's yours",
+    "categoriesSubtitle": "Each category has its own filters, built around what actually matters for that search.",
+    "howItWorksEyebrow": "How it works",
+    "howItWorksTitle": "From a filter to an alert, in three steps",
+    "step1Title": "Set what you're after",
+    "step1Body": "Price, level, power, materials, pets -- pick the exact combination.",
+    "step2Title": "We scan for you",
+    "step2Body": "We check the xdraco.com marketplace continuously, account by account.",
+    "step3Title": "You get notified instantly",
+    "step3Body": "The moment a matching account shows up, it reaches you on Telegram or email.",
+    "pricingEyebrow": "Simple pricing",
+    "cat": {
+      "inventario": {
+        "label": "Inventory",
+        "description": "Materials, equipment, magic stones, summons and more -- price, level, power, slots, and any combination you care about.",
+        "readout": "your filters, no limits"
+      },
+      "pvp": {
+        "label": "PvP",
+        "description": "Accounts with real investment in PvP Potential and a combat-ready loadout.",
+        "readout": "measures what the owner invested"
+      },
+      "mineros": {
+        "label": "Miners",
+        "description": "Accounts loaded with Platinum, Steel, and Old Silver by grade.",
+        "readout": "mining materials"
+      },
+      "legendarios": {
+        "label": "Legendary Crafting",
+        "description": "Stock of Legendary-grade crafting materials, ready to use.",
+        "readout": "Legendary grade in stock"
+      },
+      "favoritos": {
+        "label": "Favorites",
+        "description": "Save accounts you care about and find them again in one click.",
+        "readout": "your personal list"
+      }
+    },
+    "pricingTitle": "One price, unlimited searches",
+    "pricingSubtitle": "Subscribe for $4.99/month, paid in crypto, and search every category without limits.",
+    "perMonth": "/ month",
+    "feature1": "Unlimited searches across all 4 categories",
+    "feature2": "Telegram and email alerts, no need to keep the site open",
+    "feature3": "Favorites to track specific accounts",
+    "feature4": "Crypto payments (USDT, BTC, ETH, and more via NOWPayments)",
+    "pricingNote": "You can also subscribe weekly or annually -- same access, different length. Pick your plan from your account.",
+    "ctaStart": "Get started",
+    "vernacularTitle": "Search in the game's own language, not generic terms",
+    "vernacularSubtitle": "Filter by the terms you already know: items, materials, and stats exactly as they appear in MIR4.",
+    "term1": "Dragon Jade",
+    "term2": "Yin/Yang Pill",
+    "term3": "Four Guardians",
+    "term4": "Unicorn/Lion",
+    "term5": "Ancient Coin",
+    "term6": "Darksteel",
+    "term7": "Old Silver",
+    "term8": "Potential PvP"
+  },
+  "Register": {
+    "title": "Create account",
+    "subtitle": "Create your free account and see what you can search -- to actually search you'll need to subscribe.",
+    "name": "Name",
+    "email": "Email",
+    "password": "Password (minimum 8 characters)",
+    "submit": "Create account",
+    "submitting": "Creating...",
+    "haveAccount": "Already have an account?",
+    "loginLink": "Log in",
+    "errorGeneric": "Unexpected error",
+    "errorSession": "Could not start the session",
+    "googleButton": "Continue with Google",
+    "orDivider": "or with your email",
+    "errorGoogle": "Couldn't continue with Google -- try again",
+    "error": {
+      "INVALID_EMAIL": "That email isn't valid",
+      "WEAK_PASSWORD": "Password must be at least 8 characters",
+      "CAPTCHA_FAILED": "We couldn't verify you're human -- try again",
+      "EMAIL_ALREADY_EXISTS": "There's already an account with that email",
+      "UNKNOWN": "Couldn't create the account, try again"
+    }
+  },
+  "Login": {
+    "title": "Log in",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Log in",
+    "submitting": "Logging in...",
+    "noAccount": "Don't have an account?",
+    "registerLink": "Create one",
+    "errorInvalid": "Incorrect email or password",
+    "errorCaptcha": "We couldn't verify you're human -- try again",
+    "googleButton": "Continue with Google",
+    "orDivider": "or with your email",
+    "errorGoogle": "Couldn't continue with Google -- try again"
+  },
+  "ProfileMenu": {
+    "account": "My account",
+    "settings": "Settings",
+    "logout": "Log out"
+  },
+  "DashboardLayout": {
+    "nav": {
+      "dashboard": "Overview",
+      "pvp": "PvP",
+      "mineros": "Miners",
+      "legendarios": "Legendary",
+      "analizar": "Analyze account",
+      "favoritos": "Favorites",
+      "alertas": "Alerts",
+      "cuenta": "My account",
+      "materialesFabricacion": "Fabrication Mat.",
+      "materialesCrecimiento": "Growth Mat.",
+      "equipamiento": "Equipment",
+      "piedrasMagicas": "Magic Stones",
+      "invocaciones": "Summons",
+      "recursos": "Resources",
+      "groupMarket": "Market",
+      "groupAccount": "Account"
+    },
+    "subscribed": "Active subscription",
+    "notSubscribed": "No subscription",
+    "logout": "Log out",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "DashboardOverview": {
+    "greeting": "Hi",
+    "subscribed": "Your subscription is active, you can search every category.",
+    "needsSubscription": "You need an active subscription to search. Every category is locked until you subscribe.",
+    "marketTitle": "Market summary",
+    "marketSubtitle": "A live sample of the latest xdraco listings -- not the whole market, just what we could scan right now.",
+    "marketScanned": "Accounts scanned",
+    "marketScannedHint": "recent sample, not the full market",
+    "marketLowestPrice": "Lowest price",
+    "marketAvgPrice": "Average price",
+    "latestListedTitle": "Latest listed",
+    "latestListedHint": "Sample average power: {power}",
+    "marketUnavailable": "We couldn't reach the MIR4 market right now. Try again in a bit."
+  },
+  "BuscarGeneral": {
+    "back": "← Back to overview",
+    "title": "Inventory",
+    "subtitle": "Price, level, power, slots, and any combination of items -- materials, equipment, magic stones, summons and more, all in one place.",
+    "levelAbbrev": "Lv.",
+    "whatToSearch": "What to search for",
+    "filtersTitle": "Filters",
+    "resetAll": "Reset all",
+    "priceRangeLabel": "Price range",
+    "accountBasicsLabel": "Price, level, power, and slots",
+    "moreFiltersLabel": "+ More filters",
+    "clearFilters": "Clear filters",
+    "sortBy": "Sort by",
+    "sortNewest": "Newest",
+    "sortPriceAsc": "Price: Low to High",
+    "sortPriceDesc": "Price: High to Low",
+    "sortPowerDesc": "Highest Power",
+    "sortLevelDesc": "Highest Level",
+    "viewGrid": "Grid view",
+    "viewList": "List view",
+    "powerLabel": "Power",
+    "viewAccount": "View",
+    "minPrice": "Minimum price",
+    "maxPrice": "Maximum price",
+    "itemsSectionTitle": "What should the account have?",
+    "itemsSectionHint": "Pick items from the categories below. Mark \"Required\" on the ones the account must have no matter what; the ones you leave unmarked only need any one of them to match.",
+    "searchPlaceholder": "Search for an item... (e.g. soul stone, summon ticket)",
+    "searchInCategoryPlaceholder": "Search in {category}...",
+    "noPresetMatches": "No item matched that name.",
+    "categoryMaterials": "Materials & Crafting",
+    "categorySummons": "Summons",
+    "categoryEquipment": "Equipment",
+    "categoryBoxes": "Boxes",
+    "categoryOther": "Other",
+    "categoryMagicStones": "Magic Stones",
+    "categoryCustom": "Custom",
+    "selectedTitle": "Selected",
+    "selectedEmpty": "You haven't picked any item yet -- the search will only filter by price and character.",
+    "summaryRequired": "{count} required",
+    "summaryOptional": "{count} optional",
+    "multiSelectCount": "{count} selected",
+    "itemGradeLabel": "Grade (optional, any if you leave none checked)",
+    "requiredLabel": "Required",
+    "optionalLabel": "Optional",
+    "requiredOn": "The account must have this no matter what",
+    "requiredOff": "Optional -- any one of the optional items is enough",
+    "tierAny": "Any tier",
+    "tierFilterTooltip": "Filter by gear tier (enhancement level can't be filtered, the API doesn't expose it)",
+    "removeFilter": "Remove",
+    "onlyTradeable": "Tradeable only (turn off for items that are always bound, like tickets)",
+    "customPlaceholder": "text to search in the item name, e.g. \"Summon Ticket\"",
+    "character": "Character",
+    "classLabel": "Class",
+    "regionLabel": "Server",
+    "classServerLabel": "Class and server",
+    "minLevel": "Minimum level",
+    "maxLevel": "Maximum level",
+    "minPower": "Minimum power",
+    "minSlots": "Minimum slots",
+    "moreOptions": "More options",
+    "filterByResource": "Filter by account resource",
+    "resourceHint": "(Copper, Energy, Speed-ups, etc)",
+    "resource": "Resource",
+    "minAmount": "Minimum amount",
+    "search": "Search",
+    "searching": "Searching...",
+    "searchingTitle": "Searching accounts...",
+    "searchingHint": "Checks ALL candidates, however many there are -- the MIR4 API is slow so this can take a while, it hasn't frozen. You can cancel anytime, and it resumes on its own if you reload the page.",
+    "stopSearch": "Stop search",
+    "searchCancelled": "Search cancelled.",
+    "retrySearch": "Retry",
+    "resultsMetaHint": "Because the MIR4 API is slow, we only check a handful of accounts in detail per search -- starting with the highest Power Score within your filters. Narrow the price range or raise the minimums so those few slots land on what you're actually after.",
+    "searchingInlineHint": "We're still checking candidates in the background -- results keep getting added here on their own. You can leave it running until it's done, no matter how long it takes.",
+    "searchingNoMatchesYet": "No matches found yet -- still checking.",
+    "recentSearchesTitle": "Recent searches",
+    "viewAllRecent": "View all ({count})",
+    "close": "Close",
+    "needsPremiumButton": "Needs Premium",
+    "needsPremiumTooltip": "You need an active subscription to search.",
+    "viewMoreResults": "View more ({count})",
+    "allResultsTitle": "All results",
+    "anyItem": "Any item",
+    "timeNever": "never",
+    "timeJustNow": "just now",
+    "timeMinutesAgo": "{count} min ago",
+    "timeHoursAgo": "{count} h ago",
+    "timeDaysAgo": "{count} d ago",
+    "recentSearchRunning": "Searching... {checked}/{total}",
+    "recentSearchMatches": "{count} results",
+    "paywallText": "You need an active subscription to search.",
+    "paywallCta": "Subscribe for $4.99/month",
+    "paywallSuffix": "to keep searching.",
+    "results": "Results",
+    "resultsMeta": "{checked} of {total} candidates checked",
+    "noMatches": "No account matched these filters. Try widening the price range or lowering the minimums.",
+    "resultsPlaceholder": "Adjust the filters and search to see results here.",
+    "gear": "Gear",
+    "items": "Items",
+    "objectsCount": "{count} items",
+    "colPrice": "Price",
+    "colLevel": "Level",
+    "colClass": "Class",
+    "colServer": "Server",
+    "colSlots": "Slots",
+    "colObjects": "Objects",
+    "colActions": "",
+    "errorGeneric": "The search failed",
+    "levelRangeLabel": "Level range",
+    "fixedGradeLabel": "Unique"
+  },
+  "Analizar": {
+    "back": "Back to overview",
+    "title": "Analyze an account",
+    "levelAbbrev": "Lv.",
+    "subtitle": "Paste the xdraco link (e.g. https://www.xdraco.com/nft/trade/2369778) or the seq number, and I'll show you everything tradeable that account has.",
+    "placeholder": "https://www.xdraco.com/nft/trade/2369778",
+    "analyze": "Analyze",
+    "analyzing": "Analyzing...",
+    "paywallText": "You need an active subscription to search.",
+    "paywallCta": "Subscribe for $4.99/month",
+    "paywallSuffix": "to keep analyzing accounts.",
+    "stillListed": "Still for sale",
+    "notListed": "No longer listed",
+    "totalTradeable": "tradeable items (total)",
+    "slotsUsed": "inventory slots used",
+    "distinctItems": "distinct tradeable items",
+    "ticketsLabel": "Tickets & summons",
+    "equipped": "Equipped",
+    "loose": "Loose",
+    "dragonArtifact": "Dragon Artifact set",
+    "teWeapons": "TE weapons",
+    "tradeableInferred": "tradeable (inferred)",
+    "boundInferred": "bound (inferred)",
+    "potentialSectionTitle": "Potential",
+    "potentialSectionSubtitle": "Points invested in each tree of the Potential system (from level 90).",
+    "potentialTotal": "Total",
+    "potentialHunting": "Hunting",
+    "potentialPvp": "PvP",
+    "potentialSecondary": "Secondary",
+    "trainingSectionTitle": "Training (Constitution / Chi)",
+    "trainingSectionSubtitle": "Level of each Force/Constitution manual.",
+    "noTraining": "No trained Force manuals found.",
+    "codexSectionTitle": "Codex",
+    "codexSectionSubtitle": "Codex completion by category.",
+    "noCodex": "Could not load this account's Codex.",
+    "spiritSectionTitle": "Spirits (pets)",
+    "spiritSectionSubtitle": "Full collection and equipped sets.",
+    "spiritCollection": "{count} in the collection (unequipped)",
+    "spiritSet": "Set {n}",
+    "noSpirit": "This account has no Spirits.",
+    "magicStoneSectionTitle": "Equipped Magic Stones",
+    "magicStoneSectionSubtitle": "Organized by set -- each set is a different loadout.",
+    "noMagicStone": "No equipped Magic Stones found.",
+    "mysticalPieceSectionTitle": "Equipped Mystical Pieces",
+    "mysticalPieceSectionSubtitle": "Organized by set.",
+    "noMysticalPiece": "No equipped Mystical Pieces found.",
+    "tradeableSectionTitle": "Tradeable items",
+    "tradeableSectionSubtitle": "Inferred from the tradeable/bound itemID pattern -- sorted by rarity, Legendary first.",
+    "noTradeable": "This account has no items inferred as tradeable.",
+    "materialsSectionTitle": "Materials & items (full inventory)",
+    "materialsSectionSubtitle": "Everything that isn't equipment -- materials, summon tickets, boxes, skill tomes, badges, any rarity -- shows how much of each is tradeable vs bound (inferred).",
+    "noMaterials": "This account has no Uncommon-or-higher crafting materials.",
+    "tradeableTag": "tradeable",
+    "boundTag": "bound",
+    "lastSaleLabel": "Last sale",
+    "lastSaleUsdApprox": "≈ ${amount} USD (current rate)",
+    "lastSaleDate": "Sold on {date}",
+    "dragonArtifactHoles": "Dragon Artifact holes",
+    "holeLabel": "Hole {n}",
+    "gradeAbbrev": "Grade",
+    "noDragonArtifactHoles": "This account hasn't unlocked Dragon Artifact yet.",
+    "transferenceEquipmentSectionTitle": "Transference Equipment",
+    "transferenceEquipmentSectionSubtitle": "Pieces equipped in the Transference (Succession) system.",
+    "noTransferenceEquipment": "No Transference Equipment found equipped.",
+    "cosmicHarmonySectionTitle": "Cosmic Harmony",
+    "cosmicHarmonySectionSubtitle": "Progress of each circle.",
+    "cosmicHarmonyCircle": "Circle {n}",
+    "noCosmicHarmony": "Could not load this account's Cosmic Harmony.",
+    "relicSectionTitle": "Relics (Mystique)",
+    "relicSectionSubtitle": "Grade of each of the 5 fixed relics.",
+    "noRelic": "Could not load this account's Relics.",
+    "skillsSectionTitle": "Class skills",
+    "skillsSectionSubtitle": "Level invested in each class skill.",
+    "noSkills": "No skills found for this account.",
+    "puzzleSectionTitle": "Puzzle",
+    "puzzleSectionSubtitle": "Progress of each puzzle.",
+    "noPuzzle": "Could not load this account's Puzzle progress.",
+    "magicOrbSectionTitle": "Equipped Magic Orb",
+    "magicOrbSectionSubtitle": "Orbs from the active deck.",
+    "noMagicOrb": "No equipped Magic Orbs found.",
+    "progressSectionTitle": "Progress",
+    "detailSectionTitle": "Detail",
+    "magicEquipmentSectionTitle": "Magic equipment",
+    "inventorySectionTitle": "Inventory",
+    "viewAllItems": "View all ({count})",
+    "allItemsTitle": "All items",
+    "close": "Close",
+    "errorGeneric": "Could not analyze the account"
+  },
+  "Cuenta": {
+    "back": "← Back to overview",
+    "title": "My account",
+    "email": "Email",
+    "avatarLabel": "Profile picture",
+    "subscriptionStatus": "Subscription status",
+    "active": "Active",
+    "none": "No subscription",
+    "needsSubscription": "You need to subscribe to be able to search.",
+    "subscribeTooltip": "Crypto payments (NOWPayments) -- coming soon",
+    "plansTitle": "Choose your plan",
+    "plansSubtitle": "Same full access on all three -- unlimited searches across all 4 categories and Telegram/email alerts. The difference is how often you pay.",
+    "planMostChosen": "Most chosen",
+    "planBestValue": "Best value",
+    "planComingSoon": "Coming soon",
+    "weeklyName": "Weekly",
+    "weeklyTagline": "Try it without committing.",
+    "weeklyPrice": "$1.49",
+    "weeklyPeriod": "/ week",
+    "weeklyFeature1": "Unlimited searches, 4 categories",
+    "weeklyFeature2": "Telegram and email alerts",
+    "weeklyFeature3": "Cancel anytime",
+    "weeklyCta": "Choose weekly",
+    "monthlyName": "Monthly",
+    "monthlyTagline": "The most chosen plan.",
+    "monthlyPrice": "$4.99",
+    "monthlyPeriod": "/ month",
+    "monthlyFeature1": "Unlimited searches, 4 categories",
+    "monthlyFeature2": "Telegram and email alerts",
+    "monthlyFeature3": "Unlimited favorites",
+    "monthlyCta": "Choose monthly",
+    "annualName": "Annual",
+    "annualTagline": "Pay once and forget about it.",
+    "annualPrice": "$39.99",
+    "annualPeriod": "/ year",
+    "annualNote": "Works out to $3.33/month -- 33% less than paying monthly",
+    "annualFeature1": "Unlimited searches, 4 categories",
+    "annualFeature2": "Telegram and email alerts",
+    "annualFeature3": "Unlimited favorites",
+    "annualCta": "Choose annual"
+  },
+  "Favoritos": {
+    "back": "← Back to overview",
+    "title": "Favorites",
+    "subtitle": "Save accounts you're interested in from any search (tap the star) and find them here later.",
+    "empty": "You haven't saved any accounts yet. Tap the star on any search result.",
+    "levelAbbrev": "Lv.",
+    "view": "View",
+    "remove": "Remove",
+    "loading": "Loading..."
+  },
+  "Alertas": {
+    "back": "← Back to overview",
+    "title": "Alerts",
+    "subtitle": "Coming soon: save your search criteria and we'll notify you by Telegram and email as soon as a matching account appears, with no need to keep the site open."
+  },
+  "BuscarMaterialesFabricacion": {
+    "title": "Fabrication Materials",
+    "itemsSectionTitle": "What fabrication materials should the account have?",
+    "itemsSectionHint": "Steel, Platinum, stones and gems, dragon materials -- mark \"Required\" on the ones the account must have no matter what; the ones you leave unmarked only need any one of them to match."
+  },
+  "BuscarMaterialesCrecimiento": {
+    "title": "Growth Materials",
+    "itemsSectionTitle": "What growth materials should the account have?",
+    "itemsSectionHint": "Growth stones, enchant scrolls, training, ascension and more -- mark \"Required\" on the ones the account must have no matter what; the ones you leave unmarked only need any one of them to match."
+  },
+  "BuscarEquipamiento": {
+    "title": "Equipment",
+    "itemsSectionTitle": "What equipment should the account have?",
+    "itemsSectionHint": "Armor and accessories by rarity -- mark \"Required\" on the ones the account must have no matter what; the ones you leave unmarked only need any one of them to match."
+  },
+  "BuscarPiedrasMagicas": {
+    "title": "Magic Stones",
+    "itemsSectionTitle": "What magic stones should the account have?",
+    "itemsSectionHint": "Magic Stone by type and Mystical Piece -- mark \"Required\" on the ones the account must have no matter what; the ones you leave unmarked only need any one of them to match."
+  },
+  "BuscarInvocaciones": {
+    "title": "Summons & Other",
+    "itemsSectionTitle": "What tickets or boxes should the account have?",
+    "itemsSectionHint": "Summon tickets, boxes and the rest of the loose items -- mark \"Required\" on the ones the account must have no matter what; the ones you leave unmarked only need any one of them to match."
+  },
+  "BuscarRecursos": {
+    "sectionTitle": "What resource should the account have?",
+    "sectionHint": "Search accounts by the amount of a specific resource -- Copper, Energy, Darksteel, Speed-ups, Dragon Jade, Ancient Coins or Dragonsteel."
+  },
+  "BuscarPvp": {
+    "back": "← Back to overview",
+    "title": "PvP Finder",
+    "subtitle": "Filter MIR4 accounts by real combat stats and find the one that works for fighting other players.",
+    "levelAbbrev": "Lv.",
+    "presetsLabel": "Quick presets",
+    "presetDuelist": "Duelist",
+    "presetSurvivor": "Survivor",
+    "presetHighDamage": "High damage",
+    "filtersTitle": "Search filters",
+    "editFilters": "Edit filters",
+    "minPrice": "Minimum price",
+    "maxPrice": "Maximum price",
+    "min": "Min.",
+    "max": "Max.",
+    "character": "Character",
+    "minLevel": "Minimum level",
+    "maxLevel": "Maximum level",
+    "minPower": "Minimum power",
+    "classLabel": "Class",
+    "regionLabel": "Server",
+    "combatSectionTitle": "Combat stats",
+    "combatSectionHint": "Real character data (HP/MP/attack/defense) -- we never make up anything the API can't confirm.",
+    "hp": "HP",
+    "mp": "MP",
+    "physAtk": "Phys. ATK",
+    "spellAtk": "Magic ATK",
+    "physDef": "Phys. DEF",
+    "spellDef": "Magic DEF",
+    "minPvpPotential": "Minimum PvP Potential",
+    "minPvpPotentialHint": "How much the owner invested specifically in the PvP tree of the Potential system (out of 294 possible).",
+    "minCodex": "Minimum Codex",
+    "minCodexHint": "Completed Codex entries, summed across every category.",
+    "advancedQuickLabel": "Quick picks",
+    "moreFiltersLabel": "+ More filters",
+    "tabClassRegion": "Class & region",
+    "tabCombatPotential": "Combat & potential",
+    "advancedStatsTitle": "Advanced stats",
+    "advancedStatsHint": "Beyond HP/MP/attack/defense: accuracy, crit, damage amplifiers, crowd-control resists, etc. Confirmed against the real MIR4 API -- each one needs an extra check per account.",
+    "advancedStatsSearchPlaceholder": "Search for a stat... (e.g. crit, stun)",
+    "advancedStatsNoMatches": "No stat matched that name.",
+    "advancedStatsEmpty": "You haven't added any advanced stat yet.",
+    "removeFilter": "Remove",
+    "group": {
+      "precision": "Accuracy & Evasion",
+      "damage": "Damage Amplifiers",
+      "control": "Crowd Control & Resists",
+      "utility": "Combat Utility"
+    },
+    "stat": {
+      "accuracy": "Accuracy",
+      "evasion": "Evasion",
+      "crit": "Critical",
+      "critEva": "Crit. Evasion",
+      "critDmgBoost": "Crit DMG Boost",
+      "critDmgReduction": "Crit DMG Reduction",
+      "bashDmgBoost": "Bash DMG Boost",
+      "bashDmgReduction": "Bash DMG Reduction",
+      "pvpDmgBoost": "PvP DMG Boost",
+      "pvpDmgReduction": "PvP DMG Reduction",
+      "skillDmgBoost": "Skill DMG Boost",
+      "skillDmgReduction": "Skill DMG Reduction",
+      "allDmgBoost": "All DMG Boost",
+      "allDmgReduction": "All DMG Reduction",
+      "basicDmgBoost": "Normal DMG Boost",
+      "basicDmgReduction": "Normal DMG Reduction",
+      "stunSuccess": "Stun Success",
+      "stunResist": "Stun Resist",
+      "debilitationSuccess": "Debilitation Success",
+      "debilitationResist": "Debilitation Resist",
+      "silenceSuccess": "Silence Success",
+      "silenceResist": "Silence Resist",
+      "knockdownSuccess": "Knockdown Success",
+      "knockdownResist": "Knockdown Resist",
+      "skillCooldownReduction": "Skill Cooldown Reduction",
+      "mpCostReduction": "MP Cost Reduction"
+    },
+    "search": "Search NFTs",
+    "searching": "Searching...",
+    "searchingHint": "Can take up to 2 minutes -- the MIR4 API is slow, it hasn't frozen.",
+    "clearFilters": "Clear filters",
+    "retrySearch": "Retry",
+    "stopSearch": "Stop search",
+    "searchCancelled": "Search cancelled.",
+    "paywallText": "You need an active subscription to search.",
+    "paywallCta": "Subscribe for $4.99/month",
+    "paywallSuffix": "to keep searching.",
+    "activeCriteriaTitle": "Active criteria",
+    "clearAll": "Clear all",
+    "noActiveCriteria": "No active filters -- this will bring back any account within the price range.",
+    "chipPrice": "Price",
+    "chipLevel": "Level",
+    "chipPower": "Power",
+    "chipClass": "Class",
+    "chipRegion": "Server",
+    "chipHp": "HP",
+    "chipMp": "MP",
+    "chipPhysAtk": "Phys. ATK",
+    "chipSpellAtk": "Magic ATK",
+    "chipPhysDef": "Phys. DEF",
+    "chipSpellDef": "Magic DEF",
+    "chipPotential": "PvP Potential",
+    "chipCodex": "Codex",
+    "resultsCountTitle": "Results",
+    "resultsCountHint": "NFTs that match your criteria",
+    "resultsCountBeforeSearch": "Adjust the filters and search",
+    "results": "Results",
+    "resultsMeta": "{checked} of {total} candidates checked",
+    "resultsMetaHint": "Because the MIR4 API is slow, we only check a handful of accounts in detail per search -- starting with the highest Power Score within your filters. Narrow the price range or raise the minimums so those few slots land on what you're actually after.",
+    "colNft": "NFT",
+    "colPrice": "Price",
+    "colLevel": "Level",
+    "colPower": "Power",
+    "colAtk": "ATK",
+    "colDef": "DEF",
+    "colClass": "Class",
+    "colActions": "",
+    "noMatchesTitle": "No exact matches",
+    "noMatches": "No account matched these filters. Try lowering the minimums or widening the price range.",
+    "seeSimilar": "See similar NFTs",
+    "seeSimilarHint": "We re-ran the search with slightly lower minimums",
+    "activateAlert": "Set up alert",
+    "activateAlertTooltip": "Coming soon: we'll notify you on Telegram or email when something like this shows up.",
+    "pvpPotentialLabel": "PvP Potential",
+    "gear": "Gear",
+    "viewAccount": "View",
+    "errorGeneric": "The search failed",
+    "close": "Close",
+    "needsPremiumButton": "Needs Premium",
+    "needsPremiumTooltip": "You need an active subscription to search.",
+    "viewMoreResults": "View more ({count})",
+    "allResultsTitle": "All results"
+  },
+  "BuscarMineros": {
+    "back": "← Back to overview",
+    "title": "Miners Search",
+    "subtitle": "Accounts loaded with mining materials: Steel, Platinum, and Old Silver.",
+    "filtersTitle": "Filters",
+    "viewAccount": "View",
+    "powerLabel": "Power",
+    "levelAbbrev": "Lv.",
+    "whatToSearch": "What to search for",
+    "whatToSearchHint": "Searches Steel, Platinum, and Old Silver of any grade, in any combination.",
+    "timeNever": "never",
+    "timeJustNow": "just now",
+    "timeMinutesAgo": "{count} min ago",
+    "timeHoursAgo": "{count} h ago",
+    "timeDaysAgo": "{count} d ago",
+    "minPrice": "Minimum price",
+    "maxPrice": "Maximum price",
+    "minLevel": "Minimum level",
+    "maxLevel": "Maximum level",
+    "minQuantity": "Minimum quantity (of any of the materials)",
+    "search": "Search",
+    "searching": "Searching...",
+    "searchingHint": "Can take up to 2 minutes -- the MIR4 API is slow, it hasn't frozen.",
+    "paywallText": "You need an active subscription to search.",
+    "paywallCta": "Subscribe for $4.99/month",
+    "paywallSuffix": "to keep searching.",
+    "results": "Results",
+    "resultsMeta": "{checked} of {total} candidates checked",
+    "noMatches": "No account matched these filters. Try widening the price range or lowering the minimum quantity.",
+    "errorGeneric": "The search failed",
+    "minPower": "Minimum power",
+    "hp": "HP",
+    "mp": "MP",
+    "physAtk": "PHYS ATK",
+    "spellAtk": "Spell ATK",
+    "physDef": "PHYS DEF",
+    "spellDef": "Spell DEF",
+    "combatSectionTitle": "Combat stats (optional)",
+    "materialsSectionTitle": "Mining materials",
+    "materialsSectionHint": "Require a minimum of Steel/Platinum/Old Silver in the inventory -- set it to 0 if you don't care.",
+    "moreFiltersLabel": "+ More filters",
+    "minHuntingPotential": "Minimum Hunting Potential",
+    "huntingPotentialLabel": "Hunting Potential",
+    "onlyTradeable": "Tradeable only",
+    "materialsLabel": "Materials:",
+    "advancedStatsTitle": "Farming stats",
+    "advancedStatsHint": "Copper/Energy/Darksteel gain, mining/gathering speed, drop chance, etc. Confirmed against the real MIR4 API -- each one requires an extra check per account.",
+    "advancedStatsSearchPlaceholder": "Search a stat...",
+    "advancedStatsNoMatches": "We couldn't find any stat with that name.",
+    "removeFilter": "Remove",
+    "min": "Min.",
+    "stopSearch": "Stop search",
+    "searchCancelled": "Search cancelled.",
+    "clearFilters": "Clear filters",
+    "resultsCountTitle": "Results",
+    "resultsCountBeforeSearch": "Adjust the filters and search",
+    "group": {
+      "economia": "Economy",
+      "velocidad": "Speed",
+      "supervivencia": "Survival",
+      "progreso": "Progress",
+      "conquista": "Conquest"
+    },
+    "stat": {
+      "huntingExpBoost": "Hunting EXP Boost",
+      "copperGainBoost": "Copper Gain Boost",
+      "energyGainBoost": "Energy Gain Boost",
+      "darksteelGainBoost": "Darksteel Gain Boost",
+      "dropChanceBoost": "Drop Chance Boost",
+      "luckyDropChanceBoost": "Lucky Drop Chance Boost",
+      "gatheringBoost": "Gathering Speed Boost",
+      "energyGatheringBoost": "Energy Gathering Boost",
+      "miningBoost": "Mining Speed Boost",
+      "boxOpenTimeBoost": "Box Open Speed Boost",
+      "hpPotionEffectBoost": "HP Potion Effect Boost",
+      "mpPotionEffectBoost": "MP Potion Effect Boost",
+      "skillHpRecoveryBoost": "Skill HP Recovery Boost",
+      "solitudeTrainingBoost": "Solitude Training Success Boost",
+      "maxVigorBoost": "Max Vigor Boost",
+      "soulOrbExpBoost": "Magical Soul Orb EXP Boost",
+      "mine": "Mine",
+      "forge": "Forge",
+      "sanctuaryOfHydra": "Sanctuary of Hydra",
+      "towerOfConquest": "Tower of Conquest",
+      "towerOfQuintessence": "Tower of Quintessence",
+      "millennialTree": "Millennial Tree",
+      "portal": "Portal",
+      "towerOfVictory": "Tower of Victory",
+      "trainingSanctum": "Training Sanctum",
+      "holyShrine": "Holy Shrine"
+    },
+    "buildingsLabel": "Conquest",
+    "buildingsSectionTitle": "Conquest Levels",
+    "buildingsSectionHint": "Level of each Conquest building on the account (Mine, Tower of Conquest, etc) -- the most direct signal of how developed it is for mining/gathering.",
+    "buildingsSearchPlaceholder": "Search building...",
+    "buildingsNoMatches": "No building matches",
+    "close": "Close",
+    "needsPremiumButton": "Needs Premium",
+    "needsPremiumTooltip": "You need an active subscription to search.",
+    "viewMoreResults": "View more ({count})",
+    "allResultsTitle": "All results"
+  },
+  "BuscarLegendarios": {
+    "back": "← Back to overview",
+    "title": "Legendary Crafting",
+    "subtitle": "Accounts with Legendary-grade crafting materials in stock, ready to use.",
+    "filtersTitle": "Filters",
+    "viewAccount": "View",
+    "powerLabel": "Power",
+    "levelAbbrev": "Lv.",
+    "whatToSearch": "What to search for",
+    "whatToSearchHint": "Any crafting material (magic stones, spirit pieces, boxes, etc) of Legendary grade.",
+    "timeNever": "never",
+    "timeJustNow": "just now",
+    "timeMinutesAgo": "{count} min ago",
+    "timeHoursAgo": "{count} h ago",
+    "timeDaysAgo": "{count} d ago",
+    "minPrice": "Minimum price",
+    "maxPrice": "Maximum price",
+    "minLevel": "Minimum level",
+    "maxLevel": "Maximum level",
+    "minQuantity": "Minimum quantity",
+    "search": "Search",
+    "searching": "Searching...",
+    "searchingHint": "Can take up to 2 minutes -- the MIR4 API is slow, it hasn't frozen.",
+    "paywallText": "You need an active subscription to search.",
+    "paywallCta": "Subscribe for $4.99/month",
+    "paywallSuffix": "to keep searching.",
+    "results": "Results",
+    "resultsMeta": "{checked} of {total} candidates checked",
+    "noMatches": "No account matched these filters. Try widening the price range or lowering the minimum quantity.",
+    "errorGeneric": "The search failed",
+    "minPower": "Minimum power",
+    "onlyTradeable": "Only tradeable materials",
+    "craftStatsTitle": "Upgrade stats (optional)",
+    "craftStatsHint": "Boost the success chance when upgrading equipment or the Dragon Artifact. The exact mechanic isn't 100% publicly confirmed -- use it as an extra signal, not a guarantee.",
+    "craftStatsSearchPlaceholder": "Search for an upgrade stat...",
+    "craftStatsNoMatches": "No stat matched that name.",
+    "min": "Min.",
+    "removeFilter": "Remove",
+    "group": {
+      "equipo": "Equipment",
+      "artefacto": "Dragon Artifact"
+    },
+    "stat": {
+      "equipEnhanceUc": "Equipment Enhancement (Uncommon)",
+      "equipEnhanceR": "Equipment Enhancement (Rare)",
+      "equipEnhanceE": "Equipment Enhancement (Epic)",
+      "equipEnhanceL": "Equipment Enhancement (Legendary)",
+      "equipEnhanceUcL": "Equipment Enhancement (any grade)",
+      "dragonEnhanceR": "Dragon Artifact Enhancement (Rare)",
+      "dragonEnhanceE": "Dragon Artifact Enhancement (Epic)",
+      "dragonEnhanceL": "Dragon Artifact Enhancement (Legendary)",
+      "dragonEnhanceUcL": "Dragon Artifact Enhancement (any grade)"
+    },
+    "close": "Close",
+    "needsPremiumButton": "Needs Premium",
+    "needsPremiumTooltip": "You need an active subscription to search.",
+    "viewMoreResults": "View more ({count})",
+    "allResultsTitle": "All results"
+  },
+  "Presets": {
+    "gradesAll": "Any",
+    "grades": {
+      "2": "Uncommon",
+      "3": "Rare",
+      "4": "Epic",
+      "5": "Legendary",
+      "6": "Mythic"
+    },
+    "tiers": {
+      "0": "Tier 0",
+      "1": "Tier I",
+      "2": "Tier II",
+      "3": "Tier III",
+      "4": "Tier IV"
+    },
+    "subcategories": {
+      "crafting": "Gear Crafting",
+      "herbs": "Herbs & Essences",
+      "gems": "Stones & Fragments",
+      "dragon": "Dragon Materials",
+      "growth-stones": "Growth Stones",
+      "enchant-scrolls": "Enchant Scrolls",
+      "training": "Training Materials",
+      "ascension": "Ascension Materials",
+      "antiquity": "Antiquity Material",
+      "dragon-reforge": "Dragon Reforging",
+      "infusion": "Infusion Materials",
+      "magicStoneType": "Magic Stones (by type)",
+      "mysticalPiece": "Mystical Pieces",
+      "equipArmor": "Armor",
+      "equipAccessory": "Accessories",
+      "equipAncientTreasure": "Ancient Treasure",
+      "other": "Other"
+    },
+    "classesAll": "All",
+    "regionsAll": "All",
+    "regions": {
+      "ASIA": "ASIA",
+      "EU": "EU",
+      "NA": "NA",
+      "SA": "SA",
+      "INMENA": "INMENA",
+      "BW": "BW"
+    },
+    "items": {
+      "craftable-materials": {
+        "label": "Craftable Materials",
+        "description": "Everything tradeable for crafting: materials, magic stones, spirit pieces, and sundry boxes together. The broad filter for hunting loaded accounts without worrying about the subcategory."
+      },
+      "equipment": {
+        "label": "Equipment",
+        "description": "Unequipped weapons, armor, and accessories, Uncommon to Legendary -- confirmed against real data (780+ accounts): Legendary gear does show up loose in inventory, Mythic was never seen."
+      },
+      "promotion-constitution": {
+        "label": "Promotion/Constitution Materials",
+        "description": "Virtue Pills, Yang/Yin, Century Fruit, Purified Water, Growth Draught, etc (raise Chi/Constitution)."
+      },
+      "crafting-materials": {
+        "label": "Crafting Materials",
+        "description": "Steel, Platinum, Old Silver, Soul Stone/Crystal (equipment crafting)."
+      },
+      "steel": {
+        "label": "Steel",
+        "description": "Steel, crafting material for gear."
+      },
+      "platinum": {
+        "label": "Platinum",
+        "description": "Platinum, crafting material for gear."
+      },
+      "old-silver": {
+        "label": "Old Silver",
+        "description": "Old Silver -- recategorized from Materials to Summons (Nov 2026): confirmed boss-summon material (mainType 14, same cluster as Quintessence Crystal/Soul Crystal), not a gear-crafting material."
+      },
+      "soul-stone-crystal": {
+        "label": "Soul Stone / Soul Crystal",
+        "description": "Blood/Celestial/Soaring Soul Crystal -- recategorized from Materials to Summons (Nov 2026): confirmed boss-summon materials (mainType 14, same cluster as Old Silver/Quintessence Crystal), not gear-crafting materials."
+      },
+      "enhancement-stone": {
+        "label": "Enhancement Stone",
+        "description": "Enhancement Stone (plain). Confirmed against real data (183-account survey, Nov 2026)."
+      },
+      "darkened-enhancement-stone": {
+        "label": "Darkened Enhancement Stone",
+        "description": "Darkened Enhancement Stone. Confirmed against real data (183-account survey, Nov 2026)."
+      },
+      "special-enhancement-stone": {
+        "label": "Special Enhancement Stone",
+        "description": "Special Enhancement Stone. Confirmed against real data (183-account survey, Nov 2026), the only variant of this family seen at Mythic grade."
+      },
+      "mystic-enhancement-stone": {
+        "label": "Mystic Enhancement Stone",
+        "description": "Mystic Enhancement Stone. Confirmed against real data (183-account survey, Nov 2026)."
+      },
+      "dragon-artifact-enhancement-stone": {
+        "label": "Dragon Artifact Enhancement Stone",
+        "description": "Dragon Artifact Enhancement Stone (not the Divine Dragon's variant). Confirmed against real data (183-account survey, Nov 2026)."
+      },
+      "ancient-treasure-enhancement-stone": {
+        "label": "Ancient Treasure Enhancement Stone",
+        "description": "Ancient Treasure Enhancement Stone (plain). Confirmed against real data (183-account survey, Nov 2026)."
+      },
+      "darkened-ancient-treasure-enhancement-stone": {
+        "label": "Darkened Ancient Treasure Enhancement Stone",
+        "description": "Darkened Ancient Treasure Enhancement Stone. Confirmed against real data (183-account survey, Nov 2026)."
+      },
+      "mystic-ancient-treasure-enhancement-stone": {
+        "label": "Mystic Ancient Treasure Enhancement Stone",
+        "description": "Mystic Ancient Treasure Enhancement Stone. Confirmed against real data (183-account survey, Nov 2026)."
+      },
+      "divine-dragons-dragon-artifact-enhancement-stone": {
+        "label": "Divine Dragon's Dragon Artifact Enhancement Stone",
+        "description": "Divine Dragon's Dragon Artifact Enhancement Stone, a combined variant distinct from both plain versions. Confirmed against real data (183-account survey, Nov 2026)."
+      },
+      "oil-of-blessing": {
+        "label": "Oil of Blessing",
+        "description": "\"Epic/Legendary Oil of Blessing\". Confirmed against real data (183-account survey, Nov 2026). Distinct from Dragon Oil of Blessing and Divine Oil of Blessing."
+      },
+      "dragon-oil-of-blessing": {
+        "label": "Dragon Oil of Blessing",
+        "description": "Dragon Oil of Blessing. Confirmed against real data (183-account survey, Nov 2026)."
+      },
+      "divine-dragons-enhancement-stone-shard": {
+        "label": "Divine Dragon's Enhancement Stone Shard",
+        "description": "Raw crafting component (Shard) for the Divine Dragon's Enhancement Stone. Confirmed against real data (183-account survey, Nov 2026)."
+      },
+      "divine-dragons-dragon-artifact-enhancement-stone-shard": {
+        "label": "Divine Dragon's Dragon Artifact Enhancement Stone Shard",
+        "description": "Raw crafting component (Shard) for the Divine Dragon's Dragon Artifact Enhancement Stone. Confirmed against real data (183-account survey, Nov 2026)."
+      },
+      "divine-oil-of-blessing": {
+        "label": "Divine Oil of Blessing",
+        "description": "Divine Oil of Blessing, a gear-crafting raw material distinct from the growth-material Oil of Blessing family. Confirmed against real data (183-account survey, Nov 2026)."
+      },
+      "purified-water": {
+        "label": "Purified Water",
+        "description": "Purified Water, ascension material. Also exists inside the combined \"promotion-constitution\" preset -- this is the standalone preset within Materials. Confirmed against real data (183-account survey, Nov 2026)."
+      },
+      "virtue-pill": {
+        "label": "Virtue Pill",
+        "description": "Virtue Pill, ascension material. Also exists inside the combined \"promotion-constitution\" preset -- this is the standalone preset within Materials. Confirmed against real data (183-account survey, Nov 2026)."
+      },
+      "magic-square-ticket": {
+        "label": "Magic Square Ticket",
+        "description": "Confirmed against real data: catches both \"Magic Square Ticket\" and \"Fissured Magic Square Ticket\" (two distinct items, both included)."
+      },
+      "secret-peak-ticket": {
+        "label": "Secret Peak Ticket",
+        "description": "Confirmed against real data: catches both \"Secret Peak Ticket\" and \"Fissured Secret Peak Ticket\" (two distinct items, both included)."
+      },
+      "raid-ticket": {
+        "label": "Raid Ticket",
+        "description": "Raid Ticket. Confirmed against real data."
+      },
+      "boss-raid-ticket": {
+        "label": "Boss Raid Ticket",
+        "description": "Boss Raid Ticket. Confirmed against real data."
+      },
+      "enhancement-materials": {
+        "label": "Enhancement Materials",
+        "description": "Enhancement stones (Special/Darkened/Dragon Artifact Enhancement Stone) and blessing oils. Combine with the rarity filter below."
+      },
+      "divine-dragon-enhancement-stone": {
+        "label": "Divine Dragon's Enhancement Stone",
+        "description": "Divine Dragon's Enhancement Stone (not the Dragon Artifact variant or the Shards). Combine with the rarity filter below."
+      },
+      "purified-soul-stone": {
+        "label": "Purified Soul Stone",
+        "description": "Purified Soul Stone. Combine with the rarity filter below."
+      },
+      "mineral-fluid": {
+        "label": "Mineral Fluid",
+        "description": "Plain Mineral Fluid (without the Azureum variant -- that's its own preset now, see azureum-mineral-fluid). Uncommon to Epic -- no plain Legendary exists in real data, only the Azureum variant does. Doesn't include Selection Boxes."
+      },
+      "azureum-mineral-fluid": {
+        "label": "Azureum Mineral Fluid",
+        "description": "Azureum Mineral Fluid (the \"big bottle\") -- a real variant distinct from plain Mineral Fluid: Epic and Legendary only, doesn't exist at Uncommon/Rare."
+      },
+      "enchant-scroll": {
+        "label": "Enchant Scroll",
+        "description": "Plain Enchant Scroll (not TE/Dragon Artifact/Magical Soul Orb Enchant Scroll)."
+      },
+      "life-essence": {
+        "label": "Life Essence",
+        "description": "Plain Life Essence (not \"[Grade] Life Essence Box\"). It's Uncommon grade."
+      },
+      "glittering-powder": {
+        "label": "Glittering Powder",
+        "description": "Plain Glittering Powder (not \"[Grade] Glittering Powder Box\"). It's Uncommon grade."
+      },
+      "summon-ticket": {
+        "label": "Summon Ticket (summons)",
+        "description": "Every Summon Ticket variant together (Dragon Material/Scale/Leather/Horn/Claw/Eye/Sphere/Heart, Spirit Stone, Spirit Treasure, Magic Stone, Mystical Piece). Doesn't include Selection Boxes."
+      },
+      "exchange-ticket": {
+        "label": "Exchange Ticket (any type)",
+        "description": "Any \"Exchange Ticket\" -- confirmed against real data: Equipment (Rare/Epic), Festive Tree (headwear/outfit), Skill Tome, Legendary Spirit Stone, and the generic \"Special Exchange Ticket\". Also catches the 12 named pet variants (White Heart Fluffy, Jolly Light, etc -- not seen in a real sale yet, uncommon item). Doesn't include \"Exchange Ticket Fragment\" (a different component, not the ticket itself)."
+      },
+      "dragon-claw": {
+        "label": "Dragon Claw",
+        "description": "Dragon Claw (plus color variants, if any). Confirmed against real data: no color variant seen for this part."
+      },
+      "dragon-eye": {
+        "label": "Dragon Eye",
+        "description": "Dragon Eye (plus color variants, if any). Confirmed against real data: no color variant seen for this part."
+      },
+      "dragon-heart": {
+        "label": "Dragon Heart",
+        "description": "Dragon Heart (plus color variants, if any). Confirmed against real data: no color variant seen for this part."
+      },
+      "dragon-horn": {
+        "label": "Dragon Horn",
+        "description": "Dragon Horn, including color variants (\"Blue Dragon Horn\" at Rare/Epic, \"White\"/\"Black Dragon Horn\" at Epic). Confirmed against real data -- color coexists with the plain version at the SAME grade, it doesn't indicate a different rarity."
+      },
+      "dragon-leather": {
+        "label": "Dragon Leather",
+        "description": "Dragon Leather, including color variants (\"Blue Dragon Leather\" at Rare/Epic, \"White\"/\"Black Dragon Leather\" at Epic). Confirmed against real data -- color coexists with the plain version at the SAME grade."
+      },
+      "dragon-scale": {
+        "label": "Dragon Scale",
+        "description": "Dragon Scale, including the color variant (\"Blue Dragon Scale\" at Rare/Epic). Confirmed against real data -- color coexists with the plain version at the SAME grade."
+      },
+      "dragon-sphere": {
+        "label": "Dragon Sphere",
+        "description": "Dragon Sphere (plus color variants, if any). Confirmed against real data: no color variant seen for this part."
+      },
+      "sinner-wanted-poster": {
+        "label": "Sinner Wanted Poster",
+        "description": "Sinner Wanted Poster, Rare-grade crafting material."
+      },
+      "forsaken-badge": {
+        "label": "Forsaken Badge (summon badges)",
+        "description": "Every \"Forsaken Badge of [Army] [Boss]\" variant (special summon scrolls, not materials). Name confirmed from a user screenshot, not seen in a real marketplace sale yet. Grade seen: Uncommon."
+      },
+      "boss-summon-items": {
+        "label": "Boss Summons (full family)",
+        "description": "The whole boss-summon family by mainType (Summon Badge, Summoning Scroll, Scroll of Demon Sealing for any boss) -- confirmed against a survey of 185 real accounts."
+      },
+      "skill-tomes": {
+        "label": "Skill Tomes",
+        "description": "Skill Tome / Skill Arcane Tome (not boxes or exchange tickets)."
+      },
+      "magic-stones-spirit-pieces": {
+        "label": "Any Magic Stone / Mystical Piece",
+        "description": "The broad filter: loose Magic Stone, Mystical Piece, Spirit Stone/Treasure of any type, together (not the boxes that contain them). For a specific type, use the ones below."
+      },
+      "magic-stone-agility": {
+        "label": "Magic Stone of Agility",
+        "description": "Magic Stone of Agility (and its II variant). Confirmed against real data."
+      },
+      "magic-stone-antidemon": {
+        "label": "Magic Stone of Antidemon",
+        "description": "Magic Stone of Antidemon (and its II variant). Confirmed against real data."
+      },
+      "magic-stone-awakening": {
+        "label": "Magic Stone of Awakening",
+        "description": "Magic Stone of Awakening (and its II variant). Confirmed against real data."
+      },
+      "magic-stone-destruction": {
+        "label": "Magic Stone of Destruction",
+        "description": "Magic Stone of Destruction (and its II variant). Confirmed against real data."
+      },
+      "magic-stone-focus": {
+        "label": "Magic Stone of Focus",
+        "description": "Magic Stone of Focus (and its II variant). Confirmed against real data."
+      },
+      "magic-stone-force": {
+        "label": "Magic Stone of Force",
+        "description": "Magic Stone of Force (and its II variant). Confirmed against real data."
+      },
+      "magic-stone-growth": {
+        "label": "Magic Stone of Growth",
+        "description": "Magic Stone of Growth (and its II variant). Confirmed against real data."
+      },
+      "magic-stone-mana": {
+        "label": "Magic Stone of Mana",
+        "description": "Magic Stone of Mana (and its II variant). Confirmed against real data."
+      },
+      "magic-stone-precision": {
+        "label": "Magic Stone of Precision",
+        "description": "Magic Stone of Precision (and its II variant). Confirmed against real data."
+      },
+      "magic-stone-vigor": {
+        "label": "Magic Stone of Vigor",
+        "description": "Magic Stone of Vigor (and its II variant). Confirmed against real data."
+      },
+      "magic-stone-madness": {
+        "label": "Magic Stone of Madness",
+        "description": "Magic Stone of Madness -- only seen at Legendary grade in real data."
+      },
+      "moonlight-magic-stone": {
+        "label": "Moonlight Magic Stone",
+        "description": "Moonlight Magic Stone, a special variant distinct from the \"Magic Stone of X\" family. Confirmed against real data."
+      },
+      "mystical-piece-adamantine": {
+        "label": "Adamantine Mystical Piece",
+        "description": "Adamantine Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-antidemon": {
+        "label": "Antidemon Mystical Piece",
+        "description": "Antidemon Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-awakening": {
+        "label": "Awakening Mystical Piece",
+        "description": "Awakening Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-bronze-armor": {
+        "label": "Bronze Armor Mystical Piece",
+        "description": "Bronze Armor Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-death": {
+        "label": "Death Mystical Piece",
+        "description": "Death Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-defense": {
+        "label": "Defense Mystical Piece",
+        "description": "Defense Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-eva": {
+        "label": "EVA Mystical Piece",
+        "description": "EVA Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-force": {
+        "label": "Force Mystical Piece",
+        "description": "Force Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-gathering": {
+        "label": "Gathering Mystical Piece",
+        "description": "Gathering Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-gold": {
+        "label": "Gold Mystical Piece",
+        "description": "Gold Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-hp": {
+        "label": "HP Mystical Piece",
+        "description": "HP Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-impervious": {
+        "label": "Impervious Mystical Piece",
+        "description": "Impervious Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-iron-wall": {
+        "label": "Iron Wall Mystical Piece",
+        "description": "Iron Wall Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-mana": {
+        "label": "Mana Mystical Piece",
+        "description": "Mana Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-master": {
+        "label": "Master Mystical Piece",
+        "description": "Master Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-mastery": {
+        "label": "Mastery Mystical Piece",
+        "description": "Mastery Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-mining": {
+        "label": "Mining Mystical Piece",
+        "description": "Mining Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-overwhelming": {
+        "label": "Overwhelming Mystical Piece",
+        "description": "Overwhelming Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-precision": {
+        "label": "Precision Mystical Piece",
+        "description": "Precision Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-pulverization": {
+        "label": "Pulverization Mystical Piece",
+        "description": "Pulverization Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-raging-blow": {
+        "label": "Raging Blow Mystical Piece",
+        "description": "Raging Blow Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-safeguard": {
+        "label": "Safeguard Mystical Piece",
+        "description": "Safeguard Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-spellslinger": {
+        "label": "Spellslinger Mystical Piece",
+        "description": "Spellslinger Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-steel": {
+        "label": "Steel Mystical Piece",
+        "description": "Steel Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-subdual": {
+        "label": "Subdual Mystical Piece",
+        "description": "Subdual Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-training": {
+        "label": "Training Mystical Piece",
+        "description": "Training Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-unexpected-luck": {
+        "label": "Unexpected Luck Mystical Piece",
+        "description": "Unexpected Luck Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-vanquish": {
+        "label": "Vanquish Mystical Piece",
+        "description": "Vanquish Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-wealth": {
+        "label": "Wealth Mystical Piece",
+        "description": "Wealth Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-adamant": {
+        "label": "Adamant Mystical Piece",
+        "description": "Adamant Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-celestial-voice": {
+        "label": "Celestial Voice Mystical Piece",
+        "description": "Celestial Voice Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-chi-blockade": {
+        "label": "Chi Blockade Mystical Piece",
+        "description": "Chi Blockade Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-dark-fear": {
+        "label": "Dark Fear Mystical Piece",
+        "description": "Dark Fear Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-deadly-strike": {
+        "label": "Deadly Strike Mystical Piece",
+        "description": "Deadly Strike Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-energy": {
+        "label": "Energy Mystical Piece",
+        "description": "Energy Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-narrow-escape": {
+        "label": "Narrow Escape Mystical Piece",
+        "description": "Narrow Escape Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-penetration": {
+        "label": "Penetration Mystical Piece",
+        "description": "Penetration Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-rampage": {
+        "label": "Rampage Mystical Piece",
+        "description": "Rampage Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-revival": {
+        "label": "Revival Mystical Piece",
+        "description": "Revival Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-self-defense": {
+        "label": "Self-Defense Mystical Piece",
+        "description": "Self-Defense Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-shapeshift": {
+        "label": "Shapeshift Mystical Piece",
+        "description": "Shapeshift Mystical Piece. Confirmed against real data."
+      },
+      "mystical-piece-vitality-circulation": {
+        "label": "Vitality Circulation Mystical Piece",
+        "description": "Vitality Circulation Mystical Piece. Confirmed against real data."
+      },
+      "herb-root": {
+        "label": "Herb Root",
+        "description": "Herb Root. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "herb-leaf": {
+        "label": "Herb Leaf",
+        "description": "Herb Leaf. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "reishi": {
+        "label": "Reishi",
+        "description": "Reishi. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "quintessence": {
+        "label": "Quintessence",
+        "description": "Quintessence. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "evil-minded-orb": {
+        "label": "Evil Minded Orb",
+        "description": "Evil Minded Orb. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "moon-shadow-stone": {
+        "label": "Moon Shadow Stone",
+        "description": "Moon Shadow Stone. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "exorcism-bauble": {
+        "label": "Exorcism Bauble",
+        "description": "Exorcism Bauble. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "anima-stone": {
+        "label": "Anima Stone",
+        "description": "Anima Stone. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "illuminating-fragment": {
+        "label": "Illuminating Fragment",
+        "description": "Illuminating Fragment. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "pomegranate-flower": {
+        "label": "Pomegranate Flower",
+        "description": "Pomegranate Flower. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "ice-crystal": {
+        "label": "Ice Crystal",
+        "description": "Ice Crystal. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "eternal-steel": {
+        "label": "Eternal Steel",
+        "description": "Eternal Steel. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "eternal-coldsteel": {
+        "label": "Eternal Coldsteel",
+        "description": "Eternal Coldsteel. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "eternal-cold-jade": {
+        "label": "Eternal Cold Jade",
+        "description": "Eternal Cold Jade. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "divine-tablet-fragment": {
+        "label": "Divine Tablet Fragment",
+        "description": "Divine Tablet Fragment. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "treasure-piece": {
+        "label": "Treasure Piece (all 6 elements)",
+        "description": "Treasure Piece (all 6 elements). Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "treasure-shard": {
+        "label": "Treasure Shard (any grade)",
+        "description": "Treasure Shard (any grade). Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "forsakens-shard": {
+        "label": "Forsaken's Shard",
+        "description": "Forsaken's Shard. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "moonlight-stone": {
+        "label": "Moonlight Stone",
+        "description": "Moonlight Stone. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "blue-dragon-statue": {
+        "label": "Blue Dragon Statue",
+        "description": "Blue Dragon Statue. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "ancient-dragons-token": {
+        "label": "Ancient Dragon's Token (any type)",
+        "description": "Ancient Dragon's Token (any type). Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "spectrumite": {
+        "label": "Spectrumite (I and II)",
+        "description": "Spectrumite (I and II), including the Mythic variant (\"[M] Spectrumite\", confirmed against real data). Moved from Materials to Magic Stones: it's mainType 8 (same mainType as the rest of Magic Stone) at every rarity seen -- it grants character stats, it isn't a crafting ingredient. \"Spectronite\" (used in an earlier request) isn't a real item name -- it's a mishearing of \"Spectrumite\"."
+      },
+      "equipment-chest": {
+        "label": "Chest (armor)",
+        "description": "Unequipped chest/top armor piece, Uncommon to Legendary. Confirmed against real data (mainType 3, subType 1)."
+      },
+      "equipment-legs": {
+        "label": "Legs (armor)",
+        "description": "Unequipped leg/pants armor piece, Uncommon to Legendary. Confirmed against real data (mainType 3, subType 2)."
+      },
+      "equipment-gloves": {
+        "label": "Gloves",
+        "description": "Unequipped gloves, Uncommon to Legendary. Confirmed against real data (mainType 3, subType 3)."
+      },
+      "equipment-boots": {
+        "label": "Boots",
+        "description": "Unequipped boots, Uncommon to Legendary. Confirmed against real data (mainType 3, subType 4)."
+      },
+      "equipment-belt": {
+        "label": "Belt",
+        "description": "Unequipped belt, Uncommon to Legendary. Confirmed against real data (mainType 3, subType 5)."
+      },
+      "equipment-necklace": {
+        "label": "Necklace",
+        "description": "Unequipped necklace, Uncommon to Legendary. Confirmed against real data (mainType 4, subType 1)."
+      },
+      "equipment-bracelet": {
+        "label": "Bracelet",
+        "description": "Unequipped bracelet, Uncommon to Legendary. Confirmed against real data (mainType 4, subType 2)."
+      },
+      "equipment-ring": {
+        "label": "Ring",
+        "description": "Unequipped ring, Uncommon to Legendary. Confirmed against real data (mainType 4, subType 3)."
+      },
+      "equipment-earrings": {
+        "label": "Earrings",
+        "description": "Unequipped earrings, Uncommon to Legendary. Confirmed against real data (mainType 4, subType 4)."
+      },
+      "equipment-medallion": {
+        "label": "Medallion",
+        "description": "Unequipped medallion, Uncommon to Legendary. Confirmed against real data (mainType 4, subType 5) -- \"bonus\" slot found during the equipment survey, not originally requested."
+      },
+      "equipment-charm": {
+        "label": "Charm",
+        "description": "Unequipped charm, Uncommon to Legendary. Confirmed against real data (mainType 4, subType 6) -- \"bonus\" slot found during the equipment survey, not originally requested."
+      },
+      "equipment-majestic-seal": {
+        "label": "Majestic Seal",
+        "description": "Unequipped majestic seal, Uncommon to Legendary. Confirmed against real data (mainType 4, subType 7) -- \"bonus\" slot found during the equipment survey, not originally requested."
+      },
+      "equipment-secondary-weapon": {
+        "label": "Secondary Weapon",
+        "description": "Unequipped secondary weapon (dagger/fan/fly-whisk/quiver/short polearm/tome/striker disc depending on class), Uncommon to Legendary. Confirmed against real data (mainType 20, subType 1 -- the only subtype seen under this mainType)."
+      },
+      "ancient-treasure-accessory": {
+        "label": "Ancient Treasure",
+        "description": "Unequipped Ancient Treasure ring/necklace/bracelet/earrings (from EXDRA boxes, a different family from regular accessories), Uncommon to Legendary. mainType 26 -- confirmed to exist (780+ account survey, general \"Equipment\" preset)."
+      },
+      "ancient-treasure-ring": {
+        "label": "Ancient Treasure - Ring",
+        "description": "Unequipped Ancient Treasure Ring (\"Ragnos's Ring\"), Uncommon to Legendary. Confirmed against real data (sibling project MIR4-Rentabilidad, 1161 mainType-26 items scanned)."
+      },
+      "ancient-treasure-necklace": {
+        "label": "Ancient Treasure - Necklace",
+        "description": "Unequipped Ancient Treasure Necklace (\"Ragnos's Necklace\"), Uncommon to Legendary. Confirmed against real data (sibling project MIR4-Rentabilidad, 1161 mainType-26 items scanned)."
+      },
+      "ancient-treasure-bracelet": {
+        "label": "Ancient Treasure - Bracelet",
+        "description": "Unequipped Ancient Treasure Bracelet (\"Ragnos's Bracelet\"), Uncommon to Legendary. Confirmed against real data (sibling project MIR4-Rentabilidad, 1161 mainType-26 items scanned)."
+      },
+      "ancient-treasure-earrings": {
+        "label": "Ancient Treasure - Earrings",
+        "description": "Unequipped Ancient Treasure Earrings (\"Ragnos's Earrings\"), Uncommon to Legendary. Confirmed against real data (sibling project MIR4-Rentabilidad, 1161 mainType-26 items scanned)."
+      },
+      "speed-up-ticket": {
+        "label": "Speed-up Ticket (any duration)",
+        "description": "Full \"X Speed-up Ticket\" family (5-Minute/10-Minute/15-Minute/30-Minute/1-Hour/3-Hour/8-Hour/24-Hour). Confirmed against real data -- different from the account-level \"Speed-ups\" resource, this is the inventory item."
+      },
+      "quintessence-crystal": {
+        "label": "Quintessence Crystal",
+        "description": "Quintessence Crystal (different from plain \"Quintessence\", which is a separate materials preset). Confirmed against real data."
+      },
+      "septaria": {
+        "label": "Septaria (incl. Blue/Gold/Red/Jade)",
+        "description": "Septaria, including the color variants (Blue/Gold/Red/Jade Septaria). Confirmed against real data."
+      },
+      "ethereal-shard": {
+        "label": "Ethereal Shard",
+        "description": "Ethereal Shard. Confirmed against real data."
+      },
+      "lunar-shard": {
+        "label": "Lunar Shard",
+        "description": "Lunar Shard. Confirmed against real data."
+      },
+      "solar-shard": {
+        "label": "Solar Shard",
+        "description": "Solar Shard. Confirmed against real data."
+      },
+      "boundless-shard": {
+        "label": "Boundless Shard",
+        "description": "Boundless Shard. Confirmed against real data."
+      },
+      "hell-raid-ticket": {
+        "label": "Hell Raid Ticket",
+        "description": "Hell Raid Ticket, Epic grade. Confirmed against real data."
+      },
+      "path-of-fiery-battle-ticket": {
+        "label": "Path of Fiery Battle Ticket",
+        "description": "Path of Fiery Battle Ticket, Epic grade. Confirmed against real data."
+      },
+      "demon-summoning-scroll": {
+        "label": "Demon Summoning Scroll",
+        "description": "Demon Summoning Scroll, Rare grade. Confirmed against real data."
+      },
+      "expedition-token": {
+        "label": "Expedition Token",
+        "description": "Expedition Token, Rare grade. Confirmed against real data."
+      },
+      "raid-token": {
+        "label": "Raid Token",
+        "description": "Raid Token, Rare grade. Confirmed against real data."
+      },
+      "dragon-claw-summon-ticket": {
+        "label": "Dragon Claw Summon Ticket",
+        "description": "Dragon Claw Summon Ticket on its own (different from the combined \"Summon Ticket\" preset above, which also includes it -- this one lets you pick it individually). Confirmed against real data."
+      },
+      "dragon-eye-summon-ticket": {
+        "label": "Dragon Eye Summon Ticket",
+        "description": "Dragon Eye Summon Ticket on its own. Confirmed against real data."
+      },
+      "dragon-heart-summon-ticket": {
+        "label": "Dragon Heart Summon Ticket",
+        "description": "Dragon Heart Summon Ticket on its own. Confirmed against real data."
+      },
+      "dragon-horn-summon-ticket": {
+        "label": "Dragon Horn Summon Ticket",
+        "description": "Dragon Horn Summon Ticket on its own. Confirmed against real data."
+      },
+      "dragon-leather-summon-ticket": {
+        "label": "Dragon Leather Summon Ticket",
+        "description": "Dragon Leather Summon Ticket on its own. Confirmed against real data."
+      },
+      "dragon-material-summon-ticket": {
+        "label": "Dragon Material Summon Ticket",
+        "description": "Dragon Material Summon Ticket on its own -- note plain \"Dragon Material\" (without \"Summon Ticket\") is NOT a real crafting item, confirmed against real data. Confirmed against real data."
+      },
+      "dragon-scale-summon-ticket": {
+        "label": "Dragon Scale Summon Ticket",
+        "description": "Dragon Scale Summon Ticket on its own. Confirmed against real data."
+      },
+      "dragon-sphere-summon-ticket": {
+        "label": "Dragon Sphere Summon Ticket",
+        "description": "Dragon Sphere Summon Ticket on its own. Confirmed against real data."
+      },
+      "skill-tome-summon-ticket": {
+        "label": "Skill Tome Summon Ticket",
+        "description": "Skill Tome Summon Ticket on its own. Confirmed against real data."
+      },
+      "codex-gear-summon-ticket": {
+        "label": "Codex Gear Summon Ticket",
+        "description": "Codex Gear Summon Ticket on its own. Confirmed against real data -- rare item (seen in 3 of 152 accounts)."
+      },
+      "blue-devil-stone": {
+        "label": "Blue Devil Stone",
+        "description": "Blue Devil Stone. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "snow-panax": {
+        "label": "Snow Panax",
+        "description": "Plain Snow Panax (without the Eternal variant -- that's its own preset now, see eternal-snow-panax). Uncommon to Epic -- no plain Legendary exists in real data, only the Eternal variant does."
+      },
+      "eternal-snow-panax": {
+        "label": "Eternal Snow Panax",
+        "description": "Eternal Snow Panax -- a real variant distinct from plain Snow Panax: Epic and Legendary only, doesn't exist at Uncommon/Rare."
+      },
+      "flower-oil": {
+        "label": "Flower Oil",
+        "description": "Flower Oil. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "unihorn-slice": {
+        "label": "Unihorn Slice",
+        "description": "Unihorn Slice. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "noirsoul-herb": {
+        "label": "Noirsoul Herb",
+        "description": "Noirsoul Herb. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "divine-anvil": {
+        "label": "Divine Anvil",
+        "description": "Divine Anvil. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "black-dragons-essence": {
+        "label": "Black Dragon's Essence",
+        "description": "Black Dragon's Essence -- Legendary grade only. Confirmed against real data. The real icon is purple despite the \"Black\" name."
+      },
+      "white-dragons-essence": {
+        "label": "White Dragon's Essence",
+        "description": "White Dragon's Essence -- Legendary grade only. Confirmed against real data."
+      },
+      "dragon-artifact-enchant-scroll": {
+        "label": "Dragon Artifact Enchant Scroll",
+        "description": "Dragon Artifact Enchant Scroll (not the plain Enchant Scroll). Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "tablet-fragment": {
+        "label": "Tablet Fragment",
+        "description": "Tablet Fragment on its own (not Divine Tablet Fragment, that's a separate preset). Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "powder-materials": {
+        "label": "Powder (any type)",
+        "description": "Any item ending in \"Powder\" (Spacetime, Radiant Spacetime, Red Nebula, Goblin Illusion, etc) except Glittering Powder, which has its own preset. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "divine-water": {
+        "label": "Divine Water",
+        "description": "Divine Water. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "healing-tonic": {
+        "label": "Healing Tonic",
+        "description": "Healing Tonic. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "advancement-pill-tonic": {
+        "label": "Advancement Pill/Tonic/Draught",
+        "description": "Advancement Pill/Tonic/Draught. Confirmed against real data (400-account survey, Nov 2026)."
+      },
+      "greed-tonic": {
+        "label": "Greed Tonic/Draught",
+        "description": "Greed Tonic/Draught. Confirmed against real data (400-account survey, Nov 2026)."
+      },
+      "prosperity-tonic-draught": {
+        "label": "Prosperity Tonic/Draught",
+        "description": "Prosperity Tonic/Draught. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "heavy-atk-potion": {
+        "label": "Heavy ATK Potion",
+        "description": "Heavy ATK Potion. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "adamant-potion": {
+        "label": "Adamant Potion",
+        "description": "Adamant Potion. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "solitary-pill": {
+        "label": "Solitary Pill",
+        "description": "Solitary Pill. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "precision-potion": {
+        "label": "Precision Potion",
+        "description": "Precision Potion. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "vigor-pill": {
+        "label": "Vigor Pill",
+        "description": "Vigor Pill. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "hp-mp-restorative": {
+        "label": "HP/MP Restorative",
+        "description": "HP/MP Restorative. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "ancient-arcane-tome": {
+        "label": "Ancient Arcane Tome",
+        "description": "Ancient Arcane Tome. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "demons-essence": {
+        "label": "Demon's Essence (Vitae/Crystal/Ghoststone/Malice)",
+        "description": "Demon's Essence (Vitae/Crystal/Ghoststone/Malice). Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "conquerors-ring": {
+        "label": "Conqueror's Ring",
+        "description": "Conqueror's Ring. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "darknyans-blessing": {
+        "label": "Darknyan's Blessing",
+        "description": "Darknyan's Blessing. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "fast-travel-scroll": {
+        "label": "Fast Travel Scroll",
+        "description": "Fast Travel Scroll. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "jump-scroll": {
+        "label": "Jump Scroll",
+        "description": "Jump Scroll. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "magical-soul-orb": {
+        "label": "Magical Soul Orb (any companion)",
+        "description": "Magical Soul Orb for any companion (includes the Sealed variant). Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "expedition-participation-ticket": {
+        "label": "Expedition Participation Ticket",
+        "description": "Expedition Participation Ticket. Confirmed against real data (220-account survey, Nov 2026)."
+      },
+      "millennial-fruit-leaf": {
+        "label": "Millennial Fruit Leaf",
+        "description": "Millennial Fruit Leaf. Confirmed against real data (400-account survey, Nov 2026)."
+      },
+      "divine-dragons-fragment": {
+        "label": "Divine Dragon's Fragment",
+        "description": "Divine Dragon's Fragment. Confirmed against real data (400-account survey, Nov 2026)."
+      },
+      "demonsoul-herb": {
+        "label": "Demonsoul Herb",
+        "description": "Demonsoul Herb. Confirmed against real data (400-account survey, Nov 2026)."
+      },
+      "evilblood-herb": {
+        "label": "Evilblood Herb",
+        "description": "Evilblood Herb. Confirmed against real data (400-account survey, Nov 2026)."
+      },
+      "seal-of-domination": {
+        "label": "Seal of Domination",
+        "description": "Seal of Domination. Confirmed against real data (400-account survey, Nov 2026)."
+      },
+      "mana-infused-token": {
+        "label": "Mana-Infused Token",
+        "description": "Mana-Infused Token. Confirmed against real data (400-account survey, Nov 2026)."
+      },
+      "blue-brilliant-jade": {
+        "label": "Blue Brilliant Jade",
+        "description": "Blue Brilliant Jade. Confirmed against real data (400-account survey, Nov 2026)."
+      },
+      "ancient-tablet": {
+        "label": "Ancient Tablet",
+        "description": "Ancient Tablet on its own (not Divine Ancient Tablet, that's a separate preset). Confirmed against real data (400-account survey, Nov 2026)."
+      },
+      "divine-ancient-tablet": {
+        "label": "Divine Ancient Tablet",
+        "description": "Divine Ancient Tablet. Confirmed against real data (400-account survey, Nov 2026)."
+      },
+      "unicorn-lions-tribute": {
+        "label": "Unicorn Lion's Tribute",
+        "description": "Unicorn Lion's Tribute -- confirmed against real data, Epic grade only."
+      },
+      "white-tigers-tribute": {
+        "label": "White Tiger's Tribute",
+        "description": "White Tiger's Tribute -- confirmed against real data, Epic grade only."
+      },
+      "blue-dragons-tribute": {
+        "label": "Blue Dragon's Tribute",
+        "description": "Blue Dragon's Tribute -- confirmed against real data, Epic grade only."
+      },
+      "vermilion-birds-tribute": {
+        "label": "Vermilion Bird's Tribute",
+        "description": "Vermilion Bird's Tribute -- confirmed against real data, Epic grade only. No confirmed real icon yet -- falls back to the generic category icon."
+      },
+      "black-tortoises-tribute": {
+        "label": "Black Tortoise's Tribute",
+        "description": "Black Tortoise's Tribute -- confirmed against real data, Epic grade only."
+      },
+      "te-enchant-scroll": {
+        "label": "TE Enchant Scroll",
+        "description": "TE Enchant Scroll (not the plain Enchant Scroll or Dragon Artifact Enchant Scroll). Confirmed against real data (400-account survey, Nov 2026)."
+      },
+      "magical-soul-orb-enchant-scroll": {
+        "label": "Magical Soul Orb Enchant Scroll (incl. Special)",
+        "description": "Magical Soul Orb Enchant Scroll, including the Special variant. Confirmed against real data (400-account survey, Nov 2026)."
+      },
+      "exchange-ticket-fragment": {
+        "label": "Exchange Ticket Fragment",
+        "description": "Exchange Ticket Fragment (the crafting component, not the ticket itself). Confirmed against real data (400-account survey, Nov 2026)."
+      },
+      "black-dragon-scute": {
+        "label": "Black Dragon Scute",
+        "description": "Black Dragon Scute. Confirmed against real data (400-account survey, Nov 2026)."
+      },
+      "trainees-crescent-jade": {
+        "label": "Trainee's Crescent Jade",
+        "description": "Trainee's Crescent Jade. Confirmed against real data (400-account survey, Nov 2026)."
+      },
+      "yellow-dragon-wayfarers-badge": {
+        "label": "Yellow Dragon Wayfarer's Badge",
+        "description": "Yellow Dragon Wayfarer's Badge. Confirmed against real data (400-account survey, Nov 2026)."
+      },
+      "te-es": {
+        "label": "TE ES",
+        "description": "TE ES, a smelting material (real abbreviated in-game name). Confirmed against real data (400-account survey, Nov 2026)."
+      },
+      "mystic-stone": {
+        "label": "Mystic Stone",
+        "description": "Mystic Stone. Confirmed against real data (400-account survey, Nov 2026)."
+      },
+      "darkened-stone": {
+        "label": "Darkened Stone",
+        "description": "Darkened Stone. Confirmed against real data (400-account survey, Nov 2026)."
+      },
+      "old-sword-fragment": {
+        "label": "Old Sword Fragment",
+        "description": "Old Sword Fragment. Confirmed against real data (400-account survey, Nov 2026)."
+      },
+      "ingot-of-chaos": {
+        "label": "Ingot of Chaos",
+        "description": "Ingot of Chaos. Confirmed against real data (400-account survey, Nov 2026)."
+      },
+      "water-of-life": {
+        "label": "Water of Life",
+        "description": "Water of Life. Confirmed against real data (400-account survey, Nov 2026). Closest thing to an \"elixir\" that actually exists; \"Elixir\" as a literal item name does not exist (0 matches in 400 accounts)."
+      },
+      "hunting-potion": {
+        "label": "Hunting Potion",
+        "description": "Hunting Potion. Confirmed against real data (400-account survey, Nov 2026)."
+      },
+      "violet-cloud-pill": {
+        "label": "Violet Cloud Pill",
+        "description": "Violet Cloud Pill. Confirmed against real data (400-account survey, Nov 2026)."
+      },
+      "celestial-soul-pill": {
+        "label": "Celestial Soul Pill",
+        "description": "Celestial Soul Pill. Confirmed against real data (400-account survey, Nov 2026)."
+      },
+      "wanted-poster": {
+        "label": "Wanted Poster",
+        "description": "Wanted Poster on its own (not Sinner Wanted Poster, that's a separate preset). Confirmed against real data (400-account survey, Nov 2026)."
+      },
+      "arena-ticket": {
+        "label": "Arena Ticket",
+        "description": "Arena Ticket. Confirmed against real data (400-account survey, Nov 2026)."
+      },
+      "competitive-raid-ticket": {
+        "label": "Competitive Raid Ticket",
+        "description": "Competitive Raid Ticket. Confirmed against real data (400-account survey, Nov 2026)."
+      },
+      "dragon-breath": {
+        "label": "Dragon Breath",
+        "description": "Dragon Breath. Confirmed against real data (400-account survey, Nov 2026)."
+      },
+      "ancient-treasure-enchant-scroll": {
+        "label": "Ancient Treasure Enchant Scroll",
+        "description": "Ancient Treasure Enchant Scroll. Confirmed against real data (400-account survey, Nov 2026)."
+      },
+      "coffer": {
+        "label": "Coffer (Material/Combat Buff Coffer)",
+        "description": "Any \"Coffer\" (Material Coffer, Combat Buff Coffer). Confirmed against real data (400-account survey, Nov 2026)."
+      },
+      "yellow-moon-stone": {
+        "label": "Yellow Moon Stone",
+        "description": "Yellow Moon Stone. Confirmed against real data (400-account survey, Nov 2026)."
+      },
+      "goblin-stele": {
+        "label": "Goblin Stele",
+        "description": "Goblin Stele. Confirmed against real data (400-account survey, Nov 2026)."
+      },
+      "stolen-riches": {
+        "label": "Stolen Riches",
+        "description": "Stolen Riches. Confirmed against real data (400-account survey, Nov 2026)."
+      },
+      "te-boxes": {
+        "label": "TE Boxes",
+        "description": "TE Selection Box + weapon succession boxes (\"[Name] TE Box\")"
+      },
+      "any-box": {
+        "label": "Any Box",
+        "description": "Any item whose name contains \"Box\" (resource boxes, etc). Combine with the rarity filter below."
+      },
+      "selection-boxes": {
+        "label": "Selection Boxes",
+        "description": "Any \"Selection Box\" (material, magic stone, dragon, summons, etc). Combine with the rarity filter below."
+      },
+      "summon-ticket-selection-box": {
+        "label": "Summon Ticket Selection Box",
+        "description": "Summon Ticket Selection Box (gives summons of any type). Check \"Epic\" below for the version you're after."
+      },
+      "wayfarer-travel-pass": {
+        "label": "Wayfarer Travel Pass",
+        "description": "\"Wayfarer Travel Pass\" ticket (NOT tradeable, always bound)."
+      },
+      "old-enchant-scroll-box": {
+        "label": "Old Enchant Scroll Box",
+        "description": "Sealed box: opening it gives 10/20/30 Enchant Scrolls (almost always untradeable, low chance of tradeable)."
+      },
+      "custom": {
+        "label": "Custom",
+        "description": "Search by free text (matches if the item name contains the text)"
+      }
+    },
+    "families": {
+      "fabrication": "Fabrication Materials",
+      "growth": "Growth Materials",
+      "equipment": "Equipment",
+      "magicStones": "Magic Stones",
+      "other": "Summons & Other"
+    }
+  },
+  "Privacy": {
+    "title": "Privacy Policy",
+    "lastUpdated": "Last updated: November 20, 2026",
+    "intro": "This Privacy Policy explains what data MIR4ForYou collects, how we use it, and what rights you have over it. By creating an account or using the service, you accept the practices described here.",
+    "section1Title": "1. What MIR4ForYou is",
+    "section1Body": "MIR4ForYou is an independent tool that organizes publicly available information from the xdraco.com marketplace about MIR4 game accounts and characters, to help you search, filter, and analyze those listings more effectively. MIR4ForYou is not affiliated with, sponsored by, or endorsed by Wemade Co., Ltd. or xdraco.com.",
+    "section2Title": "2. What data we collect",
+    "section2Body": "We collect the data you give us directly: email and password when you register (handled via Firebase Authentication), and optionally your Telegram chat ID if you link your account to receive alerts. We also store data generated by using the service: your saved searches, alert criteria, favorited accounts, and your subscription and payment status (date, amount, currency, status — never the full crypto transaction details, which are handled by a third party). Finally, we collect basic technical data (IP address, browser type, timestamps) for security and abuse-prevention purposes.",
+    "section3Title": "3. What we do NOT collect",
+    "section3Body": "We do not store crypto wallet passwords, private keys, or payment card data. Cryptocurrency payments are processed through NOWPayments; we only receive confirmation of payment status, never your payment credentials.",
+    "section4Title": "4. Who we share data with",
+    "section4Body": "We share data only with the providers that make the service possible: Firebase/Google Cloud (authentication and database), NOWPayments (cryptocurrency payment processing), Telegram (only if you link your account, to deliver alerts), and Cloudflare Turnstile (anti-bot verification on registration and login). We do not sell your personal data to third parties or use it for advertising.",
+    "section5Title": "5. How long we keep your data",
+    "section5Body": "We keep your data while your account is active. If you request account deletion, we erase your personal and usage data within a reasonable timeframe, except for records we must keep for accounting or legal obligations related to payments already processed.",
+    "section6Title": "6. Your rights",
+    "section6Body": "You can request to access, correct, or delete your data at any time by writing to soporte@mir4foryou.com from the email associated with your account.",
+    "section7Title": "7. Security",
+    "section7Body": "We use secure (httpOnly) session cookies to keep you logged in, and encryption in transit (HTTPS) across all communication with the service. No system is 100% foolproof, but we take reasonable measures to protect your information.",
+    "section8Title": "8. Minors",
+    "section8Body": "MIR4ForYou is not directed at anyone under 18, and we do not knowingly collect data from minors.",
+    "section9Title": "9. Changes to this policy",
+    "section9Body": "We may update this Privacy Policy from time to time. If we make significant changes, we'll indicate this by updating the \"last updated\" date on this page.",
+    "section10Title": "10. Contact",
+    "section10Body": "For any questions about this Privacy Policy, write to us at soporte@mir4foryou.com."
+  },
+  "Terms": {
+    "title": "Terms & Conditions",
+    "lastUpdated": "Last updated: November 20, 2026",
+    "intro": "These Terms & Conditions govern your use of MIR4ForYou. By creating an account or using the service, you agree to be bound by them. If you do not agree, do not use the service.",
+    "section1Title": "1. Description of the service",
+    "section1Body": "MIR4ForYou is a search and analysis tool that organizes publicly available information from the xdraco.com marketplace about MIR4 game accounts and characters, to help you evaluate them before deciding on a purchase outside our platform. We do not sell MIR4 accounts, we are not a party to any transaction between buyer and seller on xdraco.com, and we are not affiliated with Wemade Co., Ltd. or xdraco.com.",
+    "section2Title": "2. User accounts",
+    "section2Body": "You must be at least 18 years old to use MIR4ForYou. You are responsible for keeping your login credentials confidential and for all activity that occurs under your account.",
+    "section3Title": "3. Plans and subscription",
+    "section3Body": "Access to search, filter, and analysis features requires an active subscription (weekly, monthly, or annual plan). Payment is made in cryptocurrency through NOWPayments. Unlike a credit card, a cryptocurrency payment does NOT auto-renew: your access lasts exactly the paid period, and you must manually start a new payment to renew it.",
+    "section4Title": "4. Refund policy: no refunds",
+    "section4Body": "All payments are final. We do not offer refunds, full or partial, under any circumstances, including early cancellation, dissatisfaction with the service, or not using the period already paid for. This is in part because cryptocurrency payments are irreversible by nature. By paying for a subscription, you expressly acknowledge and accept this policy.",
+    "section5Title": "5. Data accuracy and informational nature of the service",
+    "section5Body": "The data we display comes from xdraco.com's public API, a third-party service we do not control. This information may be incomplete, outdated, or may stop reflecting a listing's actual availability at any time. MIR4ForYou is a research and information tool, not financial advice, and not a guarantee that a listing exists, is available, or behaves as described. Any purchase decision you make is entirely your own responsibility.",
+    "section6Title": "6. Service availability",
+    "section6Body": "The service depends on the availability of third-party APIs (including xdraco.com) that occasionally experience disruptions outside our control. We do not guarantee uninterrupted availability of the service and are not responsible for losses arising from disruptions, maintenance, or changes to those third-party APIs.",
+    "section7Title": "7. Acceptable use",
+    "section7Body": "You may not: resell, share, or sublicense your access to third parties; use bots, automated scraping, or reverse engineering against MIR4ForYou; or use the service for illegal activities. We reserve the right to suspend accounts that violate these rules, with no right to a refund.",
+    "section8Title": "8. Intellectual property",
+    "section8Body": "MIR4ForYou's code, design, brand, and original content belong to the service's operator. MIR4, its trademarks, and graphic assets belong to Wemade Co., Ltd. and are mentioned solely for descriptive purposes.",
+    "section9Title": "9. Termination",
+    "section9Body": "We may suspend or cancel your access if you violate these Terms. You may cancel your account at any time; this does not generate any refund for the period already paid, per section 4.",
+    "section10Title": "10. Limitation of liability",
+    "section10Body": "To the maximum extent permitted by law, MIR4ForYou is provided \"as is\", without warranties of any kind. We will not be liable for indirect, incidental, or consequential damages arising from use of the service, including losses related to purchase decisions made based on the displayed information.",
+    "section11Title": "11. Governing law",
+    "section11Body": "These Terms are governed by the laws of the Dominican Republic. Any dispute will be resolved before the competent courts of that jurisdiction.",
+    "section12Title": "12. Changes to these terms",
+    "section12Body": "We may update these Terms from time to time. Continued use of the service after a change means you accept the new terms.",
+    "section13Title": "13. Contact",
+    "section13Body": "For any questions about these Terms, write to us at soporte@mir4foryou.com."
+  }
+}

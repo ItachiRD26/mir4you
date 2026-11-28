@@ -1,0 +1,616 @@
+@import "tailwindcss";
+
+/* ============ Modo claro (default) ============ */
+:root {
+  --bg: #ffffff;
+  --surface: #f5f5f5;
+  --surface-hover: #ebebeb;
+  --line: #dcdcdc;
+  --text: #0a0a0a;
+  --text-dim: #6b6b6b;
+
+  /* Acento principal: ROJO (vuelta a negro/rojo/blanco, nov 2026 -- se probo jade y
+     despues indigo, pero el dueño querias volver al origen). Distinto tono que Epica
+     (--epic, mas anaranjado) para que no se confundan a simple vista, pero comparten
+     familia de color con esta vuelta -- es una decision consciente, no un descuido.
+     --new (bloqueado/paywall) se movio a ambar/naranja porque el rojo ahora es el
+     acento de marca, no puede seguir siendo tambien la señal de alerta. */
+  --accent: #c41e2a;
+  --accent-soft: rgba(196, 30, 42, 0.1);
+  --accent-ink: #ffffff;
+
+  /* Comerciable / positivo */
+  --positive: #1d9485;
+  --positive-soft: rgba(29, 148, 133, 0.1);
+
+  /* Señal rara: bloqueado / paywall / coincidencia critica -- ahora ambar, ya que el
+     rojo pasa a ser el acento de marca */
+  --new: #b8650a;
+  --new-soft: rgba(184, 101, 10, 0.1);
+
+  /* Rareza: mismos colores que usa el juego (Comun=gris, Poco Comun=verde, Rara=azul,
+     Epica=rojo, Legendaria=amarillo, Mitica=morado azulado) -- se mantienen aparte del
+     acento de marca porque tienen un significado funcional fijo (grado de item), no son
+     decorativos. */
+  --common: #6b7280;
+  --common-soft: rgba(107, 114, 128, 0.1);
+  --uncommon: #16a34a;
+  --uncommon-soft: rgba(22, 163, 74, 0.1);
+  --rare: #2563eb;
+  --rare-soft: rgba(37, 99, 235, 0.09);
+  --epic: #dc2626;
+  --epic-soft: rgba(220, 38, 38, 0.09);
+  --legendary: #ca8a04;
+  --legendary-soft: rgba(202, 138, 4, 0.1);
+  --mythic: #c2630a;
+  --mythic-soft: rgba(194, 99, 10, 0.1);
+
+  /* Acentos "por categoria" -- unificados al rojo de marca (antes eran 6 tonos
+     distintos tipo arcoiris; se simplifico a un solo acento + icono propio por
+     categoria, que es lo que de verdad las diferencia ahora). */
+  --cat-general: var(--accent);
+  --cat-general-soft: var(--accent-soft);
+  --cat-pvp: var(--accent);
+  --cat-pvp-soft: var(--accent-soft);
+  --cat-mineros: var(--accent);
+  --cat-mineros-soft: var(--accent-soft);
+  --cat-legendarios: var(--accent);
+  --cat-legendarios-soft: var(--accent-soft);
+  --cat-bosses: var(--accent);
+  --cat-bosses-soft: var(--accent-soft);
+  --cat-favoritos: var(--accent);
+  --cat-favoritos-soft: var(--accent-soft);
+
+  /* Panel oscuro fijo (mockup del dashboard en el hero, y el dashboard real en modo
+     oscuro) -- independiente del tema claro/oscuro del resto del sitio. */
+  --dark-panel-bg: #0a0a0a;
+  --dark-panel-surface: #141414;
+  --dark-panel-line: #2a2a2a;
+  --dark-panel-text: #f5f5f5;
+  --dark-panel-text-dim: #9a9a9a;
+
+  /* Resplandor "de juego" reutilizable -- deriva de --accent/--legendary via color-mix,
+     asi que cambia de intensidad solo automaticamente entre tema claro/oscuro sin
+     necesidad de redefinirse en los bloques de modo oscuro de abajo. Pedido del dueño
+     (nov 2026): "dale un estilo mas de juego, parece un SaaS" -- esto es el ingrediente
+     que mas faltaba (luz real en CTAs/paneles clave en vez de bordes planos). */
+  --glow-accent: color-mix(in srgb, var(--accent) 45%, transparent);
+  --glow-accent-strong: color-mix(in srgb, var(--accent) 65%, transparent);
+  --glow-legendary: color-mix(in srgb, var(--legendary) 40%, transparent);
+}
+
+/* ============ Modo oscuro ============ */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --surface-hover: #1c1c1c;
+    --line: #2a2a2a;
+    --text: #f5f5f5;
+    --text-dim: #9a9a9a;
+    --accent: #e8394a;
+    --accent-soft: rgba(232, 57, 74, 0.16);
+    --accent-ink: #ffffff;
+    --positive: #2db6a3;
+    --positive-soft: rgba(45, 182, 163, 0.14);
+    --new: #f0a030;
+    --new-soft: rgba(240, 160, 48, 0.16);
+    --common: #9ca3af;
+    --common-soft: rgba(156, 163, 175, 0.14);
+    --uncommon: #4ade80;
+    --uncommon-soft: rgba(74, 222, 128, 0.14);
+    --rare: #60a5fa;
+    --rare-soft: rgba(96, 165, 250, 0.14);
+    --epic: #f87171;
+    --epic-soft: rgba(248, 113, 113, 0.14);
+    --legendary: #facc15;
+    --legendary-soft: rgba(250, 204, 21, 0.14);
+    --mythic: #fb923c;
+    --mythic-soft: rgba(251, 146, 60, 0.16);
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0a0a0a;
+  --surface: #141414;
+  --surface-hover: #1c1c1c;
+  --line: #2a2a2a;
+  --text: #f5f5f5;
+  --text-dim: #9a9a9a;
+  --accent: #e8394a;
+  --accent-soft: rgba(232, 57, 74, 0.16);
+  --accent-ink: #ffffff;
+  --positive: #2db6a3;
+  --positive-soft: rgba(45, 182, 163, 0.14);
+  --new: #f0a030;
+  --new-soft: rgba(240, 160, 48, 0.16);
+  --common: #9ca3af;
+  --common-soft: rgba(156, 163, 175, 0.14);
+  --uncommon: #4ade80;
+  --uncommon-soft: rgba(74, 222, 128, 0.14);
+  --rare: #60a5fa;
+  --rare-soft: rgba(96, 165, 250, 0.14);
+  --epic: #f87171;
+  --epic-soft: rgba(248, 113, 113, 0.14);
+  --legendary: #facc15;
+  --legendary-soft: rgba(250, 204, 21, 0.14);
+  --mythic: #818cf8;
+  --mythic-soft: rgba(129, 140, 248, 0.14);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-text-dim: var(--text-dim);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+  --color-positive: var(--positive);
+  --color-positive-soft: var(--positive-soft);
+  --color-new: var(--new);
+  --color-new-soft: var(--new-soft);
+  --color-common: var(--common);
+  --color-common-soft: var(--common-soft);
+  --color-uncommon: var(--uncommon);
+  --color-uncommon-soft: var(--uncommon-soft);
+  --color-rare: var(--rare);
+  --color-rare-soft: var(--rare-soft);
+  --color-epic: var(--epic);
+  --color-epic-soft: var(--epic-soft);
+  --color-legendary: var(--legendary);
+  --color-legendary-soft: var(--legendary-soft);
+  --color-mythic: var(--mythic);
+  --color-mythic-soft: var(--mythic-soft);
+  --color-cat-general: var(--cat-general);
+  --color-cat-general-soft: var(--cat-general-soft);
+  --color-cat-pvp: var(--cat-pvp);
+  --color-cat-pvp-soft: var(--cat-pvp-soft);
+  --color-cat-mineros: var(--cat-mineros);
+  --color-cat-mineros-soft: var(--cat-mineros-soft);
+  --color-cat-legendarios: var(--cat-legendarios);
+  --color-cat-legendarios-soft: var(--cat-legendarios-soft);
+  --color-cat-bosses: var(--cat-bosses);
+  --color-cat-bosses-soft: var(--cat-bosses-soft);
+  --color-cat-favoritos: var(--cat-favoritos);
+  --color-cat-favoritos-soft: var(--cat-favoritos-soft);
+  --color-dark-panel-bg: var(--dark-panel-bg);
+  --color-dark-panel-surface: var(--dark-panel-surface);
+  --color-dark-panel-line: var(--dark-panel-line);
+  --color-dark-panel-text: var(--dark-panel-text);
+  --color-dark-panel-text-dim: var(--dark-panel-text-dim);
+  --font-display: var(--font-display-src);
+  --font-ui: var(--font-ui-src);
+  --font-data: var(--font-data-src);
+  /* Serif de titulares -- solo landing/login/registro (ver app/[locale]/layout.tsx),
+     nunca en el dashboard/busqueda, que se queda con el look utilitario de Inter. */
+  --font-headline: var(--font-headline-src);
+}
+
+html,
+body {
+  /* Red de seguridad: ningun hijo (grids compactos, chips con scroll propio, tablas)
+     deberia poder empujar la pagina entera a scrollear de lado -- solo sus propios
+     contenedores con overflow-x-auto. */
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+/* Saca la flechita nativa de subir/bajar de los inputs numericos -- sitewide, se usan en
+   TODAS las pantallas de busqueda (precio, nivel, poder, cantidad minima, stats). Pedido
+   explicito del dueño (nov 2026): "esa flechita que bajan y suben, eso no sirve". */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============ Sliders de filtro (reemplazan los inputs numericos de tipeo) ============
+   Pedido explicito del dueño (nov 2026): "no tenga que estar escribiendo exactamente...
+   que pueda deslizar". 4ta vuelta de diseno: el dueño mando una referencia visual exacta
+   ("algo asi es lo que necesito") -- manijas grandes color claro (var(--text), no
+   var(--accent): el acento queda para la BARRA que las conecta) con una barra gruesa
+   uniendolas. Los modificadores --lg (manija grande+clara) son los que usa
+   app/RangeSlider.tsx ahora; la variante base (chica, color acento) sigue existiendo para
+   QuantityPicker (cantidad minima de un item, mucho mas chico/denso, nunca se toco).
+   Dos variantes base:
+   - .range-thumb-only: para el slider de DOBLE manija (rango min/max, ej. precio/nivel)
+     en app/RangeSlider.tsx -- dos <input type=range> nativos SUPERPUESTOS en el mismo
+     track. El track de cada uno queda invisible y sin eventos de mouse (pointer-events:
+     none), solo la manija (::-webkit-slider-thumb / ::-moz-range-thumb) es clickeable,
+     asi ambas manijas se pueden agarrar por separado aunque esten una encima de la otra.
+     El "relleno" de color entre ambas manijas se dibuja aparte con un div posicionado,
+     no con CSS del input (un <input type=range> nativo no soporta rellenar un rango).
+   - .range-filled: para el slider de UNA sola manija (ej. poder minimo, cantidad minima
+     de un item) en app/RangeSlider.tsx / app/QuantityPicker.tsx -- el track SI es
+     clickeable en toda su longitud (no hay superposicion que resolver), coloreado via
+     "background" inline (gradiente solido hasta el % del valor actual). */
+.range-thumb-only {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  pointer-events: none;
+}
+.range-thumb-only::-webkit-slider-runnable-track {
+  background: transparent;
+}
+.range-thumb-only::-moz-range-track {
+  background: transparent;
+}
+.range-thumb-only::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  pointer-events: auto;
+  width: 11px;
+  height: 11px;
+  border-radius: 9999px;
+  background: var(--accent);
+  cursor: pointer;
+  margin-top: -5px;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.range-thumb-only::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+.range-thumb-only::-webkit-slider-thumb:active {
+  transform: scale(1.3);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+.range-thumb-only::-moz-range-thumb {
+  pointer-events: auto;
+  width: 11px;
+  height: 11px;
+  border: none;
+  border-radius: 9999px;
+  background: var(--accent);
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+/* Manija grande y clara -- los 4 sliders de "Precio, nivel, poder y slots" (referencia
+   visual del dueño, nov 2026). background: var(--text) en vez de var(--accent): la manija
+   queda clara/neutra (casi blanca en tema oscuro, casi negra en tema claro, se adapta
+   sola), el acento se concentra en la barra de relleno de abajo -- mismo contraste que la
+   referencia (manijas claras + barra de color). 2do ajuste de proporcion (nov 2026,
+   "SIGUE SIN SER PROPORCIONAL" -- medido en pixeles contra la captura real: 13px manija /
+   3px track quedaba en ratio ~4.3x, se veia "hilo fino con bolitas"; la referencia del
+   dueño tenia una barra bastante mas gruesa). 14px manija / 6px track (~2.3x) -- track
+   TAMBIEN subido (antes 3px, ver el div h-[6px] en RangeSlider.tsx), no solo la manija. */
+.range-thumb-only.range-thumb-only--lg::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  margin-top: -6px;
+  background: var(--text);
+}
+.range-thumb-only.range-thumb-only--lg::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  background: var(--text);
+}
+.range-thumb-only.range-thumb-only--lg::-webkit-slider-thumb:active {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.range-filled {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 3px;
+  border-radius: 9999px;
+  cursor: pointer;
+}
+.range-filled::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 9999px;
+}
+.range-filled::-moz-range-track {
+  height: 3px;
+  border-radius: 9999px;
+  background: var(--line);
+}
+.range-filled::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 9999px;
+  background: var(--accent);
+  cursor: pointer;
+  margin-top: -4px;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.range-filled::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+.range-filled::-webkit-slider-thumb:active {
+  transform: scale(1.3);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+.range-filled::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border: none;
+  border-radius: 9999px;
+  background: var(--accent);
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.range-filled.range-filled--sm::-webkit-slider-thumb {
+  width: 9px;
+  height: 9px;
+  margin-top: -3px;
+}
+.range-filled.range-filled--sm::-moz-range-thumb {
+  width: 9px;
+  height: 9px;
+}
+.range-filled.range-filled--sm::-webkit-slider-runnable-track,
+.range-filled.range-filled--sm::-moz-range-track {
+  height: 3px;
+}
+/* Manija grande y clara, mismo criterio que .range-thumb-only--lg de arriba (referencia
+   visual del dueño, nov 2026) -- usada por poder/slots minimos en app/RangeSlider.tsx.
+   14px/6px (2do ajuste de proporcion, ver nota arriba): track mas grueso, no solo manija
+   mas chica. */
+.range-filled.range-filled--lg {
+  height: 6px;
+}
+.range-filled.range-filled--lg::-webkit-slider-runnable-track,
+.range-filled.range-filled--lg::-moz-range-track {
+  height: 6px;
+}
+.range-filled.range-filled--lg::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  margin-top: -4px;
+  background: var(--text);
+}
+.range-filled.range-filled--lg::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  background: var(--text);
+}
+
+/* Resplandor PERMANENTE (no solo hover/active) en la manija -- solo para los sliders de
+   filtro de una sola manija (poder/slots minimos en app/RangeSlider.tsx), nunca en
+   QuantityPicker (misma clase base .range-filled, pero ahi el tamaño es mucho mas chico y
+   denso -- un glow permanente ahi se veria recargado). Es seguro aca porque al ser una
+   sola manija no hay riesgo del bug de "blob" que tuvieron los sliders dobles (dos glows
+   superpuestos fundiendose quando min/max quedan cerca) -- eso fue por lo que el glow en
+   reposo se saco de .range-thumb-only, no de .range-filled. */
+.range-filled.range-filled--glow::-webkit-slider-thumb {
+  box-shadow: 0 0 7px var(--glow-accent);
+}
+.range-filled.range-filled--glow::-moz-range-thumb {
+  box-shadow: 0 0 7px var(--glow-accent);
+}
+
+/* ============ Panel de juego: esquinas achaflanadas + resplandor ============
+   Reemplaza el rounded-2xl plano tipo SaaS en los paneles "de bandera" (hero, precios,
+   categorias, tarjetas de login/registro) por el mismo lenguaje de chaflan a 45 grados
+   que ya usan los sellos de app/MarketingIcons.tsx (SealFrame,
+   d="M9 2h14l7 7v14l-7 7H9l-7-7V9l7-7z"), solo que a escala de panel completo. Tres
+   tamaños de chaflan segun el tamaño del panel -- sm para tarjetas compactas (categorias,
+   tiers de precio, tarjetas de cuenta), md para tarjetas medianas (login/registro), lg
+   para los paneles protagonistas (mockup de cuenta del hero, bloque de precios).
+   El resto del sitio (dashboard, buscar, listas densas) NO se toca: ese look utilitario
+   con rounded-2xl sigue siendo correcto ahi, esto es solo para landing/login/registro/
+   cuenta donde el dueño pidio mas caracter de juego. */
+.panel-angular-sm {
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+}
+
+.panel-angular-md {
+  clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px);
+}
+
+.panel-angular-lg {
+  clip-path: polygon(30px 0, 100% 0, 100% calc(100% - 30px), calc(100% - 30px) 100%, 0 100%, 0 30px);
+}
+
+/* filter:drop-shadow en vez de box-shadow para el resplandor de estos paneles: drop-shadow
+   se calcula sobre la silueta ya recortada por clip-path, mientras que box-shadow se
+   calcularia sobre el rectangulo original y se veria cortado en seco justo en las
+   esquinas achaflanadas. */
+.glow-drop-accent {
+  filter: drop-shadow(0 0 22px var(--glow-accent)) drop-shadow(0 0 5px var(--glow-accent-strong));
+}
+
+.glow-drop-legendary {
+  filter: drop-shadow(0 0 20px var(--glow-legendary));
+}
+
+/* Resplandor tipo box-shadow para elementos SIN clip-path (botones pill, bordes rectos) --
+   ahi box-shadow si funciona bien porque no hay silueta recortada que respetar. Para los
+   CTAs primarios de landing/precios/login/registro. */
+.glow-cta {
+  box-shadow: 0 0 0 1px var(--glow-accent-strong), 0 0 26px var(--glow-accent);
+  transition: box-shadow 0.2s ease;
+}
+.glow-cta:hover {
+  box-shadow: 0 0 0 1px var(--glow-accent-strong), 0 0 38px var(--glow-accent-strong);
+}
+
+/* Fondo con profundidad para secciones "de bandera" (hero, precios, login/registro) --
+   dos manchas de gradiente radial sutiles en vez de un --bg solido plano. Usar en un
+   contenedor relative (+ overflow-hidden si hace falta recortar). El resto del sitio se
+   queda deliberadamente plano -- "gastar el dramatismo en un solo lugar". */
+.scene-depth {
+  background:
+    radial-gradient(55% 45% at 22% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+    radial-gradient(40% 35% at 88% 8%, color-mix(in srgb, var(--legendary) 11%, transparent), transparent 72%);
+}
+
+/* Texto con resplandor sutil -- reservado para EL titular o numero mas importante de una
+   pantalla a la vez (el acento del h1 del hero, el precio destacado), nunca aplicado a
+   bloques enteros de texto. */
+.text-glow-accent {
+  text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.text-glow-legendary {
+  text-shadow: 0 0 16px color-mix(in srgb, var(--legendary) 50%, transparent);
+}
+
+/* Logo: dos PNG (uno por tema), se alternan por CSS puro -- mismo mecanismo que los
+   tokens de color, asi no hay parpadeo ni JS de por medio. */
+.theme-logo-dark {
+  display: none;
+}
+:root[data-theme="dark"] .theme-logo-light {
+  display: none;
+}
+:root[data-theme="dark"] .theme-logo-dark {
+  display: block;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-logo-light {
+    display: none;
+  }
+  :root:not([data-theme="light"]) .theme-logo-dark {
+    display: block;
+  }
+}
+
+/* --- El unico momento animado grande: una barra recorriendo el encabezado
+   mientras el ciclo esta corriendo --- */
+@keyframes sweep {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.scan-sweep {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.scan-sweep::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(232, 57, 74, 0.25) 45%,
+    rgba(232, 57, 74, 0.25) 55%,
+    transparent
+  );
+  animation: sweep 2.2s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 rgba(232, 57, 74, 0.4);
+  }
+  50% {
+    opacity: 0.6;
+    box-shadow: 0 0 0 4px rgba(232, 57, 74, 0.16);
+  }
+}
+
+.status-dot--active {
+  animation: pulse-dot 1.4s ease-in-out infinite;
+}
+
+@keyframes badge-pop {
+  0% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.badge-enter {
+  animation: badge-pop 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    background-color: var(--new-soft);
+  }
+  to {
+    opacity: 1;
+    background-color: transparent;
+  }
+}
+
+.row-enter {
+  animation: row-in 1.6s ease-out;
+}
+
+@keyframes count-change {
+  from {
+    opacity: 0;
+    transform: translateY(0.3em);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.count-change {
+  display: inline-block;
+  animation: count-change 0.3s ease-out;
+}
+
+/* El unico momento de entrada orquestado de la landing: la tarjeta de cuenta del hero
+   se asienta una vez al cargar, como si se depositara un legajo sobre el escritorio.
+   Nada mas en la pagina usa fade/slide-in -- ver app/[locale]/(marketing)/page.tsx. */
+@keyframes ledger-settle {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.ledger-settle {
+  animation: ledger-settle 0.7s cubic-bezier(0.16, 0.8, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-dot--active,
+  .row-enter,
+  .badge-enter,
+  .count-change,
+  .ledger-settle,
+  .scan-sweep::before {
+    animation: none;
+  }
+}
