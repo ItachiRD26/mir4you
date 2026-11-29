@@ -71,12 +71,16 @@ export function PvpIcon({ className }: IconProps) {
   );
 }
 
-// Mineros: pico de minero, silueta simple y angulosa.
+// Mineros: trozo de mineral en bruto (mismo motivo que el icono de "Mineros" de la
+// landing en MarketingIcons.tsx, simplificado a dos trazos para leerse nitido a 14px) --
+// la categoria es sobre el STOCK acumulado (Platinum/Steel/Old Silver), no sobre picar,
+// asi que una piedra facetada dice mas que una piqueta. Antes era un pico/mango que a
+// este tamaño se leia como una tilde o un check.
 export function MinersIcon({ className }: IconProps) {
   return (
     <svg viewBox="0 0 20 20" fill="none" className={`text-accent ${className ?? ""}`}>
-      <path d="M3 7.3c3.2-3.5 10.5-4.4 13.7-1.2.6.6-5.8 4.9-9.2 7.3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M8.9 11.6l-4.6 5.1-1.4-1.4 5.1-4.6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M6.3 4.8l4.8-1.6 4.5 2.3-.7 5.6-4 2.4-4.8-1.5-1.6-4.8z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M8.3 5.9l2.8 2 3.2-2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -147,11 +151,15 @@ export function EquipmentNavIcon({ className }: IconProps) {
   );
 }
 
+// Piedras Magicas: orbe redondo con un brillo interno -- antes era un diamante facetado
+// casi identico al de Legendarios (los dos se confundian en la barra lateral). Una piedra
+// de combate es redonda y lisa, no tallada; se distingue de la gema angulosa de
+// Legendarios a proposito.
 export function MagicStonesNavIcon({ className }: IconProps) {
   return (
     <svg viewBox="0 0 20 20" fill="none" className={`text-accent ${className ?? ""}`}>
-      <path d="M10 2l5 8.7-5 7.1-5-7.1L10 2z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-      <path d="M5.5 9.5h9" stroke="currentColor" strokeWidth="1.3" />
+      <circle cx="10" cy="10" r="6.8" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M7.4 7.7c.5-1 1.4-1.6 2.3-1.7" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
     </svg>
   );
 }
