@@ -97,7 +97,14 @@ const DEFAULT_FIELDS: PvpCriteriaFields = {
   advancedStatFilters: [],
 };
 
-function ChipRow({
+// Grilla de checkboxes que se ajusta al ancho (sin scroll horizontal) -- reemplaza el
+// ChipRow de scroll lateral de antes (pedido explicito del dueño, nov 2026: "eso esta
+// malo pon como lo tienes en materiales asi en check boxes, optimiza el espacio" -- el
+// scroll horizontal mostraba la barra nativa del navegador, fea, en la columna angosta
+// de la derecha). Mismo lenguaje visual que ClassServerCheckGrid en RichCategorySearch.tsx
+// (filtros de Equipamiento/Materiales), pero de seleccion UNICA (classId/region son un
+// solo valor aca, no un array) en vez de multi-seleccion.
+function SingleSelectCheckGrid({
   label,
   options,
   activeCode,
@@ -109,9 +116,9 @@ function ChipRow({
   onSelect: (code: string | number) => void;
 }) {
   return (
-    <div className="flex min-w-0 items-center gap-2">
-      <span className="shrink-0 text-[11px] text-text-dim">{label}</span>
-      <div className="flex min-w-0 gap-1.5 overflow-x-auto pb-0.5">
+    <div className="flex flex-col gap-1.5">
+      <span className="text-[11px] font-medium text-text-dim">{label}</span>
+      <div className="flex flex-wrap gap-2">
         {options.map((o) => {
           const active = activeCode === o.code;
           return (
@@ -120,12 +127,21 @@ function ChipRow({
               type="button"
               title={o.title}
               onClick={() => onSelect(o.code)}
-              className={`shrink-0 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs transition ${
-                active
-                  ? "border-accent bg-accent-soft text-accent"
-                  : "border-line text-text-dim hover:border-accent hover:text-accent"
+              className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-sm transition ${
+                active ? "border-accent bg-accent-soft text-accent" : "border-line text-text-dim hover:border-accent hover:text-accent"
               }`}
             >
+              <span
+                className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition ${
+                  active ? "border-accent bg-accent" : "border-current"
+                }`}
+              >
+                {active && (
+                  <svg width="9" height="9" viewBox="0 0 10 10" fill="none">
+                    <path d="M1.5 5l2.5 2.5L8.5 2.5" stroke="var(--accent-ink)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                )}
+              </span>
               {o.label}
             </button>
           );
@@ -763,9 +779,9 @@ export default function BuscarPvpPage() {
             {/* Clase/Region -- antes la pestaña "Clase y region" de "+ Mas filtros", que
                 el dueño pidio sacar de ahi ("quita eso de ahi") y mover aca, chico, al
                 lado de los demas filtros compactos. */}
-            <div className="flex flex-col gap-2.5 border-t border-line pt-4">
-              <ChipRow label={t("classLabel")} options={classChipOptions} activeCode={fields.classId} onSelect={(c) => update("classId", c as number)} />
-              <ChipRow label={t("regionLabel")} options={regionChipOptions} activeCode={fields.region} onSelect={(c) => update("region", c as string)} />
+            <div className="flex flex-col gap-3 border-t border-line pt-4">
+              <SingleSelectCheckGrid label={t("classLabel")} options={classChipOptions} activeCode={fields.classId} onSelect={(c) => update("classId", c as number)} />
+              <SingleSelectCheckGrid label={t("regionLabel")} options={regionChipOptions} activeCode={fields.region} onSelect={(c) => update("region", c as string)} />
             </div>
           </section>
 

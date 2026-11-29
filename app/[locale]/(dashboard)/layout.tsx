@@ -28,7 +28,6 @@ export default async function DashboardLayout({ children }: { children: React.Re
     recursos: t("nav.recursos"),
     pvp: t("nav.pvp"),
     mineros: t("nav.mineros"),
-    legendarios: t("nav.legendarios"),
     analizar: t("nav.analizar"),
     favoritos: t("nav.favoritos"),
     alertas: t("nav.alertas"),

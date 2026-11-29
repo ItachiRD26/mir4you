@@ -1061,6 +1061,19 @@ export const ITEM_PRESETS: ItemPreset[] = [
     matches: (item) => magicStoneOrSpiritPiece.test(item.itemName) && !isBox.test(item.itemName),
     gradeable: true,
   },
+  // Tesoro de Espiritu individual -- antes solo vivia adentro del catch-all de arriba
+  // (confirmado real desde siempre, ver magicStoneOrSpiritPiece), pedido explicito del
+  // dueño (nov 2026, para Mineros): "saber cuantos tesoros de espiritu tiene la cuenta y
+  // de que grado" como su propio filtro, no mezclado con Magic Stone/Mystical Piece/
+  // Spirit Stone. Sin gradeCap confirmado -- se deja sin tope, igual que el catch-all.
+  {
+    id: "spirit-treasure",
+    category: "magic-stones",
+    label: "Tesoro de Espiritu",
+    description: "Spirit Treasure a secas (no Spirit Stone, que es un item distinto). Confirmado real (ver magicStoneOrSpiritPiece).",
+    matches: (item) => /spirit treasure$/i.test(item.itemName),
+    gradeable: true,
+  },
   {
     id: "magic-stone-agility",
     category: "magic-stones",

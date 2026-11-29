@@ -1,18 +1,15 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   AccountAvatar,
   ArrowRightIcon,
   CLASS_LABELS,
-  CompactField,
   CompactMatchRow,
   ExternalLinkIcon,
-  FilterTabs,
   ItemSlot,
   LockIcon,
-  MoreFiltersDisclosure,
   PowerIcon,
   RESOURCE_LABELS,
   SearchIcon,
@@ -25,8 +22,13 @@ import FavoriteButton from "@/app/FavoriteButton";
 import ResultsList from "@/app/ResultsList";
 import { useSubscribed } from "@/app/SubscriptionContext";
 import { AdvancedStatPicker } from "@/app/AdvancedStatPicker";
-import { FARMING_STAT_DEFS, FARMING_STAT_GROUPS } from "@/lib/farmingStats";
+import { FARMING_STAT_DEFS } from "@/lib/farmingStats";
 import { BUILDING_DEFS, BUILDING_GROUPS } from "@/lib/buildingLevels";
+import { GRADE_OPTIONS } from "@/lib/presets";
+import { FARMING_STAT_ICON } from "@/app/FarmingStatIcons";
+import { PvpPotentialIcon } from "@/app/PvpStatIcons";
+import { SingleRangeSlider, DualRangeSlider } from "@/app/RangeSlider";
+import { LevelRankIcon, ResourcesNavIcon } from "@/app/CategoryIcons";
 import type { CombatStats, GearPiece, MatchItem, PotentialInfo } from "@/lib/types";
 
 interface FarmingStatFilterField {
@@ -45,17 +47,11 @@ interface MinerosCriteriaFields {
   minPriceUsd: number;
   maxPriceUsd: number;
   minPowerScore: number;
-  minHp: number;
-  minMp: number;
-  minPhysAtk: number;
-  minSpellAtk: number;
-  minPhysDef: number;
-  minSpellDef: number;
   minHuntingPotential: number;
   farmingStatFilters: FarmingStatFilterField[];
   buildingFilters: BuildingFilterField[];
-  materialMinQuantity: number;
-  materialOnlyTradeable: boolean;
+  spiritTreasureMinQuantity: number;
+  spiritTreasureGrade: string;
 }
 
 interface MinerosMatch {
@@ -70,7 +66,7 @@ interface MinerosMatch {
   potential: PotentialInfo;
   farmingStats: Record<string, number>;
   buildingLevels: Record<string, number>;
-  materiales: MatchItem[];
+  tesoroEspiritu: MatchItem[];
   recursos: Record<string, number>;
   equipo: GearPiece[];
 }
@@ -81,17 +77,11 @@ const DEFAULT_FIELDS: MinerosCriteriaFields = {
   minPriceUsd: 5,
   maxPriceUsd: 50,
   minPowerScore: 0,
-  minHp: 0,
-  minMp: 0,
-  minPhysAtk: 0,
-  minSpellAtk: 0,
-  minPhysDef: 0,
-  minSpellDef: 0,
   minHuntingPotential: 0,
   farmingStatFilters: [],
   buildingFilters: [],
-  materialMinQuantity: 5000,
-  materialOnlyTradeable: false,
+  spiritTreasureMinQuantity: 0,
+  spiritTreasureGrade: "",
 };
 
 function StatCell({ icon, label, value }: { icon?: React.ReactNode; label: string; value: string }) {
@@ -178,23 +168,19 @@ function MinerosResultCard({ m, t }: { m: MinerosMatch; t: ReturnType<typeof use
         </div>
       )}
 
-      <div className="grid grid-cols-3 gap-3 border-t border-line pt-3 sm:grid-cols-5">
+      <div className="border-t border-line pt-3">
         <StatCell icon={<PowerIcon />} label={t("powerLabel")} value={m.poder.toLocaleString("es")} />
-        <StatCell label={t("physAtk")} value={m.stats.physAtk.toLocaleString("es")} />
-        <StatCell label={t("spellAtk")} value={m.stats.spellAtk.toLocaleString("es")} />
-        <StatCell label={t("physDef")} value={m.stats.physDef.toLocaleString("es")} />
-        <StatCell label={t("spellDef")} value={m.stats.spellDef.toLocaleString("es")} />
       </div>
 
       <div className="border-t border-line pt-3 sm:w-1/3">
         <PotentialBar value={m.potential.hunting} max={m.potential.huntingMax || 294} label={t("huntingPotentialLabel")} />
       </div>
 
-      {m.materiales.length > 0 && (
+      {m.tesoroEspiritu.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5 border-t border-line pt-3">
-          <span className="text-[11px] text-text-dim">{t("materialsLabel")}</span>
-          {m.materiales.slice(0, 8).map((it, i) => (
-            <ItemSlot key={`${m.id}-mat-${i}`} iconUrl={it.icono} label={`${it.nombre} x${it.cantidad}`} grade={it.grado} />
+          <span className="text-[11px] text-text-dim">{t("spiritTreasureLabel")}</span>
+          {m.tesoroEspiritu.slice(0, 8).map((it, i) => (
+            <ItemSlot key={`${m.id}-st-${i}`} iconUrl={it.icono} label={`${it.nombre} x${it.cantidad}`} grade={it.grado} />
           ))}
         </div>
       )}
@@ -222,6 +208,68 @@ function MinerosResultCard({ m, t }: { m: MinerosMatch; t: ReturnType<typeof use
   );
 }
 
+function farmingSliderGradient(pct: number) {
+  return { background: `linear-gradient(to right, var(--accent) ${pct}%, var(--line) ${pct}%)` };
+}
+
+// Una fila por stat de farmeo: icono + nombre + slider propio, siempre visible (0 = sin
+// filtrar) -- mismo tratamiento exacto que PvpStatRow en buscar/pvp/page.tsx, pero sin
+// insignia modificadora (ningun stat de farmeo tiene pareja Aumento/Reduccion).
+function FarmingStatRow({
+  Icon,
+  label,
+  value,
+  max = 100,
+  onChange,
+}: {
+  Icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  value: number;
+  max?: number;
+  onChange: (v: number) => void;
+}) {
+  const safeValue = Math.min(Math.max(value, 0), max);
+  const pct = (safeValue / max) * 100;
+  return (
+    <div className="flex items-start gap-2.5 rounded-lg px-1 py-1.5 transition hover:bg-surface-hover">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-bg">
+        <Icon className={`h-4.5 w-4.5 ${value > 0 ? "text-accent" : "text-text-dim"}`} />
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="line-clamp-2 w-[165px] text-xs leading-tight text-text" title={label}>
+          {label}
+        </span>
+        <div className="flex items-center gap-2">
+          <input
+            type="range"
+            aria-label={label}
+            min={0}
+            max={max}
+            step={1}
+            value={safeValue}
+            onChange={(e) => onChange(Number(e.target.value))}
+            style={farmingSliderGradient(pct)}
+            className="range-filled min-w-0 flex-1"
+          />
+          <input
+            type="number"
+            inputMode="numeric"
+            aria-label={`${label} (valor)`}
+            min={0}
+            value={value || ""}
+            placeholder="0"
+            onChange={(e) => {
+              const n = Number(e.target.value);
+              onChange(Number.isNaN(n) ? 0 : Math.max(0, n));
+            }}
+            className="w-14 shrink-0 rounded-md border border-line bg-bg px-1 py-1 text-center font-data text-xs font-semibold text-text tabular outline-none transition focus:border-accent [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function BuscarMinerosPage() {
   const t = useTranslations("BuscarMineros");
   const subscribed = useSubscribed();
@@ -232,28 +280,29 @@ export default function BuscarMinerosPage() {
   const [matches, setMatches] = useState<MinerosMatch[] | null>(null);
   const [searchMeta, setSearchMeta] = useState<{ candidatesFound: number; checked: number } | null>(null);
   const [cancelled, setCancelled] = useState(false);
-  const [secondaryTab, setSecondaryTab] = useState<"materials" | "combat" | "farmingStats">("materials");
+  const [statSearch, setStatSearch] = useState("");
   const abortControllerRef = useRef<AbortController | null>(null);
 
   function update<K extends keyof MinerosCriteriaFields>(key: K, value: MinerosCriteriaFields[K]) {
     setFields((prev) => ({ ...prev, [key]: value }));
   }
 
-  function toggleFarmingStat(key: string) {
+  // Un solo helper en vez de toggle+update separados -- mismo criterio que PvP
+  // (setAdvancedStatMin en buscar/pvp/page.tsx): cada fila de la lista plana no tiene
+  // checkbox, el slider en 0 YA ES "sin filtrar".
+  function setFarmingStatMin(key: string, min: number) {
     setFields((prev) => {
+      if (min <= 0) {
+        return { ...prev, farmingStatFilters: prev.farmingStatFilters.filter((f) => f.key !== key) };
+      }
       const exists = prev.farmingStatFilters.some((f) => f.key === key);
-      const farmingStatFilters = exists
-        ? prev.farmingStatFilters.filter((f) => f.key !== key)
-        : [...prev.farmingStatFilters, { key, min: 0 }];
-      return { ...prev, farmingStatFilters };
+      return {
+        ...prev,
+        farmingStatFilters: exists
+          ? prev.farmingStatFilters.map((f) => (f.key === key ? { ...f, min } : f))
+          : [...prev.farmingStatFilters, { key, min }],
+      };
     });
-  }
-
-  function updateFarmingStat(key: string, min: number) {
-    setFields((prev) => ({
-      ...prev,
-      farmingStatFilters: prev.farmingStatFilters.map((f) => (f.key === key ? { ...f, min } : f)),
-    }));
   }
 
   function toggleBuilding(key: string) {
@@ -317,6 +366,42 @@ export default function BuscarMinerosPage() {
     }
   }
 
+  // Lista plana filtrada por el buscador de texto -- los 16 stats de farmeo en el orden
+  // de lib/farmingStats.ts + Potencial de Caza al final (meta-stat, no un stat de farmeo
+  // puntual, mismo criterio que Potencial PvP en buscar/pvp/page.tsx).
+  const farmingStatRows = useMemo(() => {
+    const term = statSearch.trim().toLowerCase();
+    const rows: React.ReactNode[] = [];
+    for (const def of FARMING_STAT_DEFS) {
+      const label = t(`stat.${def.key}`);
+      if (term && !label.toLowerCase().includes(term)) continue;
+      const filter = fields.farmingStatFilters.find((f) => f.key === def.key);
+      rows.push(
+        <FarmingStatRow
+          key={def.key}
+          Icon={FARMING_STAT_ICON[def.key]}
+          label={label}
+          value={filter?.min ?? 0}
+          onChange={(v) => setFarmingStatMin(def.key, v)}
+        />,
+      );
+    }
+    const huntingLabel = t("minHuntingPotential");
+    if (!term || huntingLabel.toLowerCase().includes(term)) {
+      rows.push(
+        <FarmingStatRow
+          key="huntingPotential"
+          Icon={PvpPotentialIcon}
+          label={huntingLabel}
+          value={fields.minHuntingPotential}
+          max={294}
+          onChange={(v) => update("minHuntingPotential", v)}
+        />,
+      );
+    }
+    return rows;
+  }, [statSearch, fields, t]);
+
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-5 py-6 sm:py-8">
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
@@ -327,95 +412,71 @@ export default function BuscarMinerosPage() {
           </h2>
           <p className="mt-1 text-xs text-text-dim">{t("whatToSearchHint")}</p>
 
-          <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
-            <CompactField label={t("minPrice")} value={fields.minPriceUsd} onChange={(v) => update("minPriceUsd", v)} prefix="$" />
-            <CompactField label={t("maxPrice")} value={fields.maxPriceUsd} onChange={(v) => update("maxPriceUsd", v)} prefix="$" />
-            <CompactField label={t("minPower")} value={fields.minPowerScore} onChange={(v) => update("minPowerScore", v)} />
-            <CompactField label={t("minLevel")} value={fields.levelMin} onChange={(v) => update("levelMin", v)} />
-            <CompactField label={t("maxLevel")} value={fields.levelMax} onChange={(v) => update("levelMax", v)} />
+          {/* Lista plana de stats de farmeo, uno por fila con icono + slider propio --
+              mismo tratamiento que PvP (pedido explicito del dueño, nov 2026: "haz algo
+              similar con los mineros... es practicamente lo mismo que pvp... stats de
+              optencion de recursos y reduccion de tiempos de recoleccion"). Potencial de
+              Caza cierra la lista, mismo criterio que Potencial PvP en la pagina de PvP
+              (resumen/meta-stat, no un stat de farmeo puntual). Materiales y stats de
+              combate NO estan aca -- pedido explicito del dueño: "en los mineros solo
+              stats, no necesitan materiales ni stats de combate". */}
+          <div className="mt-3 flex flex-col gap-1.5">
+            <span className="text-sm font-semibold text-text">{t("advancedStatsTitle")}</span>
+            <p className="text-xs text-text-dim">{t("advancedStatsHint")}</p>
+            <div className="mt-1 flex items-center gap-2 rounded-lg border border-line bg-bg px-3 py-2 transition focus-within:border-accent">
+              <SearchIcon />
+              <input
+                type="text"
+                value={statSearch}
+                onChange={(e) => setStatSearch(e.target.value)}
+                placeholder={t("advancedStatsSearchPlaceholder")}
+                className="w-full bg-transparent text-sm text-text outline-none placeholder:text-text-dim"
+              />
+            </div>
+            {farmingStatRows.length === 0 ? (
+              <p className="px-1 py-4 text-center text-sm text-text-dim">{t("advancedStatsNoMatches")}</p>
+            ) : (
+              <div className="mt-1 grid grid-cols-1 gap-x-4 sm:grid-cols-2">{farmingStatRows}</div>
+            )}
           </div>
 
-          <AdvancedStatPicker
-            t={t}
-            statDefs={BUILDING_DEFS}
-            groups={BUILDING_GROUPS}
-            filters={fields.buildingFilters}
-            onToggle={toggleBuilding}
-            onUpdateMin={updateBuilding}
-            titleKey="buildingsSectionTitle"
-            hintKey="buildingsSectionHint"
-            searchPlaceholderKey="buildingsSearchPlaceholder"
-            noMatchesKey="buildingsNoMatches"
-            defaultOpen
-          />
-
-          {/* Todo lo que no es Conquista (el filtro principal, arriba) es secundario
-              para un flipper de Mineros -- materiales, combate base y stats de farmeo
-              viven juntos en UN acordeon discreto con pestañas, en vez de 3 secciones
-              sueltas con el mismo peso visual. */}
-          <MoreFiltersDisclosure
-            label={t("moreFiltersLabel")}
-            badge={
-              (fields.materialOnlyTradeable ? 1 : 0) +
-                [fields.minHp, fields.minMp, fields.minPhysAtk, fields.minSpellAtk, fields.minPhysDef, fields.minSpellDef].filter((v) => v > 0).length +
-                fields.farmingStatFilters.length || undefined
-            }
-          >
-            <FilterTabs
-              tabs={[
-                { key: "materials", label: t("materialsSectionTitle"), badge: fields.materialOnlyTradeable ? 1 : undefined },
-                {
-                  key: "combat",
-                  label: t("combatSectionTitle"),
-                  badge: [fields.minHp, fields.minMp, fields.minPhysAtk, fields.minSpellAtk, fields.minPhysDef, fields.minSpellDef].filter((v) => v > 0).length || undefined,
-                },
-                { key: "farmingStats", label: t("advancedStatsTitle"), badge: fields.farmingStatFilters.length || undefined },
-              ]}
-              active={secondaryTab}
-              onChange={(k) => setSecondaryTab(k as "materials" | "combat" | "farmingStats")}
-            />
-
-            {secondaryTab === "materials" && (
-              <div className="flex flex-col gap-3">
-                <p className="text-xs text-text-dim">{t("materialsSectionHint")}</p>
-                <div className="grid grid-cols-2 gap-2.5 sm:w-2/3">
-                  <CompactField label={t("minQuantity")} value={fields.materialMinQuantity} onChange={(v) => update("materialMinQuantity", v)} />
-                  <CompactField label={t("minHuntingPotential")} value={fields.minHuntingPotential} onChange={(v) => update("minHuntingPotential", v)} />
-                </div>
-                <label className="flex items-center gap-2 text-xs text-text-dim">
-                  <input
-                    type="checkbox"
-                    checked={fields.materialOnlyTradeable}
-                    onChange={(e) => update("materialOnlyTradeable", e.target.checked)}
-                    className="h-4 w-4 accent-accent"
-                  />
-                  {t("onlyTradeable")}
-                </label>
+          {/* Tesoro de Espiritu -- pedido explicito del dueño: "saber cuantos tesoros de
+              espiritu... tiene la cuenta y de que grado" (reemplaza la vieja exigencia de
+              materiales de crafteo). Grado + cantidad minima, no una lista de tiles por
+              grado como el resto de la app: es UN filtro puntual, no un picker de
+              catalogo completo. */}
+          <div className="mt-4 flex flex-col gap-2 border-t border-line pt-4">
+            <span className="text-xs font-medium text-text">{t("spiritTreasureSectionTitle")}</span>
+            <div className="flex flex-wrap items-end gap-3">
+              <label className="flex flex-col gap-1">
+                <span className="text-[11px] text-text-dim">{t("spiritTreasureGradeLabel")}</span>
+                <select
+                  value={fields.spiritTreasureGrade}
+                  onChange={(e) => update("spiritTreasureGrade", e.target.value)}
+                  className="rounded-lg border border-line bg-bg px-3 py-2 text-sm text-text outline-none transition focus:border-accent"
+                >
+                  <option value="">{t("spiritTreasureGradeAny")}</option>
+                  {GRADE_OPTIONS.map((g) => (
+                    <option key={g.code} value={g.code}>
+                      {g.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="min-w-[220px] flex-1">
+                <SingleRangeSlider
+                  label={t("minQuantity")}
+                  min={0}
+                  max={10000}
+                  step={100}
+                  value={fields.spiritTreasureMinQuantity}
+                  onChange={(v) => update("spiritTreasureMinQuantity", v)}
+                  format={(v) => v.toLocaleString("es")}
+                  openEnded
+                />
               </div>
-            )}
-
-            {secondaryTab === "combat" && (
-              <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-                <CompactField label={t("hp")} value={fields.minHp} onChange={(v) => update("minHp", v)} />
-                <CompactField label={t("mp")} value={fields.minMp} onChange={(v) => update("minMp", v)} />
-                <CompactField label={t("physAtk")} value={fields.minPhysAtk} onChange={(v) => update("minPhysAtk", v)} />
-                <CompactField label={t("spellAtk")} value={fields.minSpellAtk} onChange={(v) => update("minSpellAtk", v)} />
-                <CompactField label={t("physDef")} value={fields.minPhysDef} onChange={(v) => update("minPhysDef", v)} />
-                <CompactField label={t("spellDef")} value={fields.minSpellDef} onChange={(v) => update("minSpellDef", v)} />
-              </div>
-            )}
-
-            {secondaryTab === "farmingStats" && (
-              <AdvancedStatPicker
-                t={t}
-                statDefs={FARMING_STAT_DEFS}
-                groups={FARMING_STAT_GROUPS}
-                filters={fields.farmingStatFilters}
-                onToggle={toggleFarmingStat}
-                onUpdateMin={updateFarmingStat}
-              />
-            )}
-          </MoreFiltersDisclosure>
+            </div>
+          </div>
 
           <div className="mt-4 flex flex-col gap-3 border-t border-line pt-4">
             <div className="flex items-center gap-2">
@@ -464,6 +525,65 @@ export default function BuscarMinerosPage() {
         </section>
 
         <div className="flex flex-col gap-4 lg:sticky lg:top-20">
+          {/* Precio/Poder/Nivel + Conquista -- antes cajas de numero arriba del todo y
+              Conquista como el filtro principal de la columna izquierda; pedido
+              explicito del dueño, nov 2026: "la conquista ponla a la derecha junto con
+              los filtros de poder precio etc". Mismo tratamiento chico/compacto que ya
+              usa la pagina de PvP para estos mismos campos. */}
+          <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface px-5 py-5">
+            <DualRangeSlider
+              icon={<ResourcesNavIcon className="h-3 w-3 shrink-0" />}
+              label={t("priceRangeLabel")}
+              min={0}
+              max={500}
+              step={1}
+              valueMin={fields.minPriceUsd}
+              valueMax={fields.maxPriceUsd}
+              onChangeMin={(v) => update("minPriceUsd", v)}
+              onChangeMax={(v) => update("maxPriceUsd", v)}
+              format={(v) => `$${v}`}
+              openEnded
+            />
+            <DualRangeSlider
+              icon={<LevelRankIcon className="h-3 w-3 shrink-0" />}
+              label={t("levelRangeLabel")}
+              min={1}
+              max={200}
+              step={1}
+              valueMin={fields.levelMin}
+              valueMax={fields.levelMax}
+              onChangeMin={(v) => update("levelMin", v)}
+              onChangeMax={(v) => update("levelMax", v)}
+              format={(v) => `Lv.${v}`}
+            />
+            <SingleRangeSlider
+              icon={<PowerIcon className="h-3 w-3 shrink-0" />}
+              label={t("minPower")}
+              min={0}
+              max={500000}
+              step={5000}
+              value={fields.minPowerScore}
+              onChange={(v) => update("minPowerScore", v)}
+              format={(v) => v.toLocaleString("es")}
+              openEnded
+            />
+            <div className="border-t border-line pt-1">
+              <AdvancedStatPicker
+                t={t}
+                statDefs={BUILDING_DEFS}
+                groups={BUILDING_GROUPS}
+                filters={fields.buildingFilters}
+                onToggle={toggleBuilding}
+                onUpdateMin={updateBuilding}
+                titleKey="buildingsSectionTitle"
+                hintKey="buildingsSectionHint"
+                searchPlaceholderKey="buildingsSearchPlaceholder"
+                noMatchesKey="buildingsNoMatches"
+                defaultOpen
+              />
+            </div>
+          </section>
+
           <section className="rounded-2xl border border-line bg-surface px-5 py-5">
             <h2 className="font-display text-sm text-text">{t("resultsCountTitle")}</h2>
             {matches ? (

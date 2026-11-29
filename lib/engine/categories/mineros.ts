@@ -32,14 +32,6 @@ export interface MinerosCriteria {
   minPriceUsd: number;
   maxPriceUsd: number;
   minPowerScore: number;
-  // Los 6 stats de combate gratis en nft/lists (ver lib/engine/categories/pvp.ts) --
-  // no son el foco de Mineros, pero se dejan afuera del costo de detalle igual que alla.
-  minHp: number;
-  minMp: number;
-  minPhysAtk: number;
-  minSpellAtk: number;
-  minPhysDef: number;
-  minSpellDef: number;
   // Cuanto invirtio el dueño en el arbol de Caza ("hunting") del sistema Potential -- el
   // mas relacionado con farmeo/mineria de los 3 arboles que confirma nft/character/potential.
   minHuntingPotential: number;
@@ -53,12 +45,14 @@ export interface MinerosCriteria {
   // categoria, nft/character/building es un request chico y barato) -- este array solo
   // decide si ademas se usa para FILTRAR resultados, no si se pide o no.
   buildingFilters: BuildingFilter[];
-  // Capacidad original de Mineros (antes vivia fija en app/api/search/mineros/route.ts
-  // como preset "crafting-materials"): exige un minimo de materiales de crafteo
-  // (Steel/Platinum/Old Silver) en el inventario. 0 = no exigir nada de materiales --
-  // se puede combinar con los filtros de arriba sin que ninguno sea obligatorio.
-  materialMinQuantity: number;
-  materialOnlyTradeable: boolean;
+  // Cuanto Tesoro de Espiritu tiene la cuenta, y de que grado -- pedido explicito del
+  // dueño (nov 2026): "en los mineros... lo que si necesitan es saber cuantos tesoros de
+  // espiritu... tiene la cuenta y de que grado" (reemplaza la vieja exigencia fija de
+  // materiales de crafteo Steel/Platinum/Old Silver, que el dueño pidio sacar: "no
+  // necesitan materiales"). 0 = no exigir nada. spiritTreasureGrade vacio = cualquier
+  // grado.
+  spiritTreasureMinQuantity: number;
+  spiritTreasureGrade: string;
   wemixFallbackUsd: number;
 }
 
@@ -76,7 +70,7 @@ export interface MinerosMatch {
   // Nivel de cada edificio de Conquista (Mina, Forja, Torre de Conquista, Santuario de
   // Hydra, etc) -- ver lib/buildingLevels.ts. Siempre presente, igual que `recursos`.
   buildingLevels: Record<string, number>;
-  materiales: MatchItem[];
+  tesoroEspiritu: MatchItem[];
   // Stockpile de la cuenta (Copper, Energy, Darksteel, Speed-ups, Dragon Jade, Ancient
   // Coins, Dragonsteel) via fetchAccountResources -- la señal mas directa de valor de
   // farmeo que hay, asi que se incluye siempre en el match (no es opt-in).
@@ -95,16 +89,6 @@ const DETAIL_PAUSE_MS = 400;
 
 function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-function passesStatBounds(stats: CombatStats, c: MinerosCriteria): boolean {
-  if (stats.hp < c.minHp) return false;
-  if (stats.mp < c.minMp) return false;
-  if (stats.physAtk < c.minPhysAtk) return false;
-  if (stats.spellAtk < c.minSpellAtk) return false;
-  if (stats.physDef < c.minPhysDef) return false;
-  if (stats.spellDef < c.minSpellDef) return false;
-  return true;
 }
 
 export async function runMinerosSearch(criteria: MinerosCriteria): Promise<MinerosSearchResult> {
@@ -141,26 +125,25 @@ export async function runMinerosSearch(criteria: MinerosCriteria): Promise<Miner
   // antes de recortar al cupo de MAX_DETAIL_CHECKS sin gastar ese request en todo el
   // pool. Como aproximacion v1: se ordena por nivel (gate de acceso a zonas) y se usa
   // Power Score solo como desempate, en vez de Power Score como criterio principal.
-  const byStats = candidates
-    .filter((c) => passesStatBounds(c.stats, criteria))
-    .sort((a, b) => b.level - a.level || b.powerScore - a.powerScore);
+  const byStats = candidates.sort((a, b) => b.level - a.level || b.powerScore - a.powerScore);
   const toCheck = byStats.slice(0, MAX_DETAIL_CHECKS);
 
-  // Config aparte solo para inspectInventory -- el preset fijo "crafting-materials" que
-  // tenia la version vieja de Mineros, ahora corrido a mano aca (el resto del flujo no
-  // tiene nada que ver con el motor de runGeneralSearch).
+  // Config aparte solo para inspectInventory -- pide el preset fijo "spirit-treasure"
+  // (ver lib/presets.ts), reemplaza la vieja exigencia de materiales de crafteo que el
+  // dueño pidio sacar ("no necesitan materiales... lo que si necesitan es saber cuantos
+  // tesoros de espiritu tiene la cuenta y de que grado").
   const inventoryConfig: WatcherConfig = {
     ...scanConfig,
     itemFilters:
-      criteria.materialMinQuantity > 0
+      criteria.spiritTreasureMinQuantity > 0
         ? [
             {
-              presetId: "crafting-materials",
+              presetId: "spirit-treasure",
               customSearchTerm: "",
-              minQuantity: criteria.materialMinQuantity,
-              onlyTradeable: criteria.materialOnlyTradeable,
+              minQuantity: criteria.spiritTreasureMinQuantity,
+              onlyTradeable: false,
               required: true,
-              targetGrades: [],
+              targetGrades: criteria.spiritTreasureGrade ? [criteria.spiritTreasureGrade] : [],
               targetTiers: [],
             },
           ]
@@ -172,7 +155,7 @@ export async function runMinerosSearch(criteria: MinerosCriteria): Promise<Miner
   for (const candidate of toCheck) {
     try {
       const needsFarmingStats = criteria.farmingStatFilters.length > 0;
-      const needsMaterialCheck = criteria.materialMinQuantity > 0;
+      const needsSpiritTreasureCheck = criteria.spiritTreasureMinQuantity > 0;
 
       // potential/stats/building dependen solo del transportID -- se cachean (misma
       // dataType "stats" que usa pvp.ts/legendarios.ts para el mismo endpoint, asi que el
@@ -186,7 +169,7 @@ export async function runMinerosSearch(criteria: MinerosCriteria): Promise<Miner
         needsFarmingStats
           ? getCachedOrFetch(candidate.transportID, "stats", () => fetchCharacterAdvancedStats(candidate.transportID))
           : Promise.resolve<Record<string, number>>({}),
-        needsMaterialCheck
+        needsSpiritTreasureCheck
           ? inspectInventory(candidate.transportID, inventoryConfig)
           : Promise.resolve({ count: 0, items: [] as MatchItem[], slotsUsed: 0 }),
         getCachedOrFetch(candidate.transportID, "building", () => fetchCharacterBuilding(candidate.transportID)),
@@ -209,12 +192,12 @@ export async function runMinerosSearch(criteria: MinerosCriteria): Promise<Miner
         if ((buildingLevels[filter.key] ?? 0) < filter.min) passesBuildings = false;
       }
 
-      const passesMaterial = !needsMaterialCheck || inventory.items.length > 0;
+      const passesSpiritTreasure = !needsSpiritTreasureCheck || inventory.items.length > 0;
 
       if (
         potential.hunting < criteria.minHuntingPotential ||
         !passesFarming ||
-        !passesMaterial ||
+        !passesSpiritTreasure ||
         !passesBuildings
       ) {
         await sleep(DETAIL_PAUSE_MS);
@@ -243,7 +226,7 @@ export async function runMinerosSearch(criteria: MinerosCriteria): Promise<Miner
             potential,
             farmingStats,
             buildingLevels,
-            materiales: inventory.items,
+            tesoroEspiritu: inventory.items,
             recursos,
             equipo: gear,
           });

@@ -13,7 +13,6 @@ import {
   FabricationNavIcon,
   FavoritesIcon,
   GrowthNavIcon,
-  LegendaryIcon,
   MagicStonesNavIcon,
   MinersIcon,
   PvpIcon,
@@ -40,7 +39,6 @@ type NavKey =
   | "recursos"
   | "pvp"
   | "mineros"
-  | "legendarios"
   | "analizar"
   | "favoritos"
   | "alertas";
@@ -61,7 +59,6 @@ const NAV_ITEMS: { key: NavKey; href: string; Icon: React.ComponentType<{ classN
   { key: "recursos", href: "/buscar/recursos", Icon: ResourcesNavIcon, group: "market" },
   { key: "pvp", href: "/buscar/pvp", Icon: PvpIcon, group: "market" },
   { key: "mineros", href: "/buscar/mineros", Icon: MinersIcon, group: "market" },
-  { key: "legendarios", href: "/buscar/legendarios", Icon: LegendaryIcon, group: "market" },
   { key: "analizar", href: "/analizar", Icon: AnalyzeIcon, group: "account" },
   { key: "favoritos", href: "/favoritos", Icon: FavoritesIcon, group: "account" },
   { key: "alertas", href: "/alertas", Icon: AlertsIcon, group: "account" },
