@@ -16,11 +16,13 @@ export default function Logo({ className }: { className?: string }) {
       <span className="relative h-9 w-9 shrink-0">
         <Image src="/logo/mark-256.png" alt="" fill unoptimized className="object-contain" priority />
       </span>
-      <span className="flex items-baseline gap-1 leading-none">
+      <span className="flex items-baseline leading-none">
         <span className="font-headline text-xl font-semibold tracking-tight text-text">MIR4</span>
-        {/* Mismo peso/tracking que "MIR4" -- antes era mas liviano, desentonaba con lo
+        {/* Nombre final: MIR4YOU, no MIR4ForYou -- "4" ya se lee "four", asi que
+            "MIR4YOU" se lee solo "MIR-four-you" = "MIR for you" sin repetir la palabra.
+            Mismo peso/tracking que "MIR4" -- antes era mas liviano, desentonaba con lo
             solido/tallado del nuevo escudo-dragon. Solo tipografia, la imagen no se toca. */}
-        <span className="font-headline text-xl font-semibold tracking-tight text-legendary">ForYou</span>
+        <span className="font-headline text-xl font-semibold tracking-tight text-legendary">YOU</span>
       </span>
     </span>
   );

@@ -31,7 +31,7 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: "MIR4ForYou",
+  title: "MIR4YOU",
   description: "Escaneo del marketplace NFT de MIR4 -- encontrá la cuenta que buscás antes que nadie.",
 };
 

@@ -7,6 +7,7 @@ import { getWemixUsdRate } from "@/lib/priceRate";
 import { isNftStillListed, scanSaleList } from "@/lib/scraper";
 import type { ListCandidate, WatcherConfig } from "@/lib/types";
 import { AccountAvatar, CLASS_ACCENT, CLASS_LABELS, ExternalLinkIcon, PowerIcon } from "@/app/shared";
+import { AnalyzeIcon, PriceTagIcon, TrendIcon } from "@/app/CategoryIcons";
 
 // Sin esto, Next cacheaba la respuesta entera de la pagina (confirmado en vivo: header
 // "x-nextjs-cache: HIT" en requests nuevas) -- una vez que el escaneo de mercado devolvia
@@ -92,23 +93,22 @@ async function verifyStillListed(items: ListCandidate[]): Promise<ListCandidate[
   return checked.filter((x) => x.ok).map((x) => x.c);
 }
 
-// Insignias generadas con IA (VidoGrid, nov 2026 -- pedido explicito del dueño: "los
-// iconos... genera iconos mejores... dale un estilo mas personalizado") en vez de los
-// SVG de trazo fino de antes, que se perdian contra el resto del panel. Son imagenes de
-// fondo oscuro fijo (no reactivas a tema, mismo criterio que el mockup "siempre oscuro"
-// del hero de la landing) -- por eso el badge que las envuelve tambien es oscuro fijo
-// (bg-dark-panel-surface), no bg-accent-soft, para que nunca se vea un recorte cuadrado
-// raro en modo claro.
-const BADGE_SRC = {
-  scan: "/badges/scan.png",
-  price: "/badges/price-tag.png",
-  trend: "/badges/trend.png",
+// Antes insignias PNG generadas con IA (VidoGrid, nov 2026); reemplazadas (mismo mes,
+// pedido explicito del dueño: "los iconos del resumen cambialos tambien al estilo
+// actual") por el mismo glifo plano + marco cuadrado que ya usa el resto del dashboard
+// (DashboardShell.tsx), en vez de quedar como la unica esquina con fotos glossy mientras
+// todo el resto del sitio ya paso a iconos de trazo.
+const BADGE_ICON = {
+  scan: AnalyzeIcon,
+  price: PriceTagIcon,
+  trend: TrendIcon,
 } as const;
 
-function MarketBadge({ src }: { src: string }) {
+function MarketBadge({ badge }: { badge: keyof typeof BADGE_ICON }) {
+  const Icon = BADGE_ICON[badge];
   return (
-    <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dark-panel-line bg-dark-panel-surface">
-      <Image src={src} alt="" aria-hidden width={44} height={44} unoptimized className="h-full w-full object-cover" />
+    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line bg-bg">
+      <Icon className="h-5 w-5" />
     </span>
   );
 }
@@ -118,12 +118,12 @@ function MarketBadge({ src }: { src: string }) {
 // cualquier SaaS. Panel angular + resplandor (mismo lenguaje "de juego" que ya usan
 // landing/login/registro -- pedido explicito del dueño de llevarlo tambien al dashboard,
 // que antes se quedaba deliberadamente plano y ahora "se ve feisimo" en comparacion).
-function MarketStrip({ cells }: { cells: { badge: keyof typeof BADGE_SRC; label: string; value: string; hint?: string }[] }) {
+function MarketStrip({ cells }: { cells: { badge: keyof typeof BADGE_ICON; label: string; value: string; hint?: string }[] }) {
   return (
     <div className="panel-angular-sm glow-drop-accent grid grid-cols-1 divide-y divide-line border border-line bg-surface sm:grid-cols-3 sm:divide-x sm:divide-y-0">
       {cells.map((cell, i) => (
         <div key={i} className="flex items-center gap-3.5 px-5 py-4">
-          <MarketBadge src={BADGE_SRC[cell.badge]} />
+          <MarketBadge badge={cell.badge} />
           <div className="min-w-0">
             <p className="text-xs text-text-dim">{cell.label}</p>
             <p className="mt-0.5 font-data text-xl text-text tabular leading-tight">{cell.value}</p>
@@ -216,7 +216,7 @@ export default async function DashboardPage() {
           </div>
           {latest.length === 0 ? (
             <div className="flex flex-col items-center gap-3 px-5 py-12 text-center">
-              <MarketBadge src={BADGE_SRC.scan} />
+              <MarketBadge badge="scan" />
               <p className="max-w-xs text-sm text-text-dim">{t("marketUnavailable")}</p>
             </div>
           ) : (

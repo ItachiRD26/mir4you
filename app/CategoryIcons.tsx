@@ -132,6 +132,30 @@ export function AnalyzeIcon({ className }: IconProps) {
   );
 }
 
+// Etiqueta de precio -- "Precio mas bajo" en el resumen del dashboard. Reemplaza el badge
+// PNG glossy rojo generado con IA (nov 2026, pedido explicito del dueño: "los iconos del
+// resumen cambialos tambien al estilo actual") por un glifo plano, mismo lenguaje que el
+// resto de los iconos de esta pagina.
+export function PriceTagIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className={`text-accent ${className ?? ""}`}>
+      <path d="M2.8 9.3V4.3a1.5 1.5 0 011.5-1.5h5l7.9 7.9a1.5 1.5 0 010 2.1l-4.9 4.9a1.5 1.5 0 01-2.1 0l-7.9-7.9a1.5 1.5 0 01-.5-1.1z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+      <circle cx="7.3" cy="7.3" r="1.3" stroke="currentColor" strokeWidth="1.3" />
+    </svg>
+  );
+}
+
+// Tendencia -- "Precio promedio" en el resumen del dashboard. Mismo motivo "barras +
+// flecha ascendente" que el resto del sitio usa para progreso/crecimiento.
+export function TrendIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className={`text-accent ${className ?? ""}`}>
+      <path d="M2.5 13.5l4.3-4.3 3 3 5.2-5.2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M11.3 6.5h3.7v3.7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export function DashboardIcon({ className }: IconProps) {
   return (
     <svg viewBox="0 0 20 20" fill="none" className={`text-accent ${className ?? ""}`}>
