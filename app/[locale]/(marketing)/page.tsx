@@ -62,18 +62,29 @@ export default function LandingPage() {
 
   return (
     <div>
-      {/* Hero -- fondo con profundidad (scene-depth) en vez del --bg solido plano, mas un
-          watermark gigante y muy tenue del escudo-dragon detras del texto (pedido
-          explicito del dueño: dar mas presencia al nuevo logo dramatico en algun lugar
-          sin saturar). El resto de la pagina se queda plana a proposito. */}
-      <div className="relative overflow-hidden scene-depth">
+      {/* Hero -- fondo de foto real (la imagen de referencia que mando el dueño para el
+          rediseño completo de identidad, nov 2026: ciudad gotica en ruinas, niebla
+          nocturna, luz ambar rompiendo entre las nubes, guerreros en silueta) en vez del
+          watermark de logo + gradiente sintetico de antes. El degrade de abajo la funde
+          con el --bg solido del resto de la pagina, y el velo oscuro encima mantiene el
+          texto legible sin taparla del todo -- la foto ES el momento dramatico de esta
+          pantalla, el resto se queda plano a proposito. */}
+      <div className="relative overflow-hidden">
         <Image
-          src="/logo/mark-generated.png"
+          src="/nueva-identidad.jpg"
           alt=""
-          width={960}
-          height={960}
+          fill
+          priority
           aria-hidden
-          className="pointer-events-none absolute -right-40 -top-28 z-0 h-[36rem] w-[36rem] select-none opacity-[0.06] blur-[1px] sm:-right-56 sm:h-[44rem] sm:w-[44rem]"
+          className="pointer-events-none select-none object-cover object-[center_68%]"
+        />
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(to bottom, color-mix(in srgb, var(--bg) 55%, transparent) 0%, color-mix(in srgb, var(--bg) 72%, transparent) 55%, var(--bg) 100%)",
+          }}
+          aria-hidden
         />
         <section className="relative z-10 mx-auto max-w-6xl px-5 pb-16 pt-14 sm:pt-20">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1.05fr_1fr]">
