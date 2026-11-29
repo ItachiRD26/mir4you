@@ -209,7 +209,13 @@ export default function DashboardShell({
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="relative flex items-center gap-3 overflow-hidden border-b border-line bg-surface px-4 py-3 sm:px-6">
+        {/* Sin overflow-hidden -- lo tenia solo para contener la linea de gradiente
+            decorativa de abajo (que de por si ya no se sale del header, no hacia
+            falta), pero de paso recortaba el dropdown de ProfileMenu (absolute,
+            top-full) contra el borde del header -- bug real, nov 2026: "el dropdown
+            del perfil se oculta debajo de toda la website", reportado en todo el
+            dashboard porque este header envuelve todas sus paginas. */}
+        <header className="relative flex items-center gap-3 border-b border-line bg-surface px-4 py-3 sm:px-6">
           <span className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-accent/40 to-transparent" />
           <button
             type="button"
