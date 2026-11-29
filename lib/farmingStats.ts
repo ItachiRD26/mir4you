@@ -51,10 +51,21 @@ export const FARMING_STAT_DEFS: FarmingStatDef[] = [
   { key: "mpRegenBoost", apiName: "MP Regen Boost (10sec)", group: "supervivencia" },
   { key: "excavationBoost", apiName: "Excavation Boost", group: "velocidad" },
   { key: "holyWaterCooldownReduction", apiName: "Holy Water Cooldown Reduction", group: "supervivencia" },
+  // Mejora de Equipo/Artefacto de Dragon: resultaron ser 5 grados cada uno (no 4) --
+  // confirmado contra captura real del dueño (nov 2026), que mostro Inusual/Raro/Epico/
+  // Legendario Y ADEMAS un "Inusual a legendario" (catch-all de todo el rango). Los
+  // apiName siguen siendo de buena fe, NO confirmados contra la respuesta cruda de la
+  // API (la captura es la pantalla del juego, no el JSON).
+  { key: "equipmentEnhanceUncommonBoost", apiName: "Equipment Enhance Success Boost (Uncommon)", group: "progreso" },
   { key: "equipmentEnhanceRareBoost", apiName: "Equipment Enhance Success Boost (Rare)", group: "progreso" },
+  { key: "equipmentEnhanceEpicBoost", apiName: "Equipment Enhance Success Boost (Epic)", group: "progreso" },
   { key: "equipmentEnhanceLegendaryBoost", apiName: "Equipment Enhance Success Boost (Legendary)", group: "progreso" },
+  { key: "equipmentEnhanceAllGradesBoost", apiName: "Equipment Enhance Success Boost (Uncommon to Legendary)", group: "progreso" },
+  { key: "dragonArtifactEnhanceUncommonBoost", apiName: "Dragon Artifact Enhance Success Boost (Uncommon)", group: "progreso" },
   { key: "dragonArtifactEnhanceRareBoost", apiName: "Dragon Artifact Enhance Success Boost (Rare)", group: "progreso" },
+  { key: "dragonArtifactEnhanceEpicBoost", apiName: "Dragon Artifact Enhance Success Boost (Epic)", group: "progreso" },
   { key: "dragonArtifactEnhanceLegendaryBoost", apiName: "Dragon Artifact Enhance Success Boost (Legendary)", group: "progreso" },
+  { key: "dragonArtifactEnhanceAllGradesBoost", apiName: "Dragon Artifact Enhance Success Boost (Uncommon to Legendary)", group: "progreso" },
 ];
 
 export const FARMING_STAT_GROUPS: FarmingStatGroup[] = ["economia", "velocidad", "supervivencia", "progreso"];

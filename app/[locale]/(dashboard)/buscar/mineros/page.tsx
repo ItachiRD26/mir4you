@@ -214,20 +214,25 @@ function farmingSliderGradient(pct: number) {
 // filtrar) -- mismo tratamiento exacto que PvpStatRow en buscar/pvp/page.tsx, pero sin
 // insignia modificadora (ningun stat de farmeo tiene pareja Aumento/Reduccion).
 // Tope por defecto 5000 (no 100) -- todos estos son "X Boost/Reduction/Chance" (son %,
-// confirmado un caso real con "293.7%"; 5000 es lo que pidio el dueño: "los que son %
-// que sea maximo 5k%"), salvo maxVigorBoost que pasa su propio max mas arriba (es tiempo
-// en segundos, "(sec)" en el nombre, no un %).
+// confirmado contra capturas reales del dueño: "194.54%", "154.62%", etc; 5000 es lo que
+// pidio el dueño: "los que son % que sea maximo 5k%"), salvo maxVigorBoost que pasa su
+// propio max mas arriba (es tiempo en segundos, confirmado real: "0 s", no un %) y
+// Potencial de Caza (cuenta cruda tipo Potencial PvP, tambien sin %). El "%"/"s" al lado
+// del recuadro distingue visualmente cada tipo -- pedido explicito del dueño: "haz que
+// los stats que no son % se distingan de los que si son %".
 function FarmingStatRow({
   Icon,
   label,
   value,
   max = 5000,
+  unit = "%",
   onChange,
 }: {
   Icon: React.ComponentType<{ className?: string }>;
   label: string;
   value: number;
   max?: number;
+  unit?: string;
   onChange: (v: number) => void;
 }) {
   const safeValue = Math.min(Math.max(value, 0), max);
@@ -253,19 +258,22 @@ function FarmingStatRow({
             style={farmingSliderGradient(pct)}
             className="range-filled min-w-0 flex-1"
           />
-          <input
-            type="number"
-            inputMode="numeric"
-            aria-label={`${label} (valor)`}
-            min={0}
-            value={value || ""}
-            placeholder="0"
-            onChange={(e) => {
-              const n = Number(e.target.value);
-              onChange(Number.isNaN(n) ? 0 : Math.max(0, n));
-            }}
-            className="w-14 shrink-0 rounded-md border border-line bg-bg px-1 py-1 text-center font-data text-xs font-semibold text-text tabular outline-none transition focus:border-accent [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-          />
+          <div className="flex shrink-0 items-center gap-1">
+            <input
+              type="number"
+              inputMode="numeric"
+              aria-label={`${label} (valor)`}
+              min={0}
+              value={value || ""}
+              placeholder="0"
+              onChange={(e) => {
+                const n = Number(e.target.value);
+                onChange(Number.isNaN(n) ? 0 : Math.max(0, n));
+              }}
+              className="w-14 shrink-0 rounded-md border border-line bg-bg px-1 py-1 text-center font-data text-xs font-semibold text-text tabular outline-none transition focus:border-accent [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+            />
+            {unit && <span className="text-xs font-semibold text-text-dim">{unit}</span>}
+          </div>
         </div>
       </div>
     </div>
@@ -378,6 +386,7 @@ export default function BuscarMinerosPage() {
           label={label}
           value={filter?.min ?? 0}
           max={def.key === "maxVigorBoost" ? 20000 : undefined}
+          unit={def.key === "maxVigorBoost" ? "s" : "%"}
           onChange={(v) => setFarmingStatMin(def.key, v)}
         />,
       );
@@ -391,6 +400,7 @@ export default function BuscarMinerosPage() {
           label={huntingLabel}
           value={fields.minHuntingPotential}
           max={294}
+          unit=""
           onChange={(v) => update("minHuntingPotential", v)}
         />,
       );

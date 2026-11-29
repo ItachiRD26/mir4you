@@ -98,16 +98,17 @@ const DEFAULT_FIELDS: PvpCriteriaFields = {
 };
 
 // nft/character/stats devuelve estos valores en formatos bien distintos ("293.7%",
-// "5,030", "1,778sec", ver parseStatNumber en lib/pvpStats.ts) -- un tope de 100 para
-// TODOS tenia sentido mientras se asumia que eran todos %, pero Precision/Evasion (sin
-// "Boost" en el nombre, a diferencia del resto del catalogo) son puntos de stat crudos
-// comparados por formula contra el rival, no un %, asi que una cuenta real facilmente
-// pasa de 100 (pedido explicito del dueño: "evasion y todos los similares" necesitan mas
-// tope). Antidemon Power y Vida tampoco tienen sufijo "Boost/Reduction/Success/Resist/
-// Chance" (la convencion que SI marca porcentaje en el resto del catalogo), asi que se
-// tratan igual -- sin confirmar contra datos reales, es la mejor lectura del patron de
-// nombres.
-const RAW_VALUE_STAT_KEYS = new Set(["accuracy", "evasion", "antidemonPower", "life"]);
+// "5,030", "1,778sec", ver parseStatNumber en lib/pvpStats.ts). Confirmado contra
+// capturas reales que mando el dueño (nov 2026, pantalla de stats del personaje): PS/PM/
+// Ataque Fisico/Magico/Defensa Fisica/Magica/Precision/Evasion/Critico/Eva. de Critico/
+// Precision y Evasion contra monstruos/Vida son puntos crudos sin "%" ("2,812", "1,727",
+// "74", "5", etc) -- el resto del catalogo (todos los "Aumento/Reduccion/Exito/
+// Resistencia de X", incluido Poder Antidemonios: "41.5%") SI son %. La correccion mas
+// importante sobre la primera vuelta (que asumia por el patron del nombre, no por dato
+// real): Critico/Eva. de Critico/Precision y Evasion contra monstruos resultaron ser
+// crudos (no %), y Poder Antidemonios resulto ser % (no crudo) -- exactamente al reves de
+// lo que parecia por el nombre.
+const RAW_VALUE_STAT_KEYS = new Set(["accuracy", "evasion", "crit", "critEva", "monsterAccuracyBoost", "monsterEvaBoost", "life"]);
 // Tope de los % -- pedido explicito del dueño: "los que son % que sea maximo 5k%".
 const PERCENT_STAT_MAX = 5000;
 const RAW_STAT_MAX = 20000;
@@ -274,6 +275,7 @@ function PvpStatRow({
   value,
   max,
   step,
+  isPercent,
   onChange,
 }: {
   Icon: React.ComponentType<{ className?: string }>;
@@ -282,6 +284,13 @@ function PvpStatRow({
   value: number;
   max: number;
   step: number;
+  // Distingue stats de % (la mayoria del catalogo, confirmado contra capturas reales del
+  // dueño: "429.8%", "181.6%", etc) de los que son puntos de stat crudos sin % (PS/PM/
+  // Precision/Evasion/Critico/Eva. de Critico/Precision y Evasion contra monstruos/Vida,
+  // confirmado con los mismos datos reales: "2,812", "1,727", "5", etc) -- pedido
+  // explicito del dueño, nov 2026: "haz que los stats que no son % se distingan de los
+  // que si son %". El "%" al lado del recuadro es la señal visual.
+  isPercent: boolean;
   onChange: (v: number) => void;
 }) {
   const safeValue = Math.min(Math.max(value, 0), max);
@@ -308,19 +317,22 @@ function PvpStatRow({
             style={statSliderGradient(pct)}
             className="range-filled min-w-0 flex-1"
           />
-          <input
-            type="number"
-            inputMode="numeric"
-            aria-label={`${label} (valor)`}
-            min={0}
-            value={value || ""}
-            placeholder="0"
-            onChange={(e) => {
-              const n = Number(e.target.value);
-              onChange(Number.isNaN(n) ? 0 : Math.max(0, n));
-            }}
-            className="w-14 shrink-0 rounded-md border border-line bg-bg px-1 py-1 text-center font-data text-xs font-semibold text-text tabular outline-none transition focus:border-accent [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-          />
+          <div className="flex shrink-0 items-center gap-1">
+            <input
+              type="number"
+              inputMode="numeric"
+              aria-label={`${label} (valor)`}
+              min={0}
+              value={value || ""}
+              placeholder="0"
+              onChange={(e) => {
+                const n = Number(e.target.value);
+                onChange(Number.isNaN(n) ? 0 : Math.max(0, n));
+              }}
+              className="w-14 shrink-0 rounded-md border border-line bg-bg px-1 py-1 text-center font-data text-xs font-semibold text-text tabular outline-none transition focus:border-accent [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+            />
+            {isPercent && <span className="text-xs font-semibold text-text-dim">%</span>}
+          </div>
         </div>
       </div>
     </div>
@@ -550,7 +562,17 @@ export default function BuscarPvpPage() {
     function pushBaseRow(field: BaseStatField, Icon: React.ComponentType<{ className?: string }>, label: string, max: number, step: number) {
       if (term && !label.toLowerCase().includes(term)) return;
       rows.push(
-        <PvpStatRow key={field} Icon={Icon} modifier={null} label={label} value={fields[field]} max={max} step={step} onChange={(v) => update(field, v)} />,
+        <PvpStatRow
+          key={field}
+          Icon={Icon}
+          modifier={null}
+          label={label}
+          value={fields[field]}
+          max={max}
+          step={step}
+          isPercent={false}
+          onChange={(v) => update(field, v)}
+        />,
       );
     }
     // Pedido explicito del dueño: "el ataque magico o fisico subelo a 200k ps m" -- ATQ
@@ -577,6 +599,7 @@ export default function BuscarPvpPage() {
           value={filter?.min ?? 0}
           max={isRaw ? RAW_STAT_MAX : PERCENT_STAT_MAX}
           step={isRaw ? 100 : 1}
+          isPercent={!isRaw}
           onChange={(v) => setAdvancedStatMin(def.key, v)}
         />,
       );
