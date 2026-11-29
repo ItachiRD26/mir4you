@@ -3,21 +3,34 @@
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { clientAuth } from "@/lib/firebase/client";
 import Turnstile from "@/app/Turnstile";
 import GoogleSignInButton from "@/app/GoogleSignInButton";
 
-const KNOWN_ERROR_CODES = ["INVALID_EMAIL", "WEAK_PASSWORD", "CAPTCHA_FAILED", "EMAIL_ALREADY_EXISTS", "UNKNOWN"] as const;
+const KNOWN_ERROR_CODES = [
+  "INVALID_EMAIL",
+  "WEAK_PASSWORD",
+  "CAPTCHA_FAILED",
+  "EMAIL_ALREADY_EXISTS",
+  "INVALID_REFERRAL_CODE",
+  "UNKNOWN",
+] as const;
 type KnownErrorCode = (typeof KNOWN_ERROR_CODES)[number];
 
 export default function RegisterPage() {
   const t = useTranslations("Register");
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  // Prellenado desde el link del influencer (ej. mir4you.vercel.app/register?ref=TILTO)
+  // -- el usuario tambien lo puede tipear/borrar a mano, es un campo normal, esto solo
+  // ahorra el paso de copiar y pegar.
+  const [referralCode, setReferralCode] = useState(() => searchParams.get("ref")?.toUpperCase() ?? "");
   const [captchaToken, setCaptchaToken] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -30,7 +43,7 @@ export default function RegisterPage() {
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password, captchaToken }),
+        body: JSON.stringify({ name, email, password, captchaToken, referralCode: referralCode.trim() || undefined }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -120,6 +133,18 @@ export default function RegisterPage() {
               onChange={(e) => setPassword(e.target.value)}
               className="rounded-lg border border-line bg-bg px-3 py-2 text-text outline-none focus:border-accent"
             />
+          </label>
+          <label className="flex flex-col gap-1.5 text-sm">
+            <span className="text-text-dim">
+              {t("referralCode")} <span className="text-text-dim/60">({t("optional")})</span>
+            </span>
+            <input
+              value={referralCode}
+              onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
+              placeholder={t("referralCodePlaceholder")}
+              className="rounded-lg border border-line bg-bg px-3 py-2 uppercase text-text outline-none focus:border-accent placeholder:normal-case"
+            />
+            <span className="text-xs text-text-dim">{t("referralCodeHint")}</span>
           </label>
 
           <Turnstile onVerify={setCaptchaToken} />

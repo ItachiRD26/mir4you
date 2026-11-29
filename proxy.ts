@@ -49,6 +49,9 @@ export function proxy(request: NextRequest) {
 // solo por tener punto en la URL, pero /apple-icon no tiene extension en la URL final asi
 // que el middleware lo tomaba como una pagina mas y lo mandaba a redirigir con locale,
 // rompiendo el apple-touch-icon (bug real encontrado 2026-11-20 al agregar estos iconos).
+// "admin" tambien queda afuera: app/admin vive fuera de [locale] (su propio layout con
+// <html>/<body>, gateado por isLocalAdminAllowed en vez de i18n), asi que si este
+// middleware lo tocara lo redirigiria a /es/admin y nunca entraria al route tree correcto.
 export const config = {
-  matcher: ["/((?!api|_next|_vercel|icon|apple-icon|favicon.ico|.*\\..*).*)"],
+  matcher: ["/((?!api|_next|_vercel|icon|apple-icon|admin|favicon.ico|.*\\..*).*)"],
 };

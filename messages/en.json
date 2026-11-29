@@ -104,6 +104,10 @@
     "name": "Name",
     "email": "Email",
     "password": "Password (minimum 8 characters)",
+    "optional": "optional",
+    "referralCode": "Referral code",
+    "referralCodePlaceholder": "e.g. TILTOGAMES",
+    "referralCodeHint": "If someone invited you, enter their code here and get 10% off your first payment.",
     "submit": "Create account",
     "submitting": "Creating...",
     "haveAccount": "Already have an account?",
@@ -118,6 +122,7 @@
       "WEAK_PASSWORD": "Password must be at least 8 characters",
       "CAPTCHA_FAILED": "We couldn't verify you're human -- try again",
       "EMAIL_ALREADY_EXISTS": "There's already an account with that email",
+      "INVALID_REFERRAL_CODE": "That referral code doesn't exist -- check it or leave it empty",
       "UNKNOWN": "Couldn't create the account, try again"
     }
   },

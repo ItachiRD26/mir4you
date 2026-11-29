@@ -1,8 +1,8 @@
-import { FieldValue } from "firebase-admin/firestore";
 import { NextResponse } from "next/server";
 import { adminAuth } from "@/lib/firebase/admin";
 import { usersCol } from "@/lib/firebase/collections";
 import { clearSessionCookie, createSessionCookie, setSessionCookie } from "@/lib/firebase/session";
+import { buildNewUserDoc } from "@/lib/users";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -28,18 +28,11 @@ export async function POST(request: Request) {
     const userRef = usersCol.doc(decoded.uid);
     const userSnap = await userRef.get();
     if (!userSnap.exists) {
-      await userRef.set({
-        email: decoded.email ?? "",
-        name: decoded.name ?? "",
-        createdAt: FieldValue.serverTimestamp(),
-        telegramChatId: null,
-        telegramLinkToken: null,
-        subscriptionStatus: "none",
-        subscriptionCurrentPeriodEnd: null,
-        hasUsedFreeSearch: false,
-        freeSearchUsedAt: null,
-        avatarId: null,
-      });
+      // Login con Google no tiene paso de "ingresar codigo de referido" (ese input solo
+      // existe en el formulario de registro con email/password) -- si en el futuro hace
+      // falta, se puede mandar el codigo por query param igual que se hace con el ?ref=
+      // de la pagina de registro y leerlo aca tambien.
+      await userRef.set(buildNewUserDoc({ email: decoded.email ?? "", name: decoded.name ?? "" }));
     }
 
     return NextResponse.json({ ok: true });

@@ -15,6 +15,20 @@ export interface UserDoc {
   // Indice dentro de AVATAR_OPTIONS (app/avatars.ts) -- null = sin elegir, se muestra
   // iniciales por defecto.
   avatarId: number | null;
+  // Ecosistema de referidos (pedido explicito del dueño, nov 2026): "solo tendran link
+  // de referido los usuarios influencer que yo haga" -- role nunca lo elige el usuario,
+  // solo se pone en "influencer" a mano desde el panel de admin (ver app/admin). Un
+  // influencer tiene su propio referralCode unico para compartir; un usuario comun tiene
+  // referredByCode/referredByUid si entro usando el codigo de alguien (capturado una sola
+  // vez, en el registro, nunca se vuelve a pisar).
+  role: "user" | "influencer";
+  referralCode: string | null;
+  referredByCode: string | null;
+  referredByUid: string | null;
+  // Se pone en true la PRIMERA vez que se le registra un pago (ver lib/referrals.ts,
+  // recordPayment) -- evita que un usuario referido reciba el 10% de descuento mas de
+  // una vez (ej. si cancela y vuelve a pagar un mes despues).
+  firstPaymentDiscountUsed: boolean;
 }
 
 // Guarda el ULTIMO set de filtros que el usuario uso en una categoria de busqueda, para
@@ -99,8 +113,47 @@ export interface JobStateDoc {
   lastSummary: Record<string, unknown>;
 }
 
+// Un pago registrado para un usuario -- hoy se escribe SOLO a mano desde el panel de
+// admin (boton "Registrar pago"), porque el procesador de pagos cripto (NOWPayments) es
+// trabajo aparte para mas adelante (ver comentario en cuenta/page.tsx). "recordedBy"
+// queda como "admin-manual" siempre por ahora; el dia que exista un webhook real, ese
+// mismo flujo llama a recordPayment() con "nowpayments" en vez de tener que reescribir
+// esta logica. id del doc = `${userId}_${Date.now()}` (ver lib/referrals.ts).
+export interface PaymentDoc {
+  userId: string;
+  plan: "weekly" | "monthly" | "annual";
+  amountUsd: number;
+  discountApplied: boolean;
+  createdAt: Timestamp;
+  recordedBy: "admin-manual" | "nowpayments";
+}
+
+// Un doc por usuario REFERIDO (id = su propio uid) -- el rollup que el panel de admin
+// lee para mostrar "cuantos invito cada influencer, cuantos pagaron, cuanto le debo".
+// Se crea una sola vez en el registro (si entro con un codigo valido) y se actualiza cada
+// vez que ese usuario referido recibe un pago (ver recordPayment en lib/referrals.ts).
+export interface ReferralDoc {
+  referredUid: string;
+  referredEmail: string;
+  referredName: string;
+  influencerUid: string;
+  influencerCode: string;
+  createdAt: Timestamp;
+  hasPaid: boolean;
+  totalPaidByReferredUsd: number;
+  totalCommissionOwedUsd: number;
+  commissionPaidOutUsd: number;
+}
+
 export const usersCol = db.collection("users");
 export const paymentsCol = db.collection("payments");
+export const referralsCol = db.collection("referrals");
+// Mapa codigo -> influencerUid, id del doc = el codigo en mayusculas ("TILTOGAMES").
+// Separado de users/{uid}.referralCode a proposito: buscar "quien es el dueño de este
+// codigo" en el registro es un simple doc.get() por id (sin indices compuestos ni
+// queries), en vez de un where("role","==",...).where("referralCode","==",...) sobre
+// toda la coleccion de usuarios.
+export const referralCodesCol = db.collection("referral_codes");
 export const savedSearchesCol = db.collection("saved_searches");
 export const alertDeliveriesCol = db.collection("alert_deliveries");
 export const favoritesCol = db.collection("favorites");
