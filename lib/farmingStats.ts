@@ -15,19 +15,24 @@ export interface FarmingStatDef {
   group: FarmingStatGroup;
 }
 
+// Orden = prioridad de mas a menos importante para Mineros (pedido explicito del dueño,
+// nov 2026: "el orden de los stats, obtencion de acero oscuro, aumento de velocidad de
+// minado, recoleccion y recoleccion de energia" -- esos 4 van primero en ese orden
+// exacto). El resto se queda en el orden que ya tenia (agrupado por economia/velocidad/
+// supervivencia/progreso), no es un pedido puntual del dueño.
 export const FARMING_STAT_DEFS: FarmingStatDef[] = [
-  // economia: cuanto cobre/energia/acero oscuro saca la cuenta de cazar, y que tan
-  // seguido le caen drops (incluyendo los de suerte).
+  { key: "darksteelGainBoost", apiName: "Darksteel Gain Boost", group: "economia" },
+  { key: "miningBoost", apiName: "Mining Boost", group: "velocidad" },
+  { key: "gatheringBoost", apiName: "Gathering Boost", group: "velocidad" },
+  { key: "energyGatheringBoost", apiName: "Energy Gathering Boost", group: "velocidad" },
+  // economia: cuanto cobre/energia saca la cuenta de cazar, y que tan seguido le caen
+  // drops (incluyendo los de suerte).
   { key: "huntingExpBoost", apiName: "Hunting EXP Boost", group: "economia" },
   { key: "copperGainBoost", apiName: "Hunting Copper Gain Boost", group: "economia" },
   { key: "energyGainBoost", apiName: "Energy Gain Boost", group: "economia" },
-  { key: "darksteelGainBoost", apiName: "Darksteel Gain Boost", group: "economia" },
   { key: "dropChanceBoost", apiName: "Drop Chance Boost", group: "economia" },
   { key: "luckyDropChanceBoost", apiName: "Lucky Drop Chance Boost", group: "economia" },
-  // velocidad: que tan rapido recolecta/mina/excava/abre cajas.
-  { key: "gatheringBoost", apiName: "Gathering Boost", group: "velocidad" },
-  { key: "energyGatheringBoost", apiName: "Energy Gathering Boost", group: "velocidad" },
-  { key: "miningBoost", apiName: "Mining Boost", group: "velocidad" },
+  // velocidad: que tan rapido excava/abre cajas.
   { key: "boxOpenTimeBoost", apiName: "Box Open Time Boost", group: "velocidad" },
   // supervivencia: que tan bien aguanta sesiones largas de farmeo sin volver a pueblo.
   { key: "hpPotionEffectBoost", apiName: "HP Potion Effect Boost", group: "supervivencia" },
