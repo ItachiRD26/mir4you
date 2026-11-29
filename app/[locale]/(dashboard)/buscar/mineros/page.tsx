@@ -213,11 +213,15 @@ function farmingSliderGradient(pct: number) {
 // Una fila por stat de farmeo: icono + nombre + slider propio, siempre visible (0 = sin
 // filtrar) -- mismo tratamiento exacto que PvpStatRow en buscar/pvp/page.tsx, pero sin
 // insignia modificadora (ningun stat de farmeo tiene pareja Aumento/Reduccion).
+// Tope por defecto 5000 (no 100) -- todos estos son "X Boost/Reduction/Chance" (son %,
+// confirmado un caso real con "293.7%"; 5000 es lo que pidio el dueño: "los que son %
+// que sea maximo 5k%"), salvo maxVigorBoost que pasa su propio max mas arriba (es tiempo
+// en segundos, "(sec)" en el nombre, no un %).
 function FarmingStatRow({
   Icon,
   label,
   value,
-  max = 100,
+  max = 5000,
   onChange,
 }: {
   Icon: React.ComponentType<{ className?: string }>;
@@ -373,6 +377,7 @@ export default function BuscarMinerosPage() {
           Icon={FARMING_STAT_ICON[def.key]}
           label={label}
           value={filter?.min ?? 0}
+          max={def.key === "maxVigorBoost" ? 20000 : undefined}
           onChange={(v) => setFarmingStatMin(def.key, v)}
         />,
       );

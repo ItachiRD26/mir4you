@@ -97,6 +97,21 @@ const DEFAULT_FIELDS: PvpCriteriaFields = {
   advancedStatFilters: [],
 };
 
+// nft/character/stats devuelve estos valores en formatos bien distintos ("293.7%",
+// "5,030", "1,778sec", ver parseStatNumber en lib/pvpStats.ts) -- un tope de 100 para
+// TODOS tenia sentido mientras se asumia que eran todos %, pero Precision/Evasion (sin
+// "Boost" en el nombre, a diferencia del resto del catalogo) son puntos de stat crudos
+// comparados por formula contra el rival, no un %, asi que una cuenta real facilmente
+// pasa de 100 (pedido explicito del dueño: "evasion y todos los similares" necesitan mas
+// tope). Antidemon Power y Vida tampoco tienen sufijo "Boost/Reduction/Success/Resist/
+// Chance" (la convencion que SI marca porcentaje en el resto del catalogo), asi que se
+// tratan igual -- sin confirmar contra datos reales, es la mejor lectura del patron de
+// nombres.
+const RAW_VALUE_STAT_KEYS = new Set(["accuracy", "evasion", "antidemonPower", "life"]);
+// Tope de los % -- pedido explicito del dueño: "los que son % que sea maximo 5k%".
+const PERCENT_STAT_MAX = 5000;
+const RAW_STAT_MAX = 20000;
+
 // Grilla de checkboxes que se ajusta al ancho (sin scroll horizontal) -- reemplaza el
 // ChipRow de scroll lateral de antes (pedido explicito del dueño, nov 2026: "eso esta
 // malo pon como lo tienes en materiales asi en check boxes, optimiza el espacio" -- el
@@ -517,6 +532,7 @@ export default function BuscarPvpPage() {
     return chips;
   }, [fields, t]);
 
+
   type BaseStatField = "minSpellAtk" | "minPhysAtk" | "minHp" | "minMp" | "minPhysDef" | "minSpellDef" | "minPvpPotential";
   // Lista plana de filas, en orden de prioridad:
   // 1) Ataque Magico/Fisico (los 2 que el dueño marco como mas importantes)
@@ -548,6 +564,7 @@ export default function BuscarPvpPage() {
       if (term && !label.toLowerCase().includes(term)) continue;
       const iconDef = STAT_ICON_DEF[def.key];
       const filter = fields.advancedStatFilters.find((f) => f.key === def.key);
+      const isRaw = RAW_VALUE_STAT_KEYS.has(def.key);
       rows.push(
         <PvpStatRow
           key={def.key}
@@ -555,8 +572,8 @@ export default function BuscarPvpPage() {
           modifier={iconDef.modifier}
           label={label}
           value={filter?.min ?? 0}
-          max={100}
-          step={1}
+          max={isRaw ? RAW_STAT_MAX : PERCENT_STAT_MAX}
+          step={isRaw ? 100 : 1}
           onChange={(v) => setAdvancedStatMin(def.key, v)}
         />,
       );
