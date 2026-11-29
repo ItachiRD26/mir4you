@@ -9,24 +9,33 @@
   --text: #0a0a0a;
   --text-dim: #6b6b6b;
 
-  /* Acento principal: ROJO (vuelta a negro/rojo/blanco, nov 2026 -- se probo jade y
-     despues indigo, pero el dueño querias volver al origen). Distinto tono que Epica
-     (--epic, mas anaranjado) para que no se confundan a simple vista, pero comparten
-     familia de color con esta vuelta -- es una decision consciente, no un descuido.
-     --new (bloqueado/paywall) se movio a ambar/naranja porque el rojo ahora es el
-     acento de marca, no puede seguir siendo tambien la señal de alerta. */
-  --accent: #c41e2a;
-  --accent-soft: rgba(196, 30, 42, 0.1);
+  /* Acento principal: AMBAR (nov 2026, 4ta vuelta de paleta -- rediseño completo
+     inspirado en una imagen de referencia del dueño: ciudad gotica en ruinas, niebla
+     azul-verdosa nocturna, luz ambar calida rompiendo entre las nubes a la distancia,
+     siluetas negras de guerreros armados). El rojo (acento de la vuelta anterior) pasa a
+     ser la señal de alerta/bloqueado (--new), un rol mas convencional para ese color --
+     el ambar es ahora la UNICA luz calida de foco (como la luz que rompe en la imagen),
+     distinto tono que Legendaria (--legendary, mas amarillo puro) para que no se
+     confundan a simple vista. */
+  --accent: #b8720f;
+  --accent-soft: rgba(184, 114, 15, 0.1);
   --accent-ink: #ffffff;
 
   /* Comerciable / positivo */
   --positive: #1d9485;
   --positive-soft: rgba(29, 148, 133, 0.1);
 
-  /* Señal rara: bloqueado / paywall / coincidencia critica -- ahora ambar, ya que el
-     rojo pasa a ser el acento de marca */
-  --new: #b8650a;
-  --new-soft: rgba(184, 101, 10, 0.1);
+  /* Señal rara: bloqueado / paywall / coincidencia critica -- rojo (el ambar pasa a ser
+     el acento de marca, ver nota arriba) */
+  --new: #c4302a;
+  --new-soft: rgba(196, 48, 42, 0.1);
+
+  /* Niebla nocturna azul-verdosa de la imagen de referencia -- SOLO para fondos
+     atmosfericos (.scene-depth) y el hero con la imagen real, nunca un color
+     interactivo/de marca (ese rol lo tiene --accent). Mantenerlo separado de --positive
+     (tambien verde-azulado pero mas brillante/saturado, significado funcional distinto:
+     comerciable) evita que se confundan. */
+  --glow-mist: #2d6b78;
 
   /* Rareza: mismos colores que usa el juego (Comun=gris, Poco Comun=verde, Rara=azul,
      Epica=rojo, Legendaria=amarillo, Mitica=morado azulado) -- se mantienen aparte del
@@ -77,24 +86,28 @@
   --glow-accent: color-mix(in srgb, var(--accent) 45%, transparent);
   --glow-accent-strong: color-mix(in srgb, var(--accent) 65%, transparent);
   --glow-legendary: color-mix(in srgb, var(--legendary) 40%, transparent);
+  --glow-mist-soft: color-mix(in srgb, var(--glow-mist) 35%, transparent);
 }
 
 /* ============ Modo oscuro ============ */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0a0a0a;
-    --surface: #141414;
-    --surface-hover: #1c1c1c;
-    --line: #2a2a2a;
-    --text: #f5f5f5;
-    --text-dim: #9a9a9a;
-    --accent: #e8394a;
-    --accent-soft: rgba(232, 57, 74, 0.16);
-    --accent-ink: #ffffff;
+    /* Negro con un tinte frio azul-marino (no gris neutro) -- mas cerca del cielo
+       nocturno de la imagen de referencia que un negro/gris plano. */
+    --bg: #070a0d;
+    --surface: #101620;
+    --surface-hover: #161d29;
+    --line: #232c38;
+    --text: #eef1f4;
+    --text-dim: #8d98a6;
+    --accent: #f2a949;
+    --accent-soft: rgba(242, 169, 73, 0.16);
+    --accent-ink: #1a1206;
     --positive: #2db6a3;
     --positive-soft: rgba(45, 182, 163, 0.14);
-    --new: #f0a030;
-    --new-soft: rgba(240, 160, 48, 0.16);
+    --new: #f0615a;
+    --new-soft: rgba(240, 97, 90, 0.16);
+    --glow-mist: #3f8fa0;
     --common: #9ca3af;
     --common-soft: rgba(156, 163, 175, 0.14);
     --uncommon: #4ade80;
@@ -111,19 +124,20 @@
 }
 
 :root[data-theme="dark"] {
-  --bg: #0a0a0a;
-  --surface: #141414;
-  --surface-hover: #1c1c1c;
-  --line: #2a2a2a;
-  --text: #f5f5f5;
-  --text-dim: #9a9a9a;
-  --accent: #e8394a;
-  --accent-soft: rgba(232, 57, 74, 0.16);
-  --accent-ink: #ffffff;
+  --bg: #070a0d;
+  --surface: #101620;
+  --surface-hover: #161d29;
+  --line: #232c38;
+  --text: #eef1f4;
+  --text-dim: #8d98a6;
+  --accent: #f2a949;
+  --accent-soft: rgba(242, 169, 73, 0.16);
+  --accent-ink: #1a1206;
   --positive: #2db6a3;
   --positive-soft: rgba(45, 182, 163, 0.14);
-  --new: #f0a030;
-  --new-soft: rgba(240, 160, 48, 0.16);
+  --new: #f0615a;
+  --new-soft: rgba(240, 97, 90, 0.16);
+  --glow-mist: #3f8fa0;
   --common: #9ca3af;
   --common-soft: rgba(156, 163, 175, 0.14);
   --uncommon: #4ade80;
@@ -152,6 +166,7 @@
   --color-positive-soft: var(--positive-soft);
   --color-new: var(--new);
   --color-new-soft: var(--new-soft);
+  --color-glow-mist: var(--glow-mist);
   --color-common: var(--common);
   --color-common-soft: var(--common-soft);
   --color-uncommon: var(--uncommon);
@@ -449,11 +464,14 @@ input[type="number"] {
 /* Fondo con profundidad para secciones "de bandera" (hero, precios, login/registro) --
    dos manchas de gradiente radial sutiles en vez de un --bg solido plano. Usar en un
    contenedor relative (+ overflow-hidden si hace falta recortar). El resto del sitio se
-   queda deliberadamente plano -- "gastar el dramatismo en un solo lugar". */
+   queda deliberadamente plano -- "gastar el dramatismo en un solo lugar". Retocado nov
+   2026 (rediseño inspirado en la imagen de referencia): la mancha fria ahora es la niebla
+   azul-verdosa nocturna (--glow-mist) en vez de legendario -- mismo contraste calido/frio
+   de la imagen (luz ambar rompiendo contra niebla fria). */
 .scene-depth {
   background:
-    radial-gradient(55% 45% at 22% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
-    radial-gradient(40% 35% at 88% 8%, color-mix(in srgb, var(--legendary) 11%, transparent), transparent 72%);
+    radial-gradient(55% 45% at 22% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%),
+    radial-gradient(45% 40% at 88% 10%, color-mix(in srgb, var(--glow-mist) 20%, transparent), transparent 75%);
 }
 
 /* Texto con resplandor sutil -- reservado para EL titular o numero mas importante de una
