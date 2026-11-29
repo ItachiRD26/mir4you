@@ -223,6 +223,18 @@ body {
   color: var(--text);
 }
 
+/* Cursor de mano en TODOS los botones/clickeables, sitewide -- pedido explicito del
+   dueño (nov 2026): "mejora los botones de cambiar idioma usa mas cursor-pointer". Un
+   <button> nativo no siempre muestra cursor de mano por defecto (varia segun navegador),
+   y antes habia que acordarse de agregar cursor-pointer a mano en cada uno -- con esta
+   regla global ya no hace falta, ningun boton nuevo se puede "olvidar". :disabled queda
+   afuera a proposito (cursor normal, no tiene sentido invitar a clickear algo
+   deshabilitado). */
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
 /* Saca la flechita nativa de subir/bajar de los inputs numericos -- sitewide, se usan en
    TODAS las pantallas de busqueda (precio, nivel, poder, cantidad minima, stats). Pedido
    explicito del dueño (nov 2026): "esa flechita que bajan y suben, eso no sirve". */

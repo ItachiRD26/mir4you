@@ -18,8 +18,8 @@ export default function LocaleSwitcher() {
           key={l}
           type="button"
           onClick={() => router.replace(pathname, { locale: l })}
-          className={`rounded-full px-2.5 py-1 transition ${
-            l === locale ? "bg-accent-soft text-accent" : "text-text-dim hover:text-text"
+          className={`cursor-pointer rounded-full px-2.5 py-1 transition ${
+            l === locale ? "bg-accent-soft text-accent" : "text-text-dim hover:bg-surface-hover hover:text-text"
           }`}
         >
           {LABELS[l] ?? l}

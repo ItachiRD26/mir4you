@@ -44,28 +44,36 @@ export function GeneralSealIcon({ className }: IconProps) {
   );
 }
 
+// Espadas cruzadas (mismo motivo del nuevo escudo/logo: hoja + guarda + puño simple,
+// nada de destellos ni filo dentado -- para no leerse como un icono de "cancelar").
 export function PvpSealIcon({ className }: IconProps) {
   return (
     <svg viewBox="0 0 32 32" fill="none" className={className}>
       <SealFrame>
-        <path d="M10 10l12 12M22 10L10 22" stroke="currentColor" strokeWidth={STROKE} strokeLinecap="round" />
-        <circle cx="16" cy="16" r="2.1" fill="currentColor" />
+        <path d="M11 10l10 10M12.3 21.3l-1.9 1.9M9.5 20l2.8 2.8" stroke="currentColor" strokeWidth={STROKE} strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M21 10l-10 10M19.7 21.3l1.9 1.9M22.5 20l-2.8 2.8" stroke="currentColor" strokeWidth={STROKE} strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M9.2 10.8l2-2M22.8 10.8l-2-2" stroke="currentColor" strokeWidth={STROKE} strokeLinecap="round" />
       </SealFrame>
     </svg>
   );
 }
 
+// Trozo de mineral en bruto (nugget facetado) -- la categoria es sobre el STOCK
+// acumulado (Platinum/Steel/Old Silver), no sobre el gesto de picar, asi que una piedra
+// con facetas lee mejor que una piqueta (que a este tamano se confundia con una flecha
+// o un check). Distinto del diamante pulido de Fabricacion Legendaria: este es irregular
+// y en bruto, el otro es una gema tallada simetrica.
 export function MinersSealIcon({ className }: IconProps) {
   return (
     <svg viewBox="0 0 32 32" fill="none" className={className}>
       <SealFrame>
         <path
-          d="M16 9l5.2 4.2-2.1 7.8h-6.2l-2.1-7.8L16 9z"
+          d="M11.5 10.8l5.3-1.8 5 2.6-.8 6.3-4.4 2.7-5.3-1.7-1.8-5.3z"
           stroke="currentColor"
           strokeWidth={STROKE}
           strokeLinejoin="round"
         />
-        <path d="M16 9v4.6" stroke="currentColor" strokeWidth={STROKE} strokeLinecap="round" />
+        <path d="M13 11.3l3.2 2.3 3.6-2.2M16.2 13.6l.4 6.8M16.2 13.6l-4.7-.4" stroke="currentColor" strokeWidth={STROKE} strokeLinecap="round" strokeLinejoin="round" />
       </SealFrame>
     </svg>
   );

@@ -68,7 +68,16 @@ export default function LandingPage() {
           watermark de logo + gradiente sintetico de antes. El degrade de abajo la funde
           con el --bg solido del resto de la pagina, y el velo oscuro encima mantiene el
           texto legible sin taparla del todo -- la foto ES el momento dramatico de esta
-          pantalla, el resto se queda plano a proposito. */}
+          pantalla, el resto se queda plano a proposito.
+
+          Texto/fondo de esta seccion fijos en oscuro SIEMPRE (dark-panel-*, no las
+          variables --text/--bg normales) -- bug real encontrado revisando modo claro (nov
+          2026): el degrade usaba var(--bg), que en modo claro es blanco, y lavaba la foto
+          nocturna a un gris lechoso ilegible. Mismo criterio que ya usaba la tarjeta-
+          mockup de abajo ("Panel oscuro fijo, independiente del tema claro/oscuro") --
+          una FOTO NOCTURNA no tiene version "modo claro" razonable, asi que toda esta
+          franja se queda oscura en los dos temas; recien despues del degrade final a
+          var(--bg) el resto de la pagina retoma el tema real. */}
       <div className="relative overflow-hidden">
         <Image
           src="/nueva-identidad.jpg"
@@ -82,7 +91,7 @@ export default function LandingPage() {
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "linear-gradient(to bottom, color-mix(in srgb, var(--bg) 55%, transparent) 0%, color-mix(in srgb, var(--bg) 72%, transparent) 55%, var(--bg) 100%)",
+              "linear-gradient(to bottom, color-mix(in srgb, var(--dark-panel-bg) 55%, transparent) 0%, color-mix(in srgb, var(--dark-panel-bg) 85%, transparent) 55%, var(--dark-panel-bg) 85%, var(--bg) 100%)",
           }}
           aria-hidden
         />
@@ -93,12 +102,12 @@ export default function LandingPage() {
                 <span className="h-3 w-0.5 bg-accent" aria-hidden />
                 {t("eyebrow")}
               </div>
-              <h1 className="mt-4 font-headline text-4xl leading-[1.05] tracking-tight text-text sm:text-5xl lg:text-6xl">
+              <h1 className="mt-4 font-headline text-4xl leading-[1.05] tracking-tight text-dark-panel-text sm:text-5xl lg:text-6xl">
                 {t("heroTitleLine1")}
                 <br />
                 <span className="text-glow-accent text-accent">{t("heroTitleLine2")}</span>
               </h1>
-              <p className="mt-5 max-w-md text-text-dim">{t("heroSubtitle")}</p>
+              <p className="mt-5 max-w-md text-dark-panel-text-dim">{t("heroSubtitle")}</p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Link
                   href="/register"
@@ -108,25 +117,25 @@ export default function LandingPage() {
                 </Link>
                 <a
                   href="#features"
-                  className="rounded-full border border-line px-6 py-3 font-medium text-text transition hover:border-text"
+                  className="rounded-full border border-dark-panel-line px-6 py-3 font-medium text-dark-panel-text transition hover:border-dark-panel-text"
                 >
                   {t("ctaSecondary")}
                 </a>
               </div>
-              <p className="mt-3 text-sm text-text-dim">{t("ctaFreeNote")}</p>
+              <p className="mt-3 text-sm text-dark-panel-text-dim">{t("ctaFreeNote")}</p>
 
             {/* Delta concreto en vez de metrica de vanidad -- el producto es nuevo, no
                 hay "10,000+ usuarios" que mostrar honestamente, pero si hay un numero
                 real sobre lo que hace: cuanto revisa y que tan rapido avisa. */}
-            <div className="mt-9 flex items-center gap-8 border-t border-line pt-6">
+            <div className="mt-9 flex items-center gap-8 border-t border-dark-panel-line pt-6">
               <div>
-                <p className="font-data text-2xl text-text tabular">{t("heroStatValue")}</p>
-                <p className="mt-0.5 max-w-[14rem] text-xs text-text-dim">{t("heroStatLabel")}</p>
+                <p className="font-data text-2xl text-dark-panel-text tabular">{t("heroStatValue")}</p>
+                <p className="mt-0.5 max-w-[14rem] text-xs text-dark-panel-text-dim">{t("heroStatLabel")}</p>
               </div>
-              <div className="h-9 w-px bg-line" aria-hidden />
+              <div className="h-9 w-px bg-dark-panel-line" aria-hidden />
               <div>
-                <p className="font-data text-2xl text-text tabular">{t("heroStatLatencyValue")}</p>
-                <p className="mt-0.5 max-w-[14rem] text-xs text-text-dim">{t("heroStatLatencyLabel")}</p>
+                <p className="font-data text-2xl text-dark-panel-text tabular">{t("heroStatLatencyValue")}</p>
+                <p className="mt-0.5 max-w-[14rem] text-xs text-dark-panel-text-dim">{t("heroStatLatencyLabel")}</p>
               </div>
             </div>
           </div>
@@ -246,7 +255,7 @@ export default function LandingPage() {
                 href="/register"
                 className="group panel-angular-sm flex flex-col gap-3 border border-line bg-surface px-6 py-6 transition hover:border-accent/40 hover:glow-drop-accent"
               >
-                <Icon className="h-9 w-9 text-accent drop-shadow-[0_0_6px_var(--glow-accent)]" />
+                <Icon className="h-9 w-9 text-accent" />
                 <h3 className="font-headline text-lg text-text">{t(`cat.${key}.label`)}</h3>
                 <p className="text-sm text-text-dim">{t(`cat.${key}.description`)}</p>
                 <span className="mt-1 flex items-center gap-1.5 text-xs font-medium text-accent opacity-0 transition group-hover:opacity-100">
