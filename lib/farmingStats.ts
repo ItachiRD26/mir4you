@@ -42,6 +42,19 @@ export const FARMING_STAT_DEFS: FarmingStatDef[] = [
   { key: "solitudeTrainingBoost", apiName: "Solitude Training Success Chance Boost", group: "progreso" },
   { key: "maxVigorBoost", apiName: "Max Vigor Boost (sec)", group: "progreso" },
   { key: "soulOrbExpBoost", apiName: "Magical Soul Orb Upgrade EXP Boost", group: "progreso" },
+  // Pedido explicito del dueño, nov 2026: "esos ponlos al final en los de mineros, los de
+  // excavacion, agua divina, etc" -- van al final, no se reordena el resto. apiName son
+  // nombres de buena fe siguiendo el patron ya confirmado del resto del catalogo, NO
+  // confirmados contra una respuesta real de nft/character/stats todavia -- si el filtro
+  // no engancha nada es la primera sospecha.
+  { key: "hpRegenBoost", apiName: "HP Regen Boost (10sec)", group: "supervivencia" },
+  { key: "mpRegenBoost", apiName: "MP Regen Boost (10sec)", group: "supervivencia" },
+  { key: "excavationBoost", apiName: "Excavation Boost", group: "velocidad" },
+  { key: "holyWaterCooldownReduction", apiName: "Holy Water Cooldown Reduction", group: "supervivencia" },
+  { key: "equipmentEnhanceRareBoost", apiName: "Equipment Enhance Success Boost (Rare)", group: "progreso" },
+  { key: "equipmentEnhanceLegendaryBoost", apiName: "Equipment Enhance Success Boost (Legendary)", group: "progreso" },
+  { key: "dragonArtifactEnhanceRareBoost", apiName: "Dragon Artifact Enhance Success Boost (Rare)", group: "progreso" },
+  { key: "dragonArtifactEnhanceLegendaryBoost", apiName: "Dragon Artifact Enhance Success Boost (Legendary)", group: "progreso" },
 ];
 
 export const FARMING_STAT_GROUPS: FarmingStatGroup[] = ["economia", "velocidad", "supervivencia", "progreso"];

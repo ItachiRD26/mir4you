@@ -265,6 +265,73 @@ export function StatModifierBadge({ modifier }: { modifier: StatModifier }) {
   );
 }
 
+// Monstruo (Aumento/Reduccion de Daño de Ataque de Monstruos) -- cara angulosa con
+// colmillos, distinta de Bash (puño) y de Boss (con cuernos, ver abajo).
+function MonsterIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className={className}>
+      <path d="M10 3.5c3 0 5.3 2.3 5.3 5.8 0 2.8-1.6 5-3.5 6.3l-1.8-1.5-1.8 1.5c-1.9-1.3-3.5-3.5-3.5-6.3 0-3.5 2.3-5.8 5.3-5.8z" stroke="currentColor" strokeWidth={STROKE} strokeLinejoin="round" />
+      <path d="M7.3 9.5l1 1.8M12.7 9.5l-1 1.8" stroke="currentColor" strokeWidth={1.3} strokeLinecap="round" />
+      <path d="M8.3 13.2l.4 1.6M11.7 13.2l-.4 1.6" stroke="currentColor" strokeWidth={1.1} strokeLinecap="round" />
+    </svg>
+  );
+}
+
+// Jefe (Aumento/Reduccion de Daño de Ataque de Jefe) -- misma cara base + cuernos, un
+// jefe es "un monstruo mas grande".
+function BossIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className={className}>
+      <path d="M5.3 5.3L3.5 2M14.7 5.3L16.5 2" stroke="currentColor" strokeWidth={STROKE} strokeLinecap="round" />
+      <path d="M10 3.5c3 0 5.3 2.3 5.3 5.8 0 2.8-1.6 5-3.5 6.3l-1.8-1.5-1.8 1.5c-1.9-1.3-3.5-3.5-3.5-6.3 0-3.5 2.3-5.8 5.3-5.8z" stroke="currentColor" strokeWidth={STROKE} strokeLinejoin="round" />
+      <path d="M7.3 9.5l1 1.8M12.7 9.5l-1 1.8" stroke="currentColor" strokeWidth={1.3} strokeLinecap="round" />
+    </svg>
+  );
+}
+
+// Precision contra Monstruos -- mismo crosshair de AccuracyIcon + marca de colmillo.
+function MonsterAccuracyIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className={className}>
+      <circle cx="9.5" cy="9.5" r="6" stroke="currentColor" strokeWidth={STROKE} />
+      <path d="M9.5 2v2.2M9.5 14.8V17M2 9.5h2.2M14.8 9.5H17" stroke="currentColor" strokeWidth={STROKE} strokeLinecap="round" />
+      <path d="M8 10l1.5-2 1.5 2" stroke="currentColor" strokeWidth={1.1} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+// Evasion contra Monstruos -- mismo motivo de EvasionIcon + marca de colmillo.
+function MonsterEvaIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className={className}>
+      <path d="M3 13c2-5 5.5-7.5 9-7.5" stroke="currentColor" strokeWidth={STROKE} strokeLinecap="round" />
+      <path d="M8.8 3.3l3.2 2.2-3 2.6" stroke="currentColor" strokeWidth={STROKE} strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M12.5 13l1.3 2M15.5 13l-1.3 2" stroke="currentColor" strokeWidth={1.1} strokeLinecap="round" />
+    </svg>
+  );
+}
+
+// Poder Antidemonios -- sello/runa circular, motivo de "ward" contra demonios.
+function AntidemonIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className={className}>
+      <circle cx="10" cy="10" r="7" stroke="currentColor" strokeWidth={STROKE} />
+      <path d="M10 5.5l3 2.2-1.1 3.6H8.1L7 7.7l3-2.2z" stroke="currentColor" strokeWidth={1.2} strokeLinejoin="round" />
+      <path d="M10 11.3V14.5" stroke="currentColor" strokeWidth={1.1} strokeLinecap="round" />
+    </svg>
+  );
+}
+
+// Vida -- corazon con un brote, distinto del corazon liso de HpIcon (PS/HP base).
+function LifeIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className={className}>
+      <path d="M10 16.2s-5.8-3.5-5.8-7.6a3.4 3.4 0 015.8-2.4 3.4 3.4 0 015.8 2.4c0 4.1-5.8 7.6-5.8 7.6z" stroke="currentColor" strokeWidth={STROKE} strokeLinejoin="round" />
+      <path d="M10 10.5V6.8M10 6.8c0-1.1.7-1.8 1.6-1.8" stroke="currentColor" strokeWidth={1.1} strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export const STAT_ICON_DEF: Record<string, { Icon: React.ComponentType<IconProps>; modifier: StatModifier }> = {
   accuracy: { Icon: AccuracyIcon, modifier: null },
   evasion: { Icon: EvasionIcon, modifier: null },
@@ -292,6 +359,14 @@ export const STAT_ICON_DEF: Record<string, { Icon: React.ComponentType<IconProps
   knockdownResist: { Icon: KnockdownIcon, modifier: "resist" },
   skillCooldownReduction: { Icon: CooldownIcon, modifier: "reduction" },
   mpCostReduction: { Icon: MpCostIcon, modifier: "reduction" },
+  monsterDmgBoost: { Icon: MonsterIcon, modifier: "boost" },
+  monsterDmgReduction: { Icon: MonsterIcon, modifier: "reduction" },
+  bossDmgBoost: { Icon: BossIcon, modifier: "boost" },
+  bossDmgReduction: { Icon: BossIcon, modifier: "reduction" },
+  monsterAccuracyBoost: { Icon: MonsterAccuracyIcon, modifier: "boost" },
+  monsterEvaBoost: { Icon: MonsterEvaIcon, modifier: "boost" },
+  antidemonPower: { Icon: AntidemonIcon, modifier: null },
+  life: { Icon: LifeIcon, modifier: null },
 };
 
 // PvP (dmg boost/reduction) reusa el mismo motivo de espadas cruzadas que ya representa

@@ -4,14 +4,11 @@
 // lib/engine/categories/pvp.ts) -- esto son los otros 26 que SOLO estan en este
 // endpoint de detalle, uno por cuenta.
 //
-// A proposito quedan AFUERA los que no son de combate PvP: todo lo de monstruos/jefes
-// (Monster/Boss ATK DMG Boost, Monster/Boss DMG Reduction, Monster Accuracy/EVA Boost,
-// Antidemon Power), y todo lo de farmeo/economia (EXP de caza, obtencion de
-// cobre/energia/acero oscuro, probabilidad de caida, aceleracion de minado/recoleccion/
-// excavacion, efecto de pocion, apertura de cajas, entrenamiento solitario, probabilidad
-// de mejora de equipo/artefacto de dragon, vigor maximo, EXP de orbe de alma magica) --
-// el usuario pidio explicitamente dejar eso afuera.
-export type AdvancedStatGroup = "precision" | "damage" | "control" | "utility";
+// Los de monstruos/jefes/antidemonios quedaban afuera a proposito (ver abajo, "pve")
+// hasta que el dueño mando los iconos de referencia de TODOS los stats (nov 2026) y pidio
+// sumarlos aca, al final de la lista. Todo lo de farmeo/economia se queda en
+// lib/farmingStats.ts (Mineros), confirmado otra vez en esa misma vuelta.
+export type AdvancedStatGroup = "precision" | "damage" | "control" | "utility" | "pve";
 
 export interface AdvancedStatDef {
   key: string;
@@ -52,9 +49,27 @@ export const ADVANCED_STAT_DEFS: AdvancedStatDef[] = [
   { key: "knockdownResist", apiName: "Knockdown RES Boost", group: "control" },
   { key: "skillCooldownReduction", apiName: "Skill Cooldown Reduction", group: "utility" },
   { key: "mpCostReduction", apiName: "MP Cost Reduction", group: "utility" },
+  // Grupo "pve" -- pedido explicito del dueño, nov 2026: "los de monstruos jefe y anti
+  // demon en pvp al final tambien" (van ahi porque es contra lo que peleas, aunque no
+  // sea contra otro jugador). apiName son nombres de buena fe siguiendo el patron ya
+  // confirmado del resto del catalogo (Antidemon Power es el unico 100% seguro, ya
+  // estaba nombrado antes de esta vuelta) -- NO confirmados contra una respuesta real de
+  // nft/character/stats todavia, si el filtro no engancha nada es la primera sospecha.
+  { key: "monsterDmgBoost", apiName: "Monster ATK DMG Boost", group: "pve" },
+  { key: "monsterDmgReduction", apiName: "Monster DMG Reduction", group: "pve" },
+  { key: "bossDmgBoost", apiName: "Boss ATK DMG Boost", group: "pve" },
+  { key: "bossDmgReduction", apiName: "Boss DMG Reduction", group: "pve" },
+  { key: "monsterAccuracyBoost", apiName: "Monster Accuracy Boost", group: "pve" },
+  { key: "monsterEvaBoost", apiName: "Monster EVA Boost", group: "pve" },
+  { key: "antidemonPower", apiName: "Antidemon Power", group: "pve" },
+  // "Vida" -- stat nuevo que el dueño confirmo que es real y distinto de PS/HP ("sirve
+  // para expediciones y tal"), pero no dio el nombre exacto que devuelve la API --
+  // "Life" es la mejor suposicion siguiendo el patron corto de los demas (CRIT/EVA/etc),
+  // sin confirmar.
+  { key: "life", apiName: "Life", group: "pve" },
 ];
 
-export const ADVANCED_STAT_GROUPS: AdvancedStatGroup[] = ["precision", "damage", "control", "utility"];
+export const ADVANCED_STAT_GROUPS: AdvancedStatGroup[] = ["precision", "damage", "control", "utility", "pve"];
 
 export function findAdvancedStatDef(key: string): AdvancedStatDef | undefined {
   return ADVANCED_STAT_DEFS.find((d) => d.key === key);

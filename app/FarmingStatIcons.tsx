@@ -171,6 +171,73 @@ export function SoulOrbExpIcon({ className }: IconProps) {
   );
 }
 
+// Regeneracion de PS (%, cada 10s) -- corazon con flecha ascendente.
+function HpRegenIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className={className}>
+      <path d="M10 16.2s-5.8-3.5-5.8-7.6a3.4 3.4 0 015.8-2.4 3.4 3.4 0 015.8 2.4c0 4.1-5.8 7.6-5.8 7.6z" stroke="currentColor" strokeWidth={STROKE} strokeLinejoin="round" />
+      <path d="M10 11.5V7M8 9l2-2 2 2" stroke="currentColor" strokeWidth={1.2} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+// Regeneracion de PM (%, cada 10s) -- misma gota lisa de MpIcon + flecha ascendente.
+function MpRegenIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className={className}>
+      <path d="M10 2.8c2.6 3.3 4.2 6 4.2 8.2a4.2 4.2 0 11-8.4 0c0-2.2 1.6-4.9 4.2-8.2z" stroke="currentColor" strokeWidth={STROKE} strokeLinejoin="round" />
+      <path d="M10 14v-3.5M8.3 12l1.7-1.7 1.7 1.7" stroke="currentColor" strokeWidth={1.1} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+// Aceleracion de Tiempo de Excavacion -- pala/pico + reloj de arena (3er tipo de
+// velocidad, distinto de Mineria/Recoleccion).
+function ExcavationIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className={className}>
+      <path d="M4 16l6-9" stroke="currentColor" strokeWidth={STROKE} strokeLinecap="round" />
+      <path d="M8.3 8.6a2.4 2.4 0 013.4-3.4l2 2a2.4 2.4 0 01-3.4 3.4z" stroke="currentColor" strokeWidth={1.2} strokeLinejoin="round" />
+      <path d="M13.5 12.5h3v2.2l-1.5 1.3-1.5-1.3v-2.2z" stroke="currentColor" strokeWidth={1} strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+// Reduccion de Reactivacion de Agua Divina -- frasco + reloj de arena.
+function HolyWaterCooldownIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className={className}>
+      <path d="M8.3 3h3.4v2.6l1.8 2.7c.6.9 1 2 1 3V15a2 2 0 01-2 2H7.5a2 2 0 01-2-2v-3.7c0-1 .3-2.1 1-3l1.8-2.7V3z" stroke="currentColor" strokeWidth={STROKE} strokeLinejoin="round" />
+      <path d="M13.8 13.2h2.8v2l-1.4 1.2-1.4-1.2v-2z" stroke="currentColor" strokeWidth={1} strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+// Exito de Mejora de Equipo (Raro/Legendario) -- escudo con un destello, el grado se
+// distingue por el texto (Raro/Legendario), no por el icono.
+function EquipmentEnhanceIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className={className}>
+      <path d="M10 2.3l6 2.2v4.6c0 4-2.5 7.2-6 8.6-3.5-1.4-6-4.6-6-8.6V4.5l6-2.2z" stroke="currentColor" strokeWidth={STROKE} strokeLinejoin="round" />
+      <path d="M10 7l1 2 2 .3-1.5 1.4.4 2-1.9-1-1.9 1 .4-2-1.5-1.4 2-.3 1-2z" stroke="currentColor" strokeWidth={1} strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+// Exito de Mejora de Artefacto de Dragon (Raro/Legendario) -- cabeza de dragon simple en
+// un medallon, distinta del escudo de EquipmentEnhanceIcon.
+function DragonArtifactEnhanceIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className={className}>
+      <circle cx="10" cy="10" r="7" stroke="currentColor" strokeWidth={STROKE} />
+      <path d="M6.5 11.5c0-2.8 1.6-5 3.5-5s3.5 2.2 3.5 5" stroke="currentColor" strokeWidth={1.2} strokeLinecap="round" />
+      <path d="M7.3 9.3L6 8M12.7 9.3L14 8" stroke="currentColor" strokeWidth={1} strokeLinecap="round" />
+      <circle cx="8.6" cy="10.5" r="0.6" fill="currentColor" />
+      <circle cx="11.4" cy="10.5" r="0.6" fill="currentColor" />
+    </svg>
+  );
+}
+
 export const FARMING_STAT_ICON: Record<string, React.ComponentType<IconProps>> = {
   huntingExpBoost: HuntingExpIcon,
   copperGainBoost: CopperGainIcon,
@@ -188,4 +255,12 @@ export const FARMING_STAT_ICON: Record<string, React.ComponentType<IconProps>> =
   solitudeTrainingBoost: SolitudeTrainingIcon,
   maxVigorBoost: MaxVigorIcon,
   soulOrbExpBoost: SoulOrbExpIcon,
+  hpRegenBoost: HpRegenIcon,
+  mpRegenBoost: MpRegenIcon,
+  excavationBoost: ExcavationIcon,
+  holyWaterCooldownReduction: HolyWaterCooldownIcon,
+  equipmentEnhanceRareBoost: EquipmentEnhanceIcon,
+  equipmentEnhanceLegendaryBoost: EquipmentEnhanceIcon,
+  dragonArtifactEnhanceRareBoost: DragonArtifactEnhanceIcon,
+  dragonArtifactEnhanceLegendaryBoost: DragonArtifactEnhanceIcon,
 };
