@@ -553,10 +553,13 @@ export default function BuscarPvpPage() {
         <PvpStatRow key={field} Icon={Icon} modifier={null} label={label} value={fields[field]} max={max} step={step} onChange={(v) => update(field, v)} />,
       );
     }
-    pushBaseRow("minSpellAtk", SpellAtkIcon, t("spellAtk"), 20000, 250);
-    pushBaseRow("minPhysAtk", PhysAtkIcon, t("physAtk"), 20000, 250);
+    // Pedido explicito del dueño: "el ataque magico o fisico subelo a 200k ps m" -- ATQ
+    // Magico/Fisico y PM subieron a 200k (antes 20k/20k/50k). PS se deja en 300k, ya
+    // estaba por encima de 200k asi que no hacia falta tocarlo.
+    pushBaseRow("minSpellAtk", SpellAtkIcon, t("spellAtk"), 200000, 2500);
+    pushBaseRow("minPhysAtk", PhysAtkIcon, t("physAtk"), 200000, 2500);
     pushBaseRow("minHp", HpIcon, t("hp"), 300000, 5000);
-    pushBaseRow("minMp", MpIcon, t("mp"), 50000, 1000);
+    pushBaseRow("minMp", MpIcon, t("mp"), 200000, 2500);
     pushBaseRow("minPhysDef", PhysDefIcon, t("physDef"), 20000, 250);
     pushBaseRow("minSpellDef", SpellDefIcon, t("spellDef"), 20000, 250);
     for (const def of ADVANCED_STAT_DEFS) {
