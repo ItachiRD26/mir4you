@@ -1,7 +1,12 @@
 import createIntlMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 import { routing } from "./i18n/routing";
-import { SESSION_COOKIE_NAME } from "./lib/firebase/session";
+// Importado directo de sessionConstants (no de ./lib/firebase/session) -- ese archivo
+// importa adminAuth de firebase-admin, que inicializa el Admin SDK a nivel de modulo y NO
+// corre en el runtime Edge (donde corre este middleware). Importarlo de ahi arrastraba
+// firebase-admin entero al bundle de Edge y tiraba 500 en produccion real (nov 2026,
+// confirmado via logs de Vercel).
+import { SESSION_COOKIE_NAME } from "./lib/firebase/sessionConstants";
 
 const intlMiddleware = createIntlMiddleware(routing);
 

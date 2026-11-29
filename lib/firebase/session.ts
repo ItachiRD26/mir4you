@@ -1,7 +1,8 @@
 import { cookies } from "next/headers";
 import { adminAuth } from "./admin";
+import { SESSION_COOKIE_NAME } from "./sessionConstants";
 
-export const SESSION_COOKIE_NAME = "mir4foryou_session";
+export { SESSION_COOKIE_NAME };
 const SESSION_EXPIRES_IN_MS = 14 * 24 * 60 * 60 * 1000; // 14 dias
 
 export async function createSessionCookie(idToken: string): Promise<string> {
