@@ -24,9 +24,11 @@ import FavoriteButton from "@/app/FavoriteButton";
 import ResultsList from "@/app/ResultsList";
 import { useSubscribed } from "@/app/SubscriptionContext";
 import { CLASS_OPTIONS, REGION_OPTIONS } from "@/lib/presets";
-import { ADVANCED_STAT_DEFS, ADVANCED_STAT_GROUPS } from "@/lib/pvpStats";
+import { ADVANCED_STAT_DEFS } from "@/lib/pvpStats";
 import type { CombatStats, GearPiece, PotentialInfo } from "@/lib/types";
-import { AdvancedStatPicker } from "@/app/AdvancedStatPicker";
+import { CodexIcon, PhysAtkIcon, SpellAtkIcon, STAT_ICON_DEF, StatModifierBadge, type StatModifier } from "@/app/PvpStatIcons";
+import { SingleRangeSlider, DualRangeSlider } from "@/app/RangeSlider";
+import { LevelRankIcon, ResourcesNavIcon } from "@/app/CategoryIcons";
 
 interface AdvancedStatFilterField {
   key: string;
@@ -86,17 +88,6 @@ const DEFAULT_FIELDS: PvpCriteriaFields = {
   advancedStatFilters: [],
 };
 
-const PRESETS: Record<string, Partial<PvpCriteriaFields>> = {
-  duelist: { minPowerScore: 300000, minPvpPotential: 150 },
-  survivor: { minHp: 150000, minPhysDef: 8000, minSpellDef: 8000 },
-  highDamage: { minPhysAtk: 6000, minSpellAtk: 6000 },
-};
-
-// Los 4 de los 26 stats avanzados que mas probablemente le importan a alguien buscando
-// PvP sin saber el catalogo completo de memoria. Quedan como chips de un solo click,
-// fuera del picker completo (que tiene los 26 y se queda colapsado).
-const QUICK_ADVANCED_STAT_KEYS = ["crit", "critDmgBoost", "pvpDmgBoost", "stunResist"];
-
 function ChipRow({
   label,
   options,
@@ -132,25 +123,6 @@ function ChipRow({
         })}
       </div>
     </div>
-  );
-}
-
-// Acceso rapido a un puñado de los 26 stats avanzados, para el usuario que "no sabe lo
-// que busca" y solo quiere tildar un par de cosas conocidas (critico, aturdir, etc) sin
-// entrar al picker completo de 26 items con buscador. El picker completo sigue abierto
-// abajo (colapsado) para el usuario que si sabe exactamente que stat quiere.
-function QuickStatChip({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={`shrink-0 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs transition ${
-        active ? "border-accent bg-accent text-accent-ink" : "border-line text-text-dim hover:border-accent hover:text-accent"
-      }`}
-    >
-      {label}
-    </button>
   );
 }
 
@@ -247,6 +219,74 @@ function PvpResultCard({ m, t }: { m: PvpMatch; t: ReturnType<typeof useTranslat
   );
 }
 
+function statSliderGradient(pct: number) {
+  return { background: `linear-gradient(to right, var(--accent) ${pct}%, var(--line) ${pct}%)` };
+}
+
+// Una fila por stat: icono (con insignia de aumento/reduccion si aplica, ver
+// StatModifierBadge) + nombre + slider propio, siempre visible -- 0 = sin filtrar, igual
+// criterio que precio/poder/nivel (pedido explicito del dueño, nov 2026: "abajo un
+// selector similar al que usamos en el filtro de precio nuevo").
+function PvpStatRow({
+  Icon,
+  modifier,
+  label,
+  value,
+  max,
+  step,
+  onChange,
+}: {
+  Icon: React.ComponentType<{ className?: string }>;
+  modifier: StatModifier;
+  label: string;
+  value: number;
+  max: number;
+  step: number;
+  onChange: (v: number) => void;
+}) {
+  const safeValue = Math.min(Math.max(value, 0), max);
+  const pct = max > 0 ? (safeValue / max) * 100 : 0;
+  return (
+    <div className="flex items-start gap-2.5 rounded-lg px-1 py-1.5 transition hover:bg-surface-hover">
+      <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-bg">
+        <Icon className={`h-4.5 w-4.5 ${value > 0 ? "text-accent" : "text-text-dim"}`} />
+        <StatModifierBadge modifier={modifier} />
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="line-clamp-2 w-[165px] text-xs leading-tight text-text" title={label}>
+          {label}
+        </span>
+        <div className="flex items-center gap-2">
+          <input
+            type="range"
+            aria-label={label}
+            min={0}
+            max={max}
+            step={step}
+            value={safeValue}
+            onChange={(e) => onChange(Number(e.target.value))}
+            style={statSliderGradient(pct)}
+            className="range-filled min-w-0 flex-1"
+          />
+          <input
+            type="number"
+            inputMode="numeric"
+            aria-label={`${label} (valor)`}
+            min={0}
+            value={value || ""}
+            placeholder="0"
+            onChange={(e) => {
+              const n = Number(e.target.value);
+              onChange(Number.isNaN(n) ? 0 : Math.max(0, n));
+            }}
+            className="w-14 shrink-0 rounded-md border border-line bg-bg px-1 py-1 text-center font-data text-xs font-semibold text-text tabular outline-none transition focus:border-accent [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function BuscarPvpPage() {
   const t = useTranslations("BuscarPvp");
   const tp = useTranslations("Presets");
@@ -261,6 +301,7 @@ export default function BuscarPvpPage() {
   const [secondaryTab, setSecondaryTab] = useState<"classRegion" | "combat">("classRegion");
   const [relaxed, setRelaxed] = useState(false);
   const [cancelled, setCancelled] = useState(false);
+  const [statSearch, setStatSearch] = useState("");
   const abortControllerRef = useRef<AbortController | null>(null);
 
   // Recupera el ultimo set de filtros que el usuario uso en esta categoria (atado a su
@@ -280,25 +321,23 @@ export default function BuscarPvpPage() {
     setFields((prev) => ({ ...prev, [key]: value }));
   }
 
-  function applyPreset(key: keyof typeof PRESETS) {
-    setFields((prev) => ({ ...prev, ...PRESETS[key] }));
-  }
-
-  function toggleAdvancedStat(key: string) {
+  // Un solo helper en vez de toggle+update separados: cada fila de la lista plana no
+  // tiene checkbox, el slider en 0 YA ES "sin filtrar" (mismo criterio que el resto del
+  // sitio -- precio/poder/nivel tambien son "siempre visibles, 0/rango completo = sin
+  // filtro"). Bajar a 0 saca la entrada del array en vez de dejarla en 0 adentro.
+  function setAdvancedStatMin(key: string, min: number) {
     setFields((prev) => {
+      if (min <= 0) {
+        return { ...prev, advancedStatFilters: prev.advancedStatFilters.filter((f) => f.key !== key) };
+      }
       const exists = prev.advancedStatFilters.some((f) => f.key === key);
-      const advancedStatFilters = exists
-        ? prev.advancedStatFilters.filter((f) => f.key !== key)
-        : [...prev.advancedStatFilters, { key, min: 0 }];
-      return { ...prev, advancedStatFilters };
+      return {
+        ...prev,
+        advancedStatFilters: exists
+          ? prev.advancedStatFilters.map((f) => (f.key === key ? { ...f, min } : f))
+          : [...prev.advancedStatFilters, { key, min }],
+      };
     });
-  }
-
-  function updateAdvancedStat(key: string, min: number) {
-    setFields((prev) => ({
-      ...prev,
-      advancedStatFilters: prev.advancedStatFilters.map((f) => (f.key === key ? { ...f, min } : f)),
-    }));
   }
 
   function clearFilters() {
@@ -447,12 +486,57 @@ export default function BuscarPvpPage() {
         chips.push({
           key: `adv-${filter.key}`,
           label: `${t(`stat.${filter.key}`)}: ${intFormat(filter.min)}+`,
-          onRemove: () => toggleAdvancedStat(filter.key),
+          onRemove: () => setAdvancedStatMin(filter.key, 0),
         });
       }
     }
     return chips;
   }, [fields, t]);
+
+  // Lista plana de filas (Ataque Magico/Fisico promovidos arriba de todo + los 26 del
+  // catalogo en el orden fijado en lib/pvpStats.ts), filtrada por el buscador de texto.
+  const rankedStatRows = useMemo(() => {
+    const term = statSearch.trim().toLowerCase();
+    const rows: React.ReactNode[] = [];
+    const baseDefs: { field: "minSpellAtk" | "minPhysAtk"; Icon: React.ComponentType<{ className?: string }>; label: string }[] = [
+      { field: "minSpellAtk", Icon: SpellAtkIcon, label: t("spellAtk") },
+      { field: "minPhysAtk", Icon: PhysAtkIcon, label: t("physAtk") },
+    ];
+    for (const d of baseDefs) {
+      if (term && !d.label.toLowerCase().includes(term)) continue;
+      rows.push(
+        <PvpStatRow
+          key={d.field}
+          Icon={d.Icon}
+          modifier={null}
+          label={d.label}
+          value={fields[d.field]}
+          max={20000}
+          step={250}
+          onChange={(v) => update(d.field, v)}
+        />,
+      );
+    }
+    for (const def of ADVANCED_STAT_DEFS) {
+      const label = t(`stat.${def.key}`);
+      if (term && !label.toLowerCase().includes(term)) continue;
+      const iconDef = STAT_ICON_DEF[def.key];
+      const filter = fields.advancedStatFilters.find((f) => f.key === def.key);
+      rows.push(
+        <PvpStatRow
+          key={def.key}
+          Icon={iconDef.Icon}
+          modifier={iconDef.modifier}
+          label={label}
+          value={filter?.min ?? 0}
+          max={100}
+          step={1}
+          onChange={(v) => setAdvancedStatMin(def.key, v)}
+        />,
+      );
+    }
+    return rows;
+  }, [statSearch, fields, t]);
 
   const classChipOptions = CLASS_OPTIONS.map((c) => ({
     code: c.code,
@@ -467,31 +551,6 @@ export default function BuscarPvpPage() {
     <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-5 py-6 sm:py-8">
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
         <div className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-text-dim">{t("presetsLabel")}</span>
-            <button
-              type="button"
-              onClick={() => applyPreset("duelist")}
-              className="rounded-full border border-line px-2.5 py-1 text-xs text-text-dim transition hover:border-accent hover:text-accent"
-            >
-              {t("presetDuelist")}
-            </button>
-            <button
-              type="button"
-              onClick={() => applyPreset("survivor")}
-              className="rounded-full border border-line px-2.5 py-1 text-xs text-text-dim transition hover:border-accent hover:text-accent"
-            >
-              {t("presetSurvivor")}
-            </button>
-            <button
-              type="button"
-              onClick={() => applyPreset("highDamage")}
-              className="rounded-full border border-line px-2.5 py-1 text-xs text-text-dim transition hover:border-accent hover:text-accent"
-            >
-              {t("presetHighDamage")}
-            </button>
-          </div>
-
           {filtersOpen ? (
             <section className="rounded-2xl border border-line bg-surface px-5 py-5">
               <h2 className="flex items-center gap-2 font-display text-base text-text">
@@ -499,42 +558,34 @@ export default function BuscarPvpPage() {
                 {t("filtersTitle")}
               </h2>
 
-              <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
-                <CompactField label={t("minPrice")} value={fields.minPriceUsd} onChange={(v) => update("minPriceUsd", v)} prefix="$" />
-                <CompactField label={t("maxPrice")} value={fields.maxPriceUsd} onChange={(v) => update("maxPriceUsd", v)} prefix="$" />
-                <CompactField label={t("minPower")} value={fields.minPowerScore} onChange={(v) => update("minPowerScore", v)} />
-                <CompactField label={t("minLevel")} value={fields.levelMin} onChange={(v) => update("levelMin", v)} />
-                <CompactField label={t("maxLevel")} value={fields.levelMax} onChange={(v) => update("levelMax", v)} />
-              </div>
-
-              {/* Lo que de verdad distingue una busqueda de PvP de otra: los stats
-                  avanzados. Es lo primero despues de los esenciales (precio/nivel/poder),
-                  no lo ultimo despues de clase/region/combate -- y arranca abierto con
-                  acento, igual que ya hacen Conquista en Mineros y crafteo en
-                  Legendarios, en vez de ser un acordeon gris mas entre varios iguales. */}
+              {/* Lista plana de stats de combate, uno por fila con icono + slider propio
+                  -- reemplaza el acordeon por grupos + checkbox-luego-numero de antes
+                  (pedido explicito del dueño, nov 2026: "cada stats debe estar suelto
+                  individualmente... ordenado de mas importante a menos importante...
+                  cada uno con un logotipo de referencia... abajo un selector similar al
+                  del filtro de precio"). Ataque Fisico/Magico se promueven aca arriba de
+                  todo (antes escondidos en "+ Mas filtros") porque el dueño los marco como
+                  los 2 mas importantes. El orden del resto sale de ADVANCED_STAT_DEFS en
+                  lib/pvpStats.ts (criterio del dueño, no meta confirmada del juego). */}
               <div className="mt-3 flex flex-col gap-1.5">
-                <span className="text-[11px] text-text-dim">{t("advancedQuickLabel")}</span>
-                <div className="flex flex-wrap gap-1.5">
-                  {QUICK_ADVANCED_STAT_KEYS.map((key) => (
-                    <QuickStatChip
-                      key={key}
-                      label={t(`stat.${key}`)}
-                      active={fields.advancedStatFilters.some((f) => f.key === key)}
-                      onClick={() => toggleAdvancedStat(key)}
-                    />
-                  ))}
+                <span className="text-sm font-semibold text-text">{t("advancedStatsTitle")}</span>
+                <p className="text-xs text-text-dim">{t("advancedStatsHint")}</p>
+                <div className="mt-1 flex items-center gap-2 rounded-lg border border-line bg-bg px-3 py-2 transition focus-within:border-accent">
+                  <SearchIcon />
+                  <input
+                    type="text"
+                    value={statSearch}
+                    onChange={(e) => setStatSearch(e.target.value)}
+                    placeholder={t("advancedStatsSearchPlaceholder")}
+                    className="w-full bg-transparent text-sm text-text outline-none placeholder:text-text-dim"
+                  />
                 </div>
+                {rankedStatRows.length === 0 ? (
+                  <p className="px-1 py-4 text-center text-sm text-text-dim">{t("advancedStatsNoMatches")}</p>
+                ) : (
+                  <div className="mt-1 grid grid-cols-1 gap-x-4 sm:grid-cols-2">{rankedStatRows}</div>
+                )}
               </div>
-
-              <AdvancedStatPicker
-                t={t}
-                statDefs={ADVANCED_STAT_DEFS}
-                groups={ADVANCED_STAT_GROUPS}
-                filters={fields.advancedStatFilters}
-                onToggle={toggleAdvancedStat}
-                onUpdateMin={updateAdvancedStat}
-                defaultOpen
-              />
 
               {/* Todo lo demas (clase/region, stats de combate base, potencial/codex) es
                   secundario para un flipper de PvP -- un solo acordeon discreto con
@@ -545,9 +596,8 @@ export default function BuscarPvpPage() {
                 badge={
                   (fields.classId !== 0 ? 1 : 0) +
                   (fields.region ? 1 : 0) +
-                  [fields.minHp, fields.minMp, fields.minPhysAtk, fields.minSpellAtk, fields.minPhysDef, fields.minSpellDef, fields.minPvpPotential, fields.minCodex].filter(
-                    (v) => v > 0,
-                  ).length || undefined
+                  [fields.minHp, fields.minMp, fields.minPhysDef, fields.minSpellDef, fields.minPvpPotential].filter((v) => v > 0).length ||
+                  undefined
                 }
               >
                 <FilterTabs
@@ -560,10 +610,8 @@ export default function BuscarPvpPage() {
                     {
                       key: "combat",
                       label: t("tabCombatPotential"),
-                      badge:
-                        [fields.minHp, fields.minMp, fields.minPhysAtk, fields.minSpellAtk, fields.minPhysDef, fields.minSpellDef, fields.minPvpPotential, fields.minCodex].filter(
-                          (v) => v > 0,
-                        ).length || undefined,
+                      badge: [fields.minHp, fields.minMp, fields.minPhysDef, fields.minSpellDef, fields.minPvpPotential].filter((v) => v > 0)
+                        .length || undefined,
                     },
                   ]}
                   active={secondaryTab}
@@ -578,17 +626,14 @@ export default function BuscarPvpPage() {
                 ) : (
                   <div className="flex flex-col gap-3">
                     <p className="text-xs text-text-dim">{t("combatSectionHint")}</p>
-                    <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                       <CompactField label={t("hp")} value={fields.minHp} onChange={(v) => update("minHp", v)} />
                       <CompactField label={t("mp")} value={fields.minMp} onChange={(v) => update("minMp", v)} />
-                      <CompactField label={t("physAtk")} value={fields.minPhysAtk} onChange={(v) => update("minPhysAtk", v)} />
-                      <CompactField label={t("spellAtk")} value={fields.minSpellAtk} onChange={(v) => update("minSpellAtk", v)} />
                       <CompactField label={t("physDef")} value={fields.minPhysDef} onChange={(v) => update("minPhysDef", v)} />
                       <CompactField label={t("spellDef")} value={fields.minSpellDef} onChange={(v) => update("minSpellDef", v)} />
                     </div>
-                    <div className="grid grid-cols-2 gap-2.5 sm:w-1/2">
+                    <div className="grid grid-cols-2 gap-2.5 sm:w-1/3">
                       <CompactField label={t("minPvpPotential")} value={fields.minPvpPotential} onChange={(v) => update("minPvpPotential", v)} />
-                      <CompactField label={t("minCodex")} value={fields.minCodex} onChange={(v) => update("minCodex", v)} />
                     </div>
                   </div>
                 )}
@@ -666,6 +711,63 @@ export default function BuscarPvpPage() {
         </div>
 
         <div className="flex flex-col gap-4 lg:sticky lg:top-20">
+          {/* Precio/Poder/Nivel/Codex -- antes cajas de numero arriba del todo en la
+              columna principal; pedido explicito del dueño, nov 2026: "el filtro de
+              precio poder y nivel de este pasalos al lado derecho arriba mas pequenos
+              pero que se vean bien con el estilo nuevo". Codex va aca tambien pero
+              separado de la lista de stats de combate ("el codice tambien ponlo pero
+              aparte porque es aparte eso") -- no es un stat de pelea, es progreso de
+              coleccion. */}
+          <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface px-5 py-5">
+            <DualRangeSlider
+              icon={<ResourcesNavIcon className="h-3 w-3 shrink-0" />}
+              label={t("priceRangeLabel")}
+              min={0}
+              max={500}
+              step={1}
+              valueMin={fields.minPriceUsd}
+              valueMax={fields.maxPriceUsd}
+              onChangeMin={(v) => update("minPriceUsd", v)}
+              onChangeMax={(v) => update("maxPriceUsd", v)}
+              format={(v) => `$${v}`}
+              openEnded
+            />
+            <DualRangeSlider
+              icon={<LevelRankIcon className="h-3 w-3 shrink-0" />}
+              label={t("levelRangeLabel")}
+              min={1}
+              max={200}
+              step={1}
+              valueMin={fields.levelMin}
+              valueMax={fields.levelMax}
+              onChangeMin={(v) => update("levelMin", v)}
+              onChangeMax={(v) => update("levelMax", v)}
+              format={(v) => `Lv.${v}`}
+            />
+            <SingleRangeSlider
+              icon={<PowerIcon className="h-3 w-3 shrink-0" />}
+              label={t("minPower")}
+              min={0}
+              max={500000}
+              step={5000}
+              value={fields.minPowerScore}
+              onChange={(v) => update("minPowerScore", v)}
+              format={(v) => v.toLocaleString("es")}
+              openEnded
+            />
+            <SingleRangeSlider
+              icon={<CodexIcon className="h-3 w-3 shrink-0" />}
+              label={t("minCodex")}
+              min={0}
+              max={500}
+              step={5}
+              value={fields.minCodex}
+              onChange={(v) => update("minCodex", v)}
+              format={(v) => String(v)}
+              openEnded
+            />
+          </section>
+
           <section className="rounded-2xl border border-line bg-surface px-5 py-5">
             <div className="flex items-center justify-between">
               <h2 className="font-display text-sm text-text">{t("activeCriteriaTitle")}</h2>

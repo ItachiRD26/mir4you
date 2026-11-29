@@ -19,19 +19,25 @@ export interface AdvancedStatDef {
   group: AdvancedStatGroup;
 }
 
+// Orden = prioridad de mas a menos importante para PvP (pedido explicito del dueño, nov
+// 2026, tras varias rondas de intercambio sobre el orden exacto): Precision/Evasion/
+// Critico primero, despues Habilidad (el que explicito nombro), despues el resto de
+// aumentos/reducciones/resistencias en bloque sin orden fino entre si, Utilidad al final.
+// No es dato de meta real confirmado del juego -- es el criterio del dueño, no
+// investigacion de balance.
 export const ADVANCED_STAT_DEFS: AdvancedStatDef[] = [
   { key: "accuracy", apiName: "Accuracy", group: "precision" },
   { key: "evasion", apiName: "EVA", group: "precision" },
   { key: "crit", apiName: "CRIT", group: "precision" },
   { key: "critEva", apiName: "CRIT EVA", group: "precision" },
+  { key: "skillDmgBoost", apiName: "Skill ATK DMG Boost", group: "damage" },
+  { key: "skillDmgReduction", apiName: "Skill DMG Reduction", group: "damage" },
   { key: "critDmgBoost", apiName: "CRIT ATK DMG Boost", group: "damage" },
   { key: "critDmgReduction", apiName: "CRIT DMG Reduction", group: "damage" },
   { key: "bashDmgBoost", apiName: "Bash ATK DMG Boost", group: "damage" },
   { key: "bashDmgReduction", apiName: "Bash DMG Reduction", group: "damage" },
   { key: "pvpDmgBoost", apiName: "PvP ATK DMG Boost", group: "damage" },
   { key: "pvpDmgReduction", apiName: "PvP DMG Reduction", group: "damage" },
-  { key: "skillDmgBoost", apiName: "Skill ATK DMG Boost", group: "damage" },
-  { key: "skillDmgReduction", apiName: "Skill DMG Reduction", group: "damage" },
   { key: "allDmgBoost", apiName: "All ATK DMG Boost", group: "damage" },
   { key: "allDmgReduction", apiName: "All DMG Reduction", group: "damage" },
   { key: "basicDmgBoost", apiName: "Basic ATK DMG Boost", group: "damage" },
