@@ -296,7 +296,7 @@
     "subtitle": "Pega el link de xdraco (ej. https://www.xdraco.com/nft/trade/2369778) o el número de seq, y te muestro todo lo comerciable que tiene esa cuenta puntual.",
     "placeholder": "https://www.xdraco.com/nft/trade/2369778",
     "analyze": "Analizar",
-    "analyzing": "Analizando...",
+    "analyzing": "Analizando cuenta.....",
     "paywallText": "Necesitás una suscripción activa para buscar.",
     "paywallCta": "Suscribite por $4.99/mes",
     "paywallSuffix": "para seguir analizando cuentas.",

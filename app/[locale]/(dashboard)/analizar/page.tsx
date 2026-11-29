@@ -241,24 +241,43 @@ export default function AnalizarPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-5 py-6 sm:py-8">
-      <div className="flex gap-2 lg:max-w-2xl">
-        <input
-          type="text"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && analyze()}
-          placeholder={t("placeholder")}
-          className="flex-1 rounded-lg border border-line bg-surface px-4 py-3 text-sm text-text outline-none transition focus:border-accent"
-        />
-        <button
-          onClick={analyze}
-          disabled={loading || !input.trim()}
-          className="flex items-center gap-2 rounded-lg border border-accent bg-accent-soft px-5 py-3 text-sm font-medium text-accent transition hover:bg-accent hover:text-bg disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <SearchIcon />
-          {loading ? t("analyzing") : t("analyze")}
-        </button>
+      {/* Buscador centrado con caption -- pedido explicito del dueño, nov 2026: "pon el
+          buscador en el centro con un caption y tal". Antes el input vivia pegado a la
+          izquierda sin ningun titulo/explicacion arriba (title/subtitle ya existian en
+          las traducciones pero no se usaban en esta pagina). */}
+      <div className="mx-auto flex w-full max-w-2xl flex-col items-center gap-2 text-center">
+        <h1 className="font-headline text-2xl tracking-tight text-text">{t("title")}</h1>
+        <p className="text-sm text-text-dim">{t("subtitle")}</p>
+        <div className="mt-2 flex w-full gap-2">
+          <input
+            type="text"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && analyze()}
+            placeholder={t("placeholder")}
+            className="flex-1 rounded-lg border border-line bg-surface px-4 py-3 text-sm text-text outline-none transition focus:border-accent"
+          />
+          <button
+            onClick={analyze}
+            disabled={loading || !input.trim()}
+            className="flex shrink-0 items-center gap-2 rounded-lg border border-accent bg-accent-soft px-5 py-3 text-sm font-medium text-accent transition hover:bg-accent hover:text-bg disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <SearchIcon />
+            {t("analyze")}
+          </button>
+        </div>
       </div>
+
+      {/* Ventanita de carga -- pedido explicito del dueño: "cuando ingresen el url salga
+          una ventanita de carga que diga analizando cuenta....." -- antes el unico
+          indicio de carga era el texto del boton cambiando a "Analizando...", facil de
+          no notar. */}
+      {loading && (
+        <div className="mx-auto flex w-full max-w-sm flex-col items-center gap-3 rounded-2xl border border-line bg-surface px-6 py-8 text-center">
+          <span className="h-6 w-6 animate-spin rounded-full border-2 border-line border-t-accent" />
+          <p className="text-sm font-medium text-text">{t("analyzing")}</p>
+        </div>
+      )}
 
       {error && <div className="rounded-xl border border-epic bg-epic-soft px-4 py-3 text-sm text-text">{error}</div>}
 
