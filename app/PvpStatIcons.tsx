@@ -175,6 +175,56 @@ export function MpCostIcon({ className }: IconProps) {
   );
 }
 
+// HP -- corazon, el stat base de vida.
+export function HpIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className={className}>
+      <path d="M10 16.5s-6.3-3.8-6.3-8.3a3.7 3.7 0 016.3-2.6 3.7 3.7 0 016.3 2.6c0 4.5-6.3 8.3-6.3 8.3z" stroke="currentColor" strokeWidth={STROKE} strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+// MP -- gota lisa, sin flecha (distinta de MpCostIcon, que es el modificador "reducir
+// costo", esta es el stat base del pool de mana).
+export function MpIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className={className}>
+      <path d="M10 2.8c2.6 3.3 4.2 6 4.2 8.2a4.2 4.2 0 11-8.4 0c0-2.2 1.6-4.9 4.2-8.2z" stroke="currentColor" strokeWidth={STROKE} strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+// Defensa Fisica -- escudo liso.
+export function PhysDefIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className={className}>
+      <path d="M10 2.3l6 2.2v4.6c0 4-2.5 7.2-6 8.6-3.5-1.4-6-4.6-6-8.6V4.5l6-2.2z" stroke="currentColor" strokeWidth={STROKE} strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+// Defensa Magica -- mismo escudo + un rombo arcano adentro, distinto del escudo liso de
+// PhysDef y del escudo+estrella de CritEva.
+export function SpellDefIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className={className}>
+      <path d="M10 2.3l6 2.2v4.6c0 4-2.5 7.2-6 8.6-3.5-1.4-6-4.6-6-8.6V4.5l6-2.2z" stroke="currentColor" strokeWidth={STROKE} strokeLinejoin="round" />
+      <path d="M10 6.8l2.2 3.2L10 13.2l-2.2-3.2L10 6.8z" stroke="currentColor" strokeWidth={1.1} strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+// Potencial PvP -- medidor en arco con aguja, "cuanto invertiste en el arbol".
+export function PvpPotentialIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className={className}>
+      <path d="M3 14a7 7 0 0114 0" stroke="currentColor" strokeWidth={STROKE} strokeLinecap="round" />
+      <path d="M10 14l3.5-5" stroke="currentColor" strokeWidth={STROKE} strokeLinecap="round" />
+      <circle cx="10" cy="14" r="1.1" fill="currentColor" />
+    </svg>
+  );
+}
+
 // Codex -- libro abierto con marcador, se usa aparte de esta lista (pedido explicito del
 // dueño: "el codice tambien ponlo pero aparte porque es aparte eso").
 export function CodexIcon({ className }: IconProps) {

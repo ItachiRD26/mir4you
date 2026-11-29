@@ -6,13 +6,10 @@ import {
   AccountAvatar,
   ArrowRightIcon,
   CLASS_LABELS,
-  CompactField,
   CompactMatchRow,
   ExternalLinkIcon,
-  FilterTabs,
   ItemSlot,
   LockIcon,
-  MoreFiltersDisclosure,
   PowerIcon,
   SearchIcon,
   SlidersIcon,
@@ -26,7 +23,19 @@ import { useSubscribed } from "@/app/SubscriptionContext";
 import { CLASS_OPTIONS, REGION_OPTIONS } from "@/lib/presets";
 import { ADVANCED_STAT_DEFS } from "@/lib/pvpStats";
 import type { CombatStats, GearPiece, PotentialInfo } from "@/lib/types";
-import { CodexIcon, PhysAtkIcon, SpellAtkIcon, STAT_ICON_DEF, StatModifierBadge, type StatModifier } from "@/app/PvpStatIcons";
+import {
+  CodexIcon,
+  HpIcon,
+  MpIcon,
+  PhysAtkIcon,
+  PhysDefIcon,
+  PvpPotentialIcon,
+  SpellAtkIcon,
+  SpellDefIcon,
+  STAT_ICON_DEF,
+  StatModifierBadge,
+  type StatModifier,
+} from "@/app/PvpStatIcons";
 import { SingleRangeSlider, DualRangeSlider } from "@/app/RangeSlider";
 import { LevelRankIcon, ResourcesNavIcon } from "@/app/CategoryIcons";
 
@@ -298,7 +307,6 @@ export default function BuscarPvpPage() {
   const [matches, setMatches] = useState<PvpMatch[] | null>(null);
   const [searchMeta, setSearchMeta] = useState<{ candidatesFound: number; checked: number } | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(true);
-  const [secondaryTab, setSecondaryTab] = useState<"classRegion" | "combat">("classRegion");
   const [relaxed, setRelaxed] = useState(false);
   const [cancelled, setCancelled] = useState(false);
   const [statSearch, setStatSearch] = useState("");
@@ -493,30 +501,32 @@ export default function BuscarPvpPage() {
     return chips;
   }, [fields, t]);
 
-  // Lista plana de filas (Ataque Magico/Fisico promovidos arriba de todo + los 26 del
-  // catalogo en el orden fijado en lib/pvpStats.ts), filtrada por el buscador de texto.
+  type BaseStatField = "minSpellAtk" | "minPhysAtk" | "minHp" | "minMp" | "minPhysDef" | "minSpellDef" | "minPvpPotential";
+  // Lista plana de filas, en orden de prioridad:
+  // 1) Ataque Magico/Fisico (los 2 que el dueño marco como mas importantes)
+  // 2) HP/MP/Defensa Fisica/Defensa Magica -- antes escondidos en "+ Mas filtros", pedido
+  //    explicito del dueño de sacarlos de ahi y tratarlos "como stats, buscables tambien
+  //    como los demas". Van pegados a Ataque Magico/Fisico porque los 6 son el mismo tipo
+  //    de dato (stats base de combate, vienen gratis en nft/lists).
+  // 3) Los 26 del catalogo de lib/pvpStats.ts (orden fijado ahi).
+  // 4) Potencial PvP al final -- es un resumen/meta-stat (cuanto invertiste en el arbol),
+  //    no un stat de combate puntual, asi que cierra la lista en vez de competir con los
+  //    stats de pelea de arriba.
   const rankedStatRows = useMemo(() => {
     const term = statSearch.trim().toLowerCase();
     const rows: React.ReactNode[] = [];
-    const baseDefs: { field: "minSpellAtk" | "minPhysAtk"; Icon: React.ComponentType<{ className?: string }>; label: string }[] = [
-      { field: "minSpellAtk", Icon: SpellAtkIcon, label: t("spellAtk") },
-      { field: "minPhysAtk", Icon: PhysAtkIcon, label: t("physAtk") },
-    ];
-    for (const d of baseDefs) {
-      if (term && !d.label.toLowerCase().includes(term)) continue;
+    function pushBaseRow(field: BaseStatField, Icon: React.ComponentType<{ className?: string }>, label: string, max: number, step: number) {
+      if (term && !label.toLowerCase().includes(term)) return;
       rows.push(
-        <PvpStatRow
-          key={d.field}
-          Icon={d.Icon}
-          modifier={null}
-          label={d.label}
-          value={fields[d.field]}
-          max={20000}
-          step={250}
-          onChange={(v) => update(d.field, v)}
-        />,
+        <PvpStatRow key={field} Icon={Icon} modifier={null} label={label} value={fields[field]} max={max} step={step} onChange={(v) => update(field, v)} />,
       );
     }
+    pushBaseRow("minSpellAtk", SpellAtkIcon, t("spellAtk"), 20000, 250);
+    pushBaseRow("minPhysAtk", PhysAtkIcon, t("physAtk"), 20000, 250);
+    pushBaseRow("minHp", HpIcon, t("hp"), 300000, 5000);
+    pushBaseRow("minMp", MpIcon, t("mp"), 50000, 1000);
+    pushBaseRow("minPhysDef", PhysDefIcon, t("physDef"), 20000, 250);
+    pushBaseRow("minSpellDef", SpellDefIcon, t("spellDef"), 20000, 250);
     for (const def of ADVANCED_STAT_DEFS) {
       const label = t(`stat.${def.key}`);
       if (term && !label.toLowerCase().includes(term)) continue;
@@ -535,6 +545,7 @@ export default function BuscarPvpPage() {
         />,
       );
     }
+    pushBaseRow("minPvpPotential", PvpPotentialIcon, t("minPvpPotential"), 294, 1);
     return rows;
   }, [statSearch, fields, t]);
 
@@ -553,9 +564,44 @@ export default function BuscarPvpPage() {
         <div className="flex flex-col gap-3">
           {filtersOpen ? (
             <section className="rounded-2xl border border-line bg-surface px-5 py-5">
-              <h2 className="flex items-center gap-2 font-display text-base text-text">
-                <SlidersIcon className="h-4.5 w-4.5 text-accent" />
-                {t("filtersTitle")}
+              {/* Boton de Buscar tambien arriba, al lado del titulo -- pedido explicito
+                  del dueño, nov 2026: "el boton de buscar para el pvp ponlo arriba en
+                  este espacio", para no tener que bajar los ~30 filas de stats para
+                  buscar. El de abajo (con el estado de error/reintentar) se queda igual. */}
+              <h2 className="flex items-center justify-between gap-2">
+                <span className="flex items-center gap-2 font-display text-base text-text">
+                  <SlidersIcon className="h-4.5 w-4.5 text-accent" />
+                  {t("filtersTitle")}
+                </span>
+                {!subscribed ? (
+                  <button
+                    type="button"
+                    onClick={() => setPaywalled(true)}
+                    title={t("needsPremiumTooltip")}
+                    className="flex shrink-0 cursor-not-allowed items-center gap-1.5 rounded-lg border border-line bg-bg px-3 py-1.5 text-xs font-semibold text-text-dim opacity-60 transition hover:opacity-80"
+                  >
+                    <LockIcon className="h-3.5 w-3.5" />
+                    {t("needsPremiumButton")}
+                  </button>
+                ) : searching ? (
+                  <button
+                    type="button"
+                    onClick={stopSearch}
+                    className="flex shrink-0 items-center gap-1.5 rounded-lg border border-epic bg-epic-soft px-3 py-1.5 text-xs font-semibold text-epic transition hover:bg-epic hover:text-bg"
+                  >
+                    <StopIcon className="h-3.5 w-3.5" />
+                    {t("stopSearch")}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => runSearch()}
+                    className="flex shrink-0 items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-accent-ink transition hover:brightness-110"
+                  >
+                    <SearchIcon className="h-3.5 w-3.5 shrink-0" />
+                    {t("search")}
+                  </button>
+                )}
               </h2>
 
               {/* Lista plana de stats de combate, uno por fila con icono + slider propio
@@ -586,58 +632,6 @@ export default function BuscarPvpPage() {
                   <div className="mt-1 grid grid-cols-1 gap-x-4 sm:grid-cols-2">{rankedStatRows}</div>
                 )}
               </div>
-
-              {/* Todo lo demas (clase/region, stats de combate base, potencial/codex) es
-                  secundario para un flipper de PvP -- un solo acordeon discreto con
-                  pestañas adentro, en vez de 2-3 secciones con el mismo peso visual que
-                  el filtro principal de arriba. */}
-              <MoreFiltersDisclosure
-                label={t("moreFiltersLabel")}
-                badge={
-                  (fields.classId !== 0 ? 1 : 0) +
-                  (fields.region ? 1 : 0) +
-                  [fields.minHp, fields.minMp, fields.minPhysDef, fields.minSpellDef, fields.minPvpPotential].filter((v) => v > 0).length ||
-                  undefined
-                }
-              >
-                <FilterTabs
-                  tabs={[
-                    {
-                      key: "classRegion",
-                      label: t("tabClassRegion"),
-                      badge: (fields.classId !== 0 ? 1 : 0) + (fields.region ? 1 : 0) || undefined,
-                    },
-                    {
-                      key: "combat",
-                      label: t("tabCombatPotential"),
-                      badge: [fields.minHp, fields.minMp, fields.minPhysDef, fields.minSpellDef, fields.minPvpPotential].filter((v) => v > 0)
-                        .length || undefined,
-                    },
-                  ]}
-                  active={secondaryTab}
-                  onChange={(k) => setSecondaryTab(k as "classRegion" | "combat")}
-                />
-
-                {secondaryTab === "classRegion" ? (
-                  <div className="flex flex-col gap-2.5">
-                    <ChipRow label={t("classLabel")} options={classChipOptions} activeCode={fields.classId} onSelect={(c) => update("classId", c as number)} />
-                    <ChipRow label={t("regionLabel")} options={regionChipOptions} activeCode={fields.region} onSelect={(c) => update("region", c as string)} />
-                  </div>
-                ) : (
-                  <div className="flex flex-col gap-3">
-                    <p className="text-xs text-text-dim">{t("combatSectionHint")}</p>
-                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                      <CompactField label={t("hp")} value={fields.minHp} onChange={(v) => update("minHp", v)} />
-                      <CompactField label={t("mp")} value={fields.minMp} onChange={(v) => update("minMp", v)} />
-                      <CompactField label={t("physDef")} value={fields.minPhysDef} onChange={(v) => update("minPhysDef", v)} />
-                      <CompactField label={t("spellDef")} value={fields.minSpellDef} onChange={(v) => update("minSpellDef", v)} />
-                    </div>
-                    <div className="grid grid-cols-2 gap-2.5 sm:w-1/3">
-                      <CompactField label={t("minPvpPotential")} value={fields.minPvpPotential} onChange={(v) => update("minPvpPotential", v)} />
-                    </div>
-                  </div>
-                )}
-              </MoreFiltersDisclosure>
 
               <div className="mt-4 flex flex-col gap-3 border-t border-line pt-4">
                 <div className="flex items-center gap-2">
@@ -766,6 +760,13 @@ export default function BuscarPvpPage() {
               format={(v) => String(v)}
               openEnded
             />
+            {/* Clase/Region -- antes la pestaña "Clase y region" de "+ Mas filtros", que
+                el dueño pidio sacar de ahi ("quita eso de ahi") y mover aca, chico, al
+                lado de los demas filtros compactos. */}
+            <div className="flex flex-col gap-2.5 border-t border-line pt-4">
+              <ChipRow label={t("classLabel")} options={classChipOptions} activeCode={fields.classId} onSelect={(c) => update("classId", c as number)} />
+              <ChipRow label={t("regionLabel")} options={regionChipOptions} activeCode={fields.region} onSelect={(c) => update("region", c as string)} />
+            </div>
           </section>
 
           <section className="rounded-2xl border border-line bg-surface px-5 py-5">
