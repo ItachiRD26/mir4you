@@ -21,11 +21,9 @@ import { Link } from "@/i18n/navigation";
 import FavoriteButton from "@/app/FavoriteButton";
 import ResultsList from "@/app/ResultsList";
 import { useSubscribed } from "@/app/SubscriptionContext";
-import { AdvancedStatPicker } from "@/app/AdvancedStatPicker";
 import { FARMING_STAT_DEFS } from "@/lib/farmingStats";
-import { BUILDING_DEFS, BUILDING_GROUPS } from "@/lib/buildingLevels";
 import { GRADE_OPTIONS } from "@/lib/presets";
-import { FARMING_STAT_ICON } from "@/app/FarmingStatIcons";
+import { FARMING_STAT_ICON, MiningSpeedIcon } from "@/app/FarmingStatIcons";
 import { PvpPotentialIcon } from "@/app/PvpStatIcons";
 import { SingleRangeSlider, DualRangeSlider } from "@/app/RangeSlider";
 import { LevelRankIcon, ResourcesNavIcon } from "@/app/CategoryIcons";
@@ -305,20 +303,13 @@ export default function BuscarMinerosPage() {
     });
   }
 
-  function toggleBuilding(key: string) {
-    setFields((prev) => {
-      const exists = prev.buildingFilters.some((f) => f.key === key);
-      const buildingFilters = exists
-        ? prev.buildingFilters.filter((f) => f.key !== key)
-        : [...prev.buildingFilters, { key, min: 0 }];
-      return { ...prev, buildingFilters };
-    });
-  }
-
-  function updateBuilding(key: string, min: number) {
+  // Conquista se redujo a un solo edificio (Mina, ver JSX de abajo) -- un helper directo
+  // en vez de toggle+update separados, mismo criterio que setFarmingStatMin.
+  const mineLevel = fields.buildingFilters.find((f) => f.key === "mine")?.min ?? 0;
+  function setMineLevel(min: number) {
     setFields((prev) => ({
       ...prev,
-      buildingFilters: prev.buildingFilters.map((f) => (f.key === key ? { ...f, min } : f)),
+      buildingFilters: min <= 0 ? [] : [{ key: "mine", min }],
     }));
   }
 
@@ -567,19 +558,24 @@ export default function BuscarMinerosPage() {
               format={(v) => v.toLocaleString("es")}
               openEnded
             />
-            <div className="border-t border-line pt-1">
-              <AdvancedStatPicker
-                t={t}
-                statDefs={BUILDING_DEFS}
-                groups={BUILDING_GROUPS}
-                filters={fields.buildingFilters}
-                onToggle={toggleBuilding}
-                onUpdateMin={updateBuilding}
-                titleKey="buildingsSectionTitle"
-                hintKey="buildingsSectionHint"
-                searchPlaceholderKey="buildingsSearchPlaceholder"
-                noMatchesKey="buildingsNoMatches"
-                defaultOpen
+            {/* Conquista: antes el picker generico de los 10 edificios (Mina, Forja,
+                Torre de Conquista, etc); pedido explicito del dueño, nov 2026: "en
+                niveles de conquista solo pon la mina y un selector igual al rango de
+                precio" -- la Mina es el unico edificio que de verdad importa para
+                Mineros, el resto se saca. Tope en 29 (lo que el dueño recuerda, "creo
+                que es 29") -- no confirmado contra datos reales, openEnded por si el
+                nivel real llega mas alto. */}
+            <div className="border-t border-line pt-4">
+              <SingleRangeSlider
+                icon={<MiningSpeedIcon className="h-3 w-3 shrink-0" />}
+                label={t("stat.mine")}
+                min={0}
+                max={29}
+                step={1}
+                value={mineLevel}
+                onChange={setMineLevel}
+                format={(v) => String(v)}
+                openEnded
               />
             </div>
           </section>
