@@ -37,9 +37,13 @@ export interface WatcherConfig {
   minPowerScore: number;
   minSlotsUsed: number;
   itemFilters: ItemFilter[];
-  resourceEnabled: boolean;
-  resourceType: string;
-  resourceMin: number;
+  // Multi-seleccion de recurso de cuenta (pedido explicito del dueño, nov 2026: "los
+  // recursos dividelos con sus respectivos iconos para que se puedan seleccionar
+  // individualmente o conjuntamente") -- reemplaza el viejo trio resourceEnabled/
+  // resourceType/resourceMin (un solo recurso a la vez). [] = sin filtro de recurso. Cada
+  // entrada exige su propio minimo, todas se combinan con AND (la cuenta tiene que
+  // cumplir TODOS los recursos elegidos, no cualquiera).
+  resourceFilters: ResourceFilter[];
   cycleMinutes: number;
   maxDetailPerCycle: number;
   detailPauseMs: number;
@@ -92,6 +96,11 @@ export interface GearPiece {
   comerciable: boolean;
 }
 
+export interface ResourceFilter {
+  type: string;
+  min: number;
+}
+
 export interface ResourceMatch {
   tipo: string;
   cantidad: number;
@@ -110,7 +119,7 @@ export interface Match {
   fecha_encontrado: string;
   objetos: MatchItem[];
   equipo: GearPiece[];
-  recurso?: ResourceMatch;
+  recurso?: ResourceMatch[];
 }
 
 // Desglose de un material de crafteo: cuanto hay en total, y de eso cuanto es

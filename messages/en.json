@@ -460,8 +460,8 @@
     "itemsSectionHint": "Summon tickets, boxes and the rest of the loose items -- mark \"Required\" on the ones the account must have no matter what; the ones you leave unmarked only need any one of them to match."
   },
   "BuscarRecursos": {
-    "sectionTitle": "What resource should the account have?",
-    "sectionHint": "Search accounts by the amount of a specific resource -- Copper, Energy, Darksteel, Speed-ups, Dragon Jade, Ancient Coins or Dragonsteel."
+    "sectionTitle": "What resources should the account have?",
+    "sectionHint": "Pick one or more resources -- Copper, Energy, Darksteel, Speed-ups, Dragon Jade, Ancient Coins or Dragonsteel -- and the minimum amount of each. The account has to meet every one you pick."
   },
   "BuscarPvp": {
     "back": "← Back to overview",

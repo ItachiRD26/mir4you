@@ -460,8 +460,8 @@
     "itemsSectionHint": "Tickets de invocación, cajas y el resto de objetos sueltos -- marcá \"Obligatorio\" en los que la cuenta tiene que tener sí o sí; los que dejes sin marcar alcanza con que tenga cualquiera de ellos."
   },
   "BuscarRecursos": {
-    "sectionTitle": "¿Qué recurso querés que tenga la cuenta?",
-    "sectionHint": "Buscá cuentas por la cantidad de un recurso específico -- Cobre, Energía, Darksteel, Speed-ups, Dragon Jade, Ancient Coins o Dragonsteel."
+    "sectionTitle": "¿Qué recursos querés que tenga la cuenta?",
+    "sectionHint": "Elegí uno o más recursos -- Cobre, Energía, Darksteel, Speed-ups, Dragon Jade, Ancient Coins o Dragonsteel -- y la cantidad mínima de cada uno. La cuenta tiene que cumplir todos los que elijas."
   },
   "BuscarPvp": {
     "back": "← Volver al resumen",

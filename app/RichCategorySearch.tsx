@@ -34,6 +34,7 @@ import {
 } from "@/app/shared";
 import { Link } from "@/i18n/navigation";
 import { LevelRankIcon, ResourcesNavIcon } from "@/app/CategoryIcons";
+import { RESOURCE_ICON } from "@/app/ResourceIcons";
 import FavoriteButton from "@/app/FavoriteButton";
 import ResultsList from "@/app/ResultsList";
 import { useSubscribed } from "@/app/SubscriptionContext";
@@ -54,9 +55,7 @@ type FilterFields = Pick<
   | "minPowerScore"
   | "minSlotsUsed"
   | "itemFilters"
-  | "resourceEnabled"
-  | "resourceType"
-  | "resourceMin"
+  | "resourceFilters"
 >;
 
 interface ItemPresetInfo {
@@ -416,9 +415,9 @@ function MatchCard({
         <StatCell icon={<PowerIcon />} label={t("powerLabel")} value={m.poder.toLocaleString("es")} />
         <StatCell label={t("colSlots")} value={String(m.slots_usados || "—")} />
         <StatCell label={t("colObjects")} value={String(m.cantidad_cajas)} />
-        {m.recurso && (
-          <StatCell label={RESOURCE_LABELS[m.recurso.tipo] ?? m.recurso.tipo} value={m.recurso.cantidad.toLocaleString("es")} />
-        )}
+        {m.recurso?.map((r) => (
+          <StatCell key={r.tipo} label={RESOURCE_LABELS[r.tipo] ?? r.tipo} value={r.cantidad.toLocaleString("es")} />
+        ))}
       </div>
       <div className="flex shrink-0 items-center gap-4 sm:border-l sm:border-line sm:pl-4">
         {priceBlock}
@@ -503,9 +502,7 @@ export default function RichCategorySearch({
       minPowerScore: 0,
       minSlotsUsed: 0,
       itemFilters: defaultItemFilters,
-      resourceEnabled: showResourceFilter,
-      resourceType: "speedups",
-      resourceMin: 1000000,
+      resourceFilters: showResourceFilter ? [{ type: "speedups", min: 1000000 }] : [],
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
@@ -944,6 +941,28 @@ export default function RichCategorySearch({
     setFields((prev) => ({
       ...prev,
       regions: prev.regions.includes(code) ? prev.regions.filter((r) => r !== code) : [...prev.regions, code],
+    }));
+  }
+
+  // Multi-seleccion de recurso de cuenta (pedido explicito del dueño, nov 2026: "los
+  // recursos dividelos con sus respectivos iconos para que se puedan seleccionar
+  // individualmente o conjuntamente") -- tocar un icono agrega/saca ese recurso del
+  // filtro, cada uno con su propio minimo (todos se combinan con AND, ver
+  // checkGeneralCandidate en lib/engine/categories/general.ts).
+  const DEFAULT_RESOURCE_MIN = 1000000;
+  function toggleResource(code: string) {
+    setFields((prev) => ({
+      ...prev,
+      resourceFilters: prev.resourceFilters.some((f) => f.type === code)
+        ? prev.resourceFilters.filter((f) => f.type !== code)
+        : [...prev.resourceFilters, { type: code, min: DEFAULT_RESOURCE_MIN }],
+    }));
+  }
+
+  function setResourceMin(code: string, min: number) {
+    setFields((prev) => ({
+      ...prev,
+      resourceFilters: prev.resourceFilters.map((f) => (f.type === code ? { ...f, min } : f)),
     }));
   }
 
@@ -1691,35 +1710,68 @@ export default function RichCategorySearch({
 
         {/* Pagina de Recursos (categories=[], showResourceFilter=true): el filtro de
             recurso de cuenta ES el filtro principal, siempre activo -- ver comentario
-            de showResourceFilter en la firma del componente. */}
+            de showResourceFilter en la firma del componente. Grilla de iconos (uno por
+            recurso, seleccion individual o conjunta) en vez del <select> de un solo
+            recurso a la vez -- pedido explicito del dueño, nov 2026: "los recursos
+            dividelos con sus respectivos iconos para que se puedan seleccionar
+            individualmente o conjuntamente... que el limite sea 10M" (antes tope
+            5,000,000 vía el slider unico de abajo). */}
         {showResourceFilter && (
           <PrimaryFilterFrame title={resourceSectionTitle ?? ""} hint={resourceSectionHint}>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-[auto_1fr]">
-              <label className="flex flex-col gap-1.5 sm:w-48">
-                <span className="text-xs text-text-dim">{t("resource")}</span>
-                <select
-                  value={fields.resourceType}
-                  onChange={(e) => update("resourceType", e.target.value)}
-                  className="rounded-lg border border-line bg-bg px-3 py-2.5 text-sm text-text outline-none transition focus:border-accent"
-                >
-                  {resources.map((r) => (
-                    <option key={r.code} value={r.code}>
-                      {r.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <SingleRangeSlider
-                label={t("minAmount")}
-                min={0}
-                max={5000000}
-                step={50000}
-                value={fields.resourceMin}
-                onChange={(v) => update("resourceMin", v)}
-                format={(v) => v.toLocaleString("es")}
-                openEnded
-              />
+            <div className="flex flex-wrap gap-2">
+              {resources.map((r) => {
+                const selected = fields.resourceFilters.some((f) => f.type === r.code);
+                const Icon = RESOURCE_ICON[r.code];
+                return (
+                  <RarityTile
+                    key={r.code}
+                    icon={Icon ? <Icon className="h-7 w-7" /> : <ResourcesNavIcon className="h-7 w-7" />}
+                    label={r.label}
+                    showCaptionAlways
+                    selected={selected}
+                    onToggle={() => toggleResource(r.code)}
+                    quantityLabel={t("minAmount")}
+                  />
+                );
+              })}
             </div>
+            {fields.resourceFilters.length > 0 && (
+              <div className="mt-4 flex flex-col gap-3 border-t border-line pt-4">
+                {fields.resourceFilters.map((f) => {
+                  const label = resources.find((r) => r.code === f.type)?.label ?? f.type;
+                  const Icon = RESOURCE_ICON[f.type];
+                  return (
+                    <div key={f.type} className="flex items-center gap-3">
+                      <span className="flex min-w-0 shrink-0 items-center gap-1.5 text-xs font-medium text-text sm:w-36">
+                        {Icon && <Icon className="h-4 w-4 shrink-0 text-accent" />}
+                        <span className="truncate">{label}</span>
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <SingleRangeSlider
+                          label={t("minAmount")}
+                          min={0}
+                          max={10000000}
+                          step={100000}
+                          value={f.min}
+                          onChange={(v) => setResourceMin(f.type, v)}
+                          format={(v) => v.toLocaleString("es")}
+                          openEnded
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => toggleResource(f.type)}
+                        aria-label={t("removeFilter")}
+                        title={t("removeFilter")}
+                        className="shrink-0 rounded-md border border-line p-1.5 text-text-dim transition hover:border-epic hover:text-epic"
+                      >
+                        <CloseIcon />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </PrimaryFilterFrame>
         )}
 

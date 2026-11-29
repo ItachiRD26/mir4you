@@ -1,5 +1,5 @@
 import { CLASS_OPTIONS, GRADE_OPTIONS, ITEM_PRESETS, REGION_OPTIONS, RESOURCE_OPTIONS, TIER_OPTIONS } from "@/lib/presets";
-import type { ItemFilter, WatcherConfig } from "@/lib/types";
+import type { ItemFilter, ResourceFilter, WatcherConfig } from "@/lib/types";
 
 const DEFAULTS: WatcherConfig = {
   levelMin: 1,
@@ -11,9 +11,7 @@ const DEFAULTS: WatcherConfig = {
   minPowerScore: 0,
   minSlotsUsed: 0,
   itemFilters: [],
-  resourceEnabled: false,
-  resourceType: "speedups",
-  resourceMin: 0,
+  resourceFilters: [],
   cycleMinutes: 0,
   maxDetailPerCycle: 0,
   detailPauseMs: 0,
@@ -39,9 +37,7 @@ export function parseGeneralCriteria(body: unknown): { config: WatcherConfig } |
     minPowerScore: (b.minPowerScore as number) ?? DEFAULTS.minPowerScore,
     minSlotsUsed: (b.minSlotsUsed as number) ?? DEFAULTS.minSlotsUsed,
     itemFilters: Array.isArray(b.itemFilters) ? (b.itemFilters as ItemFilter[]) : DEFAULTS.itemFilters,
-    resourceEnabled: typeof b.resourceEnabled === "boolean" ? b.resourceEnabled : DEFAULTS.resourceEnabled,
-    resourceType: (b.resourceType as string) ?? DEFAULTS.resourceType,
-    resourceMin: (b.resourceMin as number) ?? DEFAULTS.resourceMin,
+    resourceFilters: Array.isArray(b.resourceFilters) ? (b.resourceFilters as ResourceFilter[]) : DEFAULTS.resourceFilters,
   };
 
   if (
@@ -50,13 +46,17 @@ export function parseGeneralCriteria(body: unknown): { config: WatcherConfig } |
     !isPositiveNumber(config.minPriceUsd) ||
     !isPositiveNumber(config.maxPriceUsd) ||
     !isPositiveNumber(config.minPowerScore) ||
-    !isPositiveNumber(config.minSlotsUsed) ||
-    !isPositiveNumber(config.resourceMin)
+    !isPositiveNumber(config.minSlotsUsed)
   ) {
     return { error: "Todos los campos numericos deben ser positivos" };
   }
-  if (config.resourceEnabled && !RESOURCE_OPTIONS.some((r) => r.code === config.resourceType)) {
-    return { error: "resourceType invalido" };
+  for (const rf of config.resourceFilters) {
+    if (!RESOURCE_OPTIONS.some((r) => r.code === rf.type)) {
+      return { error: `resourceFilters: tipo invalido ${rf.type}` };
+    }
+    if (!isPositiveNumber(rf.min)) {
+      return { error: "resourceFilters: min debe ser un numero positivo" };
+    }
   }
   if (!config.classIds.every((id) => CLASS_OPTIONS.some((c) => c.code === id))) {
     return { error: "classIds invalido" };

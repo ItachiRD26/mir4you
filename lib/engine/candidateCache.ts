@@ -37,9 +37,7 @@ function shapeKey(config: WatcherConfig): string {
         targetTiers: [...f.targetTiers].sort(),
       })),
     minSlotsUsed: config.minSlotsUsed,
-    resourceEnabled: config.resourceEnabled,
-    resourceType: config.resourceEnabled ? config.resourceType : null,
-    resourceMin: config.resourceEnabled ? config.resourceMin : null,
+    resourceFilters: [...config.resourceFilters].sort((a, b) => a.type.localeCompare(b.type)),
   };
   return createHash("sha1").update(JSON.stringify(shape)).digest("hex").slice(0, 16);
 }

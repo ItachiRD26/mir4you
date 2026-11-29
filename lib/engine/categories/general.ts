@@ -1,4 +1,4 @@
-import type { ListCandidate, Match, WatcherConfig } from "@/lib/types";
+import type { ListCandidate, Match, ResourceMatch, WatcherConfig } from "@/lib/types";
 import { fetchAccountResources, fetchCharacterSummary, inspectInventory, isNftStillListed } from "@/lib/scraper";
 import { getWemixUsdRate } from "@/lib/priceRate";
 import { recordCandidateCheck, wasRecentlyRejected } from "@/lib/engine/candidateCache";
@@ -64,12 +64,15 @@ export async function checkGeneralCandidate(
     if (await wasRecentlyRejected(candidate.transportID, config)) return null;
 
     const inspection = await inspectInventory(candidate.transportID, config);
-    let resourceAmount = 0;
+    // Un solo fetch de /nft/character/assets sirve para TODOS los recursos elegidos (ya
+    // trae el dict completo) -- revisar 2 o 5 recursos a la vez no cuesta mas que revisar
+    // 1, por eso el multi-select no tiene costo extra de requests.
+    let resourceMatches: ResourceMatch[] = [];
     const passesResource = async () => {
-      if (!config.resourceEnabled) return true;
+      if (config.resourceFilters.length === 0) return true;
       const resources = await fetchAccountResources(candidate.transportID);
-      resourceAmount = resources[config.resourceType] ?? 0;
-      return resourceAmount >= config.resourceMin;
+      resourceMatches = config.resourceFilters.map((f) => ({ tipo: f.type, cantidad: resources[f.type] ?? 0 }));
+      return config.resourceFilters.every((f) => (resources[f.type] ?? 0) >= f.min);
     };
 
     const passesItems = config.itemFilters.length === 0 || inspection.items.length > 0;
@@ -98,7 +101,7 @@ export async function checkGeneralCandidate(
       fecha_encontrado: new Date().toISOString(),
       objetos: inspection.items,
       equipo: gear,
-      ...(config.resourceEnabled ? { recurso: { tipo: config.resourceType, cantidad: resourceAmount } } : {}),
+      ...(config.resourceFilters.length > 0 ? { recurso: resourceMatches } : {}),
     };
   } catch (err) {
     console.error(`Error checking transportID ${candidate.transportID}:`, err);
