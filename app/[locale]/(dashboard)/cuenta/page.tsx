@@ -1,9 +1,9 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { isSubscriptionActive } from "@/lib/access";
 import { getCurrentUser } from "@/lib/firebase/session";
 import { usersCol, type UserDoc } from "@/lib/firebase/collections";
 import AvatarPicker from "@/app/AvatarPicker";
-import { LockIcon } from "@/app/shared";
+import { subscribeAction } from "./actions";
 
 // Precios confirmados por el dueño (2026-11-20): semanal $1.49, mensual $4.99, anual
 // $39.99 (~33% menos que pagar mes a mes). Definidos en Cuenta.weeklyPrice/.monthlyPrice/
@@ -18,6 +18,7 @@ export default async function CuentaPage() {
   const user = await getCurrentUser();
   const userDoc = user ? ((await usersCol.doc(user.uid).get()).data() as UserDoc | undefined) : undefined;
   const t = await getTranslations("Cuenta");
+  const locale = await getLocale();
 
   const isActive = isSubscriptionActive(userDoc);
 
@@ -54,11 +55,9 @@ export default async function CuentaPage() {
       </section>
 
       {/* Comparacion de planes -- mismo acceso en los tres, distinta cadencia de pago.
-          El dueño dijo explicitamente que el proveedor de pagos cripto (NOWPayments) es
-          trabajo aparte para mas adelante, asi que los tres CTA quedan deshabilitados con
-          el mismo patron "honesto" que ya usan los botones de Buscar bloqueados
-          (ver RichCategorySearch.tsx / needsPremiumButton): candado + tooltip, nunca un
-          checkout que finja funcionar. */}
+          Cada boton es un <form> con subscribeAction (Server Action, ver ./actions.ts):
+          crea una invoice de NOWPayments y redirige al checkout alojado por ellos -- no
+          hay UI de pago propia. */}
       <section>
         <h2 className="font-headline text-xl tracking-tight text-text">{t("plansTitle")}</h2>
         <p className="mt-1.5 max-w-xl text-sm text-text-dim">{t("plansSubtitle")}</p>
@@ -103,14 +102,16 @@ export default async function CuentaPage() {
                     </li>
                   </ul>
 
-                  <button
-                    disabled
-                    title={t("subscribeTooltip")}
-                    className="mt-6 flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-line bg-bg px-5 py-3 text-sm font-semibold text-text-dim opacity-60 transition hover:opacity-80"
-                  >
-                    <LockIcon />
-                    {t(`${key}Cta`)}
-                  </button>
+                  <form action={subscribeAction}>
+                    <input type="hidden" name="plan" value={key} />
+                    <input type="hidden" name="locale" value={locale} />
+                    <button
+                      type="submit"
+                      className="glow-cta mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-accent bg-accent-soft px-5 py-3 text-sm font-semibold text-accent transition hover:bg-accent hover:text-accent-ink"
+                    >
+                      {t(`${key}Cta`)}
+                    </button>
+                  </form>
                 </div>
               </div>
             );
