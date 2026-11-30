@@ -188,6 +188,7 @@
     "greeting": "Hi",
     "subscribed": "Your subscription is active, you can search every category.",
     "needsSubscription": "You need an active subscription to search. Every category is locked until you subscribe.",
+    "subscribeButton": "Subscribe now",
     "marketTitle": "Market summary",
     "marketSubtitle": "A live sample of the latest xdraco listings -- not the whole market, just what we could scan right now.",
     "marketScanned": "Accounts scanned",

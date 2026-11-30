@@ -188,6 +188,7 @@
     "greeting": "Oi",
     "subscribed": "Sua assinatura está ativa, você pode buscar em todas as categorias.",
     "needsSubscription": "Você precisa de uma assinatura ativa pra buscar. Todas as categorias ficam bloqueadas até você assinar.",
+    "subscribeButton": "Assinar agora",
     "marketTitle": "Resumo do mercado",
     "marketSubtitle": "Uma amostra ao vivo dos últimos anúncios no xdraco -- não é o mercado inteiro, só o que conseguimos escanear agora.",
     "marketScanned": "Contas escaneadas",

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 import { isSubscriptionActive } from "@/lib/access";
 import { getCurrentUser } from "@/lib/firebase/session";
 import { usersCol, type UserDoc } from "@/lib/firebase/collections";
@@ -169,13 +170,23 @@ export default async function DashboardPage() {
             {t("greeting")}
             {userDoc?.name ? <span className="text-glow-accent text-accent">, {userDoc.name}</span> : ""}
           </h1>
-          <span
-            className={`mt-2.5 inline-flex w-fit rounded-full border px-2.5 py-1 text-xs ${
-              subscribed ? "border-positive bg-positive-soft text-positive" : "border-new bg-new-soft text-new"
-            }`}
-          >
-            {subscribed ? t("subscribed") : t("needsSubscription")}
-          </span>
+          <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
+            <span
+              className={`inline-flex w-fit rounded-full border px-2.5 py-1 text-xs ${
+                subscribed ? "border-positive bg-positive-soft text-positive" : "border-new bg-new-soft text-new"
+              }`}
+            >
+              {subscribed ? t("subscribed") : t("needsSubscription")}
+            </span>
+            {!subscribed && (
+              <Link
+                href="/cuenta"
+                className="glow-cta inline-flex items-center rounded-full border border-accent bg-accent-soft px-3 py-1 text-xs font-semibold text-accent transition hover:bg-accent hover:text-accent-ink"
+              >
+                {t("subscribeButton")}
+              </Link>
+            )}
+          </div>
         </div>
 
         <div>
