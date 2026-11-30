@@ -4,8 +4,9 @@ import SubscribeModal from "@/app/SubscribeModal";
 import { isSubscriptionActive } from "@/lib/access";
 import { getCurrentUser } from "@/lib/firebase/session";
 import { usersCol, type UserDoc } from "@/lib/firebase/collections";
+import { scanListCandidates } from "@/lib/engine/catalogScan";
 import { getWemixUsdRate } from "@/lib/priceRate";
-import { isNftStillListed, scanSaleList } from "@/lib/scraper";
+import { isNftStillListed } from "@/lib/scraper";
 import type { ListCandidate, WatcherConfig } from "@/lib/types";
 import { AccountAvatar, CLASS_ACCENT, CLASS_LABELS, ExternalLinkIcon, PowerIcon } from "@/app/shared";
 import { AnalyzeIcon, PriceTagIcon, TrendIcon } from "@/app/CategoryIcons";
@@ -26,11 +27,13 @@ export const dynamic = "force-dynamic";
 // manejar bien el caso "sin datos" en vez de un try/catch.
 //
 // PERO: si la API esta lenta (no caida, solo lenta -- confirmado ~8s por pedido el dia
-// que xdraco salio de mantenimiento) scanSaleList puede paginar 10+ pedidos y tardar
+// que xdraco salio de mantenimiento) un fetch en vivo puede paginar 10+ pedidos y tardar
 // 30s+ en total, bloqueando el login entero (el usuario queda viendo una pantalla en
 // blanco pensando que el login no funciona). Esta pagina no necesita el mercado entero,
 // solo una muestra -- un timeout corto que cae a "sin datos" evita que un dato
-// decorativo bloquee el login real.
+// decorativo bloquee el login real. Esto ahora casi nunca se activa en la practica (ver
+// cambio de abajo), pero se deja como red de seguridad para cuando el cache todavia no
+// es confiable (deploy nuevo, cron recien arrancado).
 //
 // Bug real encontrado 2026-11-20 (reporte del usuario: Overview no mostraba nada): el
 // rango de precio de abajo era $0-$100.000, es decir "escaneame TODO xdraco" -- eso
@@ -70,8 +73,14 @@ async function loadMarketSnapshot(): Promise<{ candidates: ListCandidate[]; veri
     detailPauseMs: 0,
     wemixFallbackUsd: 0.26,
   };
+  // scanListCandidates (ver lib/engine/catalogScan.ts) lee del cache de Firestore que ya
+  // alimenta las 4 categorias de busqueda reales -- antes esta pagina era la UNICA que
+  // seguia pegandole en vivo a xdraco en cada visita (varios segundos por carga,
+  // confirmado via auditoria de performance, nov 2026), a pesar de que el cache ya
+  // existia hace rato. Solo cae al fetch en vivo (y al timeout de abajo) si el cache
+  // todavia no completo una vuelta entera al catalogo.
   const candidates = await Promise.race([
-    scanSaleList(config, 0, MARKET_SNAPSHOT_MAX_PRICE_USD / rate),
+    scanListCandidates(config, 0, MARKET_SNAPSHOT_MAX_PRICE_USD / rate),
     new Promise<ListCandidate[]>((resolve) => setTimeout(() => resolve([]), MARKET_SNAPSHOT_TIMEOUT_MS)),
   ]).catch(() => [] as ListCandidate[]);
 
