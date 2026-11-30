@@ -18,11 +18,12 @@ export default function Logo({ className }: { className?: string }) {
       </span>
       <span className="flex items-baseline leading-none">
         <span className="font-headline text-xl font-semibold tracking-tight text-text">MIR4</span>
-        {/* Nombre final: MIR4YOU, no MIR4ForYou -- "4" ya se lee "four", asi que
-            "MIR4YOU" se lee solo "MIR-four-you" = "MIR for you" sin repetir la palabra.
-            Mismo peso/tracking que "MIR4" -- antes era mas liviano, desentonaba con lo
-            solido/tallado del nuevo escudo-dragon. Solo tipografia, la imagen no se toca. */}
-        <span className="font-headline text-xl font-semibold tracking-tight text-legendary">YOU</span>
+        {/* Rebrand nov 2026: MIR4YOU -> MIR4Hunter (nombre anterior no convencia al dueño).
+            "HUNTER" en vez de "YOU" -- se pierde el juego de palabras viejo ("four"/"for"),
+            pero encaja con lo que hace el sitio (cazar la mejor cuenta antes que nadie) y
+            el dominio elegido, mir4hunter.com. Mismo peso/tracking que "MIR4". Solo
+            tipografia, la imagen del logo no se toca. */}
+        <span className="font-headline text-xl font-semibold tracking-tight text-legendary">HUNTER</span>
       </span>
     </span>
   );

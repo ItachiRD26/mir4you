@@ -1,4 +1,8 @@
 {
+  "Metadata": {
+    "title": "MIR4Hunter — Encontre sua próxima conta de MIR4",
+    "description": "Escaneamos o marketplace NFT de MIR4 no xdraco.com em tempo real e te avisamos no instante em que aparece a conta exata que você procura, antes de todo mundo."
+  },
   "Nav": {
     "login": "Entrar",
     "register": "Criar conta grátis",
@@ -6,7 +10,7 @@
     "features": "Funções",
     "howItWorks": "Como funciona",
     "pricing": "Preço",
-    "footer": "MIR4YOU não é afiliado à Wemade nem ao MIR4. A gente rastreia dados públicos do marketplace do xdraco.com.",
+    "footer": "MIR4Hunter não é afiliado à Wemade nem ao MIR4. A gente rastreia dados públicos do marketplace do xdraco.com.",
     "privacyLink": "Privacidade",
     "termsLink": "Termos"
   },
@@ -1795,9 +1799,9 @@
   "Privacy": {
     "title": "Política de Privacidade",
     "lastUpdated": "Última atualização: 20 de novembro de 2026",
-    "intro": "Esta Política de Privacidade explica quais dados a MIR4YOU coleta, como os usamos e quais direitos você tem sobre eles. Ao criar uma conta ou usar o serviço, você aceita as práticas aqui descritas.",
-    "section1Title": "1. O que é a MIR4YOU",
-    "section1Body": "MIR4YOU é uma ferramenta independente que organiza informações publicamente disponíveis no marketplace xdraco.com sobre contas e personagens do jogo MIR4, para ajudar você a buscar, filtrar e analisar esses anúncios com mais critério. A MIR4YOU não é afiliada, patrocinada nem endossada pela Wemade Co., Ltd. nem pela xdraco.com.",
+    "intro": "Esta Política de Privacidade explica quais dados a MIR4Hunter coleta, como os usamos e quais direitos você tem sobre eles. Ao criar uma conta ou usar o serviço, você aceita as práticas aqui descritas.",
+    "section1Title": "1. O que é a MIR4Hunter",
+    "section1Body": "MIR4Hunter é uma ferramenta independente que organiza informações publicamente disponíveis no marketplace xdraco.com sobre contas e personagens do jogo MIR4, para ajudar você a buscar, filtrar e analisar esses anúncios com mais critério. A MIR4Hunter não é afiliada, patrocinada nem endossada pela Wemade Co., Ltd. nem pela xdraco.com.",
     "section2Title": "2. Quais dados coletamos",
     "section2Body": "Coletamos os dados que você nos fornece diretamente: e-mail e senha ao se cadastrar (gerenciados via Firebase Authentication), e opcionalmente seu ID de chat do Telegram caso vincule sua conta para receber alertas. Também armazenamos os dados gerados ao usar o serviço: suas buscas salvas, critérios de alerta, contas marcadas como favoritas, e o status da sua assinatura e pagamentos (data, valor, moeda, status — nunca os detalhes completos da transação cripto, que são processados por terceiros). Por fim, coletamos dados técnicos básicos (endereço IP, tipo de navegador, carimbos de data/hora) para fins de segurança e prevenção de abuso.",
     "section3Title": "3. O que NÃO coletamos",
@@ -1807,45 +1811,45 @@
     "section5Title": "5. Por quanto tempo guardamos seus dados",
     "section5Body": "Guardamos seus dados enquanto sua conta estiver ativa. Se você solicitar a exclusão da conta, apagamos seus dados pessoais e de uso dentro de um prazo razoável, exceto os registros que devamos manter por obrigações contábeis ou legais relacionadas a pagamentos já processados.",
     "section6Title": "6. Seus direitos",
-    "section6Body": "Você pode solicitar a qualquer momento acesso, correção ou exclusão dos seus dados, escrevendo para soporte@mir4foryou.com a partir do e-mail associado à sua conta.",
+    "section6Body": "Você pode solicitar a qualquer momento acesso, correção ou exclusão dos seus dados, escrevendo para soporte@mir4hunter.com a partir do e-mail associado à sua conta.",
     "section7Title": "7. Segurança",
     "section7Body": "Usamos cookies de sessão seguros (httpOnly) para manter seu login e criptografia em trânsito (HTTPS) em todas as comunicações com o serviço. Nenhum sistema é 100% infalível, mas tomamos medidas razoáveis para proteger suas informações.",
     "section8Title": "8. Menores de idade",
-    "section8Body": "A MIR4YOU não é direcionada a menores de 18 anos e não coletamos conscientemente dados de menores.",
+    "section8Body": "A MIR4Hunter não é direcionada a menores de 18 anos e não coletamos conscientemente dados de menores.",
     "section9Title": "9. Alterações a esta política",
     "section9Body": "Podemos atualizar esta Política de Privacidade ocasionalmente. Caso façamos mudanças significativas, indicaremos isso atualizando a data de \"última atualização\" nesta página.",
     "section10Title": "10. Contato",
-    "section10Body": "Para qualquer dúvida sobre esta Política de Privacidade, escreva para soporte@mir4foryou.com."
+    "section10Body": "Para qualquer dúvida sobre esta Política de Privacidade, escreva para soporte@mir4hunter.com."
   },
   "Terms": {
     "title": "Termos e Condições",
     "lastUpdated": "Última atualização: 20 de novembro de 2026",
-    "intro": "Estes Termos e Condições regem o uso da MIR4YOU. Ao criar uma conta ou usar o serviço, você concorda em ficar vinculado a eles. Se não concordar, não use o serviço.",
+    "intro": "Estes Termos e Condições regem o uso da MIR4Hunter. Ao criar uma conta ou usar o serviço, você concorda em ficar vinculado a eles. Se não concordar, não use o serviço.",
     "section1Title": "1. Descrição do serviço",
-    "section1Body": "MIR4YOU é uma ferramenta de busca e análise que organiza informações publicamente disponíveis no marketplace xdraco.com sobre contas e personagens do jogo MIR4, para ajudar você a avaliá-las antes de decidir uma compra fora da nossa plataforma. Não vendemos contas de MIR4, não somos parte de nenhuma transação entre comprador e vendedor na xdraco.com, e não somos afiliados à Wemade Co., Ltd. nem à xdraco.com.",
+    "section1Body": "MIR4Hunter é uma ferramenta de busca e análise que organiza informações publicamente disponíveis no marketplace xdraco.com sobre contas e personagens do jogo MIR4, para ajudar você a avaliá-las antes de decidir uma compra fora da nossa plataforma. Não vendemos contas de MIR4, não somos parte de nenhuma transação entre comprador e vendedor na xdraco.com, e não somos afiliados à Wemade Co., Ltd. nem à xdraco.com.",
     "section2Title": "2. Contas de usuário",
-    "section2Body": "Você deve ter pelo menos 18 anos para usar a MIR4YOU. Você é responsável por manter a confidencialidade das suas credenciais de acesso e por toda atividade ocorrida na sua conta.",
+    "section2Body": "Você deve ter pelo menos 18 anos para usar a MIR4Hunter. Você é responsável por manter a confidencialidade das suas credenciais de acesso e por toda atividade ocorrida na sua conta.",
     "section3Title": "3. Planos e assinatura",
     "section3Body": "O acesso às funções de busca, filtros e análise requer uma assinatura ativa (plano semanal, mensal ou anual). O pagamento é feito em criptomoedas através da NOWPayments. Diferente de um cartão de crédito, o pagamento em criptomoedas NÃO se renova automaticamente: seu acesso dura exatamente o período pago, e você deve iniciar manualmente um novo pagamento para renová-lo.",
     "section4Title": "4. Política de reembolso: não há reembolsos",
     "section4Body": "Todos os pagamentos são finais. Não oferecemos reembolsos, totais ou parciais, sob nenhuma circunstância, incluindo cancelamento antecipado, insatisfação com o serviço, ou não utilização do período já pago. Isso se deve, em parte, ao fato de que pagamentos em criptomoedas são irreversíveis por natureza. Ao pagar por uma assinatura, você reconhece e aceita expressamente esta política.",
     "section5Title": "5. Exatidão dos dados e natureza informativa do serviço",
-    "section5Body": "Os dados exibidos vêm da API pública da xdraco.com, um serviço de terceiros que não controlamos. Essa informação pode estar incompleta, desatualizada, ou deixar de refletir a disponibilidade real de um anúncio a qualquer momento. A MIR4YOU é uma ferramenta de pesquisa e informação, não um conselho financeiro nem uma garantia de que um anúncio exista, esteja disponível ou se comporte como descrito. Qualquer decisão de compra que você tomar é de sua exclusiva responsabilidade.",
+    "section5Body": "Os dados exibidos vêm da API pública da xdraco.com, um serviço de terceiros que não controlamos. Essa informação pode estar incompleta, desatualizada, ou deixar de refletir a disponibilidade real de um anúncio a qualquer momento. A MIR4Hunter é uma ferramenta de pesquisa e informação, não um conselho financeiro nem uma garantia de que um anúncio exista, esteja disponível ou se comporte como descrito. Qualquer decisão de compra que você tomar é de sua exclusiva responsabilidade.",
     "section6Title": "6. Disponibilidade do serviço",
     "section6Body": "O serviço depende da disponibilidade de APIs de terceiros (incluindo a xdraco.com) que ocasionalmente apresentam interrupções fora do nosso controle. Não garantimos disponibilidade ininterrupta do serviço e não somos responsáveis por perdas decorrentes de interrupções, manutenção ou mudanças nessas APIs de terceiros.",
     "section7Title": "7. Uso aceitável",
-    "section7Body": "Você não pode: revender, compartilhar ou sublicenciar seu acesso a terceiros; usar bots, scraping automatizado ou engenharia reversa contra a MIR4YOU; nem usar o serviço para atividades ilegais. Reservamo-nos o direito de suspender contas que violem estas regras, sem direito a reembolso.",
+    "section7Body": "Você não pode: revender, compartilhar ou sublicenciar seu acesso a terceiros; usar bots, scraping automatizado ou engenharia reversa contra a MIR4Hunter; nem usar o serviço para atividades ilegais. Reservamo-nos o direito de suspender contas que violem estas regras, sem direito a reembolso.",
     "section8Title": "8. Propriedade intelectual",
-    "section8Body": "O código, design, marca e conteúdo original da MIR4YOU pertencem ao operador do serviço. MIR4, suas marcas e assets gráficos pertencem à Wemade Co., Ltd. e são mencionados apenas para fins descritivos.",
+    "section8Body": "O código, design, marca e conteúdo original da MIR4Hunter pertencem ao operador do serviço. MIR4, suas marcas e assets gráficos pertencem à Wemade Co., Ltd. e são mencionados apenas para fins descritivos.",
     "section9Title": "9. Rescisão",
     "section9Body": "Podemos suspender ou cancelar seu acesso caso você viole estes Termos. Você pode cancelar sua conta a qualquer momento; isso não gera reembolso do período já pago, conforme a seção 4.",
     "section10Title": "10. Limitação de responsabilidade",
-    "section10Body": "Na máxima extensão permitida por lei, a MIR4YOU é oferecida \"como está\", sem garantias de qualquer tipo. Não seremos responsáveis por danos indiretos, incidentais ou consequenciais decorrentes do uso do serviço, incluindo perdas relacionadas a decisões de compra tomadas com base nas informações exibidas.",
+    "section10Body": "Na máxima extensão permitida por lei, a MIR4Hunter é oferecida \"como está\", sem garantias de qualquer tipo. Não seremos responsáveis por danos indiretos, incidentais ou consequenciais decorrentes do uso do serviço, incluindo perdas relacionadas a decisões de compra tomadas com base nas informações exibidas.",
     "section11Title": "11. Lei aplicável",
     "section11Body": "Estes Termos são regidos pelas leis da República Dominicana. Qualquer disputa será resolvida perante os tribunais competentes dessa jurisdição.",
     "section12Title": "12. Alterações a estes termos",
     "section12Body": "Podemos atualizar estes Termos ocasionalmente. O uso continuado do serviço após uma alteração implica a aceitação dos novos termos.",
     "section13Title": "13. Contato",
-    "section13Body": "Para qualquer dúvida sobre estes Termos, escreva para soporte@mir4foryou.com."
+    "section13Body": "Para qualquer dúvida sobre estes Termos, escreva para soporte@mir4hunter.com."
   }
 }

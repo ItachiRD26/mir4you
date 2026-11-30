@@ -27,7 +27,7 @@ export default function RegisterPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  // Prellenado desde el link del influencer (ej. mir4you.vercel.app/register?ref=TILTO)
+  // Prellenado desde el link del influencer (ej. mir4hunter.vercel.app/register?ref=TILTO)
   // -- el usuario tambien lo puede tipear/borrar a mano, es un campo normal, esto solo
   // ahorra el paso de copiar y pegar.
   const [referralCode, setReferralCode] = useState(() => searchParams.get("ref")?.toUpperCase() ?? "");

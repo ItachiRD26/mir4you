@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Fraunces, Inter, JetBrains_Mono, Sora } from "next/font/google";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
+import { SITE_URL } from "@/lib/siteUrl";
 import "../globals.css";
 
 const sora = Sora({
@@ -30,10 +32,37 @@ const fraunces = Fraunces({
   axes: ["opsz", "SOFT"],
 });
 
-export const metadata: Metadata = {
-  title: "MIR4YOU",
-  description: "Escaneo del marketplace NFT de MIR4 -- encontrá la cuenta que buscás antes que nadie.",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Metadata" });
+
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: { default: t("title"), template: "%s · MIR4Hunter" },
+    description: t("description"),
+    openGraph: {
+      title: t("title"),
+      description: t("description"),
+      siteName: "MIR4Hunter",
+      locale,
+      type: "website",
+      // Explicito a proposito: al definir "openGraph" aca, Next.js deja de auto-mezclar
+      // la imagen generada por app/opengraph-image.tsx (se confirmo en vivo con next build
+      // + next start -- sin esto, og:image/twitter:image no aparecian en el HTML final).
+      images: ["/opengraph-image"],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: t("title"),
+      description: t("description"),
+      images: ["/opengraph-image"],
+    },
+  };
+}
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));

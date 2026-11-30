@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { routing } from "@/i18n/routing";
+import { localeUrl, SITE_URL } from "@/lib/siteUrl";
 import {
   FavoritesSealIcon,
   GeneralSealIcon,
@@ -56,12 +59,35 @@ const PLAN_TIERS = [
   { key: "annual", badge: "bestValue" as const },
 ];
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  return {
+    alternates: {
+      canonical: localeUrl("", locale, routing.defaultLocale),
+      languages: Object.fromEntries(routing.locales.map((l) => [l, localeUrl("", l, routing.defaultLocale)])),
+    },
+  };
+}
+
 export default function LandingPage() {
   const t = useTranslations("Landing");
   const tc = useTranslations("Cuenta");
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "MIR4Hunter",
+    url: SITE_URL,
+    description: t("heroSubtitle"),
+  };
+
   return (
     <div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       {/* Hero -- fondo de foto real (la imagen de referencia que mando el dueño para el
           rediseño completo de identidad, nov 2026: ciudad gotica en ruinas, niebla
           nocturna, luz ambar rompiendo entre las nubes, guerreros en silueta) en vez del

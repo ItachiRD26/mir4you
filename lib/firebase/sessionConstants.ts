@@ -6,4 +6,7 @@
 // produccion (confirmado via logs reales de Vercel: "/" y "/en" devolvian 500, mientras
 // que las rutas API -- que no pasan por el matcher del middleware -- respondian bien).
 // Este archivo no importa nada de firebase-admin, asi que es seguro para Edge.
-export const SESSION_COOKIE_NAME = "mir4foryou_session";
+// Rebrand nov 2026 (MIR4YOU -> MIR4Hunter): cambiar este string desloguea a cualquiera que
+// tenga la cookie vieja (el proxy ya no la va a encontrar) -- no hay migracion, simplemente
+// vuelve a pedir login. Aceptable, no hay usuarios activos todavia en produccion real.
+export const SESSION_COOKIE_NAME = "mir4hunter_session";

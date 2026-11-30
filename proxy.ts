@@ -52,6 +52,10 @@ export function proxy(request: NextRequest) {
 // "admin" tambien queda afuera: app/admin vive fuera de [locale] (su propio layout con
 // <html>/<body>, gateado por isLocalAdminAllowed en vez de i18n), asi que si este
 // middleware lo tocara lo redirigiria a /es/admin y nunca entraria al route tree correcto.
+// "opengraph-image" idem: vive en app/ (afuera de [locale], ver app/opengraph-image.tsx) a
+// proposito para servir las 3 locales con un solo archivo -- sin esta exclusion el
+// middleware lo manda a /es/opengraph-image, que no existe, y rompe el preview social
+// (bug real encontrado al probar en local, nov 2026).
 export const config = {
-  matcher: ["/((?!api|_next|_vercel|icon|apple-icon|admin|favicon.ico|.*\\..*).*)"],
+  matcher: ["/((?!api|_next|_vercel|icon|apple-icon|admin|opengraph-image|favicon.ico|.*\\..*).*)"],
 };
