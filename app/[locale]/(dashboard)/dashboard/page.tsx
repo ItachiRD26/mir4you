@@ -1,6 +1,6 @@
 import Image from "next/image";
-import { getTranslations } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
+import SubscribeModal from "@/app/SubscribeModal";
 import { isSubscriptionActive } from "@/lib/access";
 import { getCurrentUser } from "@/lib/firebase/session";
 import { usersCol, type UserDoc } from "@/lib/firebase/collections";
@@ -138,6 +138,7 @@ export default async function DashboardPage() {
   const user = await getCurrentUser();
   const userDoc = user ? ((await usersCol.doc(user.uid).get()).data() as UserDoc | undefined) : undefined;
   const t = await getTranslations("DashboardOverview");
+  const locale = await getLocale();
 
   const { candidates, verifiedCheap, rate } = await loadMarketSnapshot();
   const prices = candidates.map((c) => c.priceWemix * rate);
@@ -179,12 +180,11 @@ export default async function DashboardPage() {
               {subscribed ? t("subscribed") : t("needsSubscription")}
             </span>
             {!subscribed && (
-              <Link
-                href="/cuenta"
-                className="glow-cta inline-flex items-center rounded-full border border-accent bg-accent-soft px-3 py-1 text-xs font-semibold text-accent transition hover:bg-accent hover:text-accent-ink"
-              >
-                {t("subscribeButton")}
-              </Link>
+              <SubscribeModal
+                locale={locale}
+                label={t("subscribeButton")}
+                triggerClassName="glow-cta inline-flex items-center rounded-full border border-accent bg-accent-soft px-3 py-1 text-xs font-semibold text-accent transition hover:bg-accent hover:text-accent-ink"
+              />
             )}
           </div>
         </div>
