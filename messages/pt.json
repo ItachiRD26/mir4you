@@ -142,7 +142,17 @@
     "errorCaptcha": "Não conseguimos confirmar que você é humano -- tenta de novo",
     "googleButton": "Continuar com Google",
     "orDivider": "ou com seu email",
-    "errorGoogle": "Não deu pra continuar com Google -- tenta de novo"
+    "errorGoogle": "Não deu pra continuar com Google -- tenta de novo",
+    "forgotPasswordLink": "Esqueceu sua senha?"
+  },
+  "ForgotPassword": {
+    "title": "Recupere sua senha",
+    "subtitle": "Coloque o email que você usa pra entrar e mandamos um link pra você criar uma senha nova.",
+    "email": "Email",
+    "submit": "Enviar link",
+    "submitting": "Enviando...",
+    "sentMessage": "Se esse email tem uma conta, acabamos de mandar um link pra redefinir a senha. Confira sua caixa de entrada (e o spam).",
+    "backToLogin": "← Voltar para o login"
   },
   "ProfileMenu": {
     "account": "Minha conta",

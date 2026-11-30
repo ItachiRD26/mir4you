@@ -107,7 +107,12 @@ function LoginForm() {
             />
           </label>
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="text-text-dim">{t("password")}</span>
+            <span className="flex items-center justify-between text-text-dim">
+              {t("password")}
+              <Link href="/forgot-password" className="text-xs text-accent hover:underline">
+                {t("forgotPasswordLink")}
+              </Link>
+            </span>
             <input
               type="password"
               required

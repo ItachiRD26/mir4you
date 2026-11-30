@@ -142,7 +142,17 @@
     "errorCaptcha": "We couldn't verify you're human -- try again",
     "googleButton": "Continue with Google",
     "orDivider": "or with your email",
-    "errorGoogle": "Couldn't continue with Google -- try again"
+    "errorGoogle": "Couldn't continue with Google -- try again",
+    "forgotPasswordLink": "Forgot your password?"
+  },
+  "ForgotPassword": {
+    "title": "Reset your password",
+    "subtitle": "Enter the email you use to log in and we'll send you a link to set a new password.",
+    "email": "Email",
+    "submit": "Send reset link",
+    "submitting": "Sending...",
+    "sentMessage": "If that email has an account, we just sent a password reset link to it. Check your inbox (and spam folder).",
+    "backToLogin": "← Back to log in"
   },
   "ProfileMenu": {
     "account": "My account",
