@@ -46,6 +46,19 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "order_id invalido o no reconocido" }, { status: 400 });
   }
 
-  await recordPayment({ userId: parsed.userId, plan: parsed.plan, recordedBy: "nowpayments" });
+  try {
+    await recordPayment({ userId: parsed.userId, plan: parsed.plan, recordedBy: "nowpayments" });
+  } catch (err) {
+    // Bug real encontrado 1 dic 2026: esto no tenia try/catch -- un recordPayment() que
+    // tira (ej. usuario no encontrado) quedaba como una excepcion sin manejar, Next
+    // devolvia un 500 generico SIN body. NOWPayments reintenta un IPN que respondio con
+    // error, asi que un error nuestro bien logueado (en vez de un 500 mudo) le da mas
+    // chance de que el reintento la proxima vez si funcione.
+    console.error(`webhook/nowpayments: recordPayment fallo para order_id=${payload.order_id}:`, err);
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Error desconocido registrando el pago" },
+      { status: 500 },
+    );
+  }
   return NextResponse.json({ ok: true });
 }
