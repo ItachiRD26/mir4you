@@ -3,6 +3,10 @@
     {
       "path": "/api/cron/catalog-scan",
       "schedule": "*/10 * * * *"
+    },
+    {
+      "path": "/api/cron/detail-backfill",
+      "schedule": "*/10 * * * *"
     }
   ]
 }

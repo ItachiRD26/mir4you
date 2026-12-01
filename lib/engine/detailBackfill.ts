@@ -1,0 +1,153 @@
+import { FieldValue } from "firebase-admin/firestore";
+import { readCachedListings } from "@/lib/engine/catalogScan";
+import { jobStateCol, nftCacheCol, type NftCacheDoc } from "@/lib/firebase/collections";
+import { analyzeCharacter } from "@/lib/scraper";
+import type { ListCandidate } from "@/lib/types";
+
+const JOB_NAME = "detail-backfill";
+const DEFAULT_BUDGET_MS = 45_000;
+// Mismo orden de magnitud que DETAIL_PAUSE_MS en lib/engine/categories/*.ts y
+// CHUNK_PAUSE_MS en catalogScan.ts -- un ritmo parejo entre cuenta y cuenta (no entre cada
+// uno de los 17 fetchers de analyzeCharacter, esos ya van en paralelo juntos como una sola
+// unidad, igual que cuando un usuario le da "Analizar" a mano).
+const ACCOUNT_PAUSE_MS = 400;
+
+// Backstop: aunque precio/poder/nivel no hayan cambiado (la "huella" de abajo), se vuelve
+// a pedir el detalle completo igual despues de este tiempo -- por si algo cambio que esos
+// 3 numeros no reflejan (ej. equipo nuevo con el mismo poder total).
+const MAX_STALE_MS = 7 * 24 * 60 * 60 * 1000; // 7 dias
+
+interface DetailMetaPayload {
+  fingerprint: string;
+  backfilledAt: number; // epoch ms -- mas simple de comparar que deserializar un Timestamp
+}
+
+function fingerprintOf(candidate: ListCandidate): string {
+  return `${candidate.priceWemix}|${candidate.powerScore}|${candidate.level}`;
+}
+
+function detailMetaDocId(transportID: number): string {
+  return `${transportID}_detail-meta`;
+}
+
+async function readDetailMeta(transportID: number): Promise<DetailMetaPayload | null> {
+  try {
+    const snap = await nftCacheCol.doc(detailMetaDocId(transportID)).get();
+    if (!snap.exists) return null;
+    return JSON.parse((snap.data() as NftCacheDoc).payload) as DetailMetaPayload;
+  } catch {
+    return null;
+  }
+}
+
+async function writeDetailMeta(transportID: number, meta: DetailMetaPayload): Promise<void> {
+  await nftCacheCol.doc(detailMetaDocId(transportID)).set({
+    transportID,
+    dataType: "detail-meta",
+    payload: JSON.stringify(meta),
+    fetchedAt: FieldValue.serverTimestamp(),
+  });
+}
+
+function needsBackfill(candidate: ListCandidate, meta: DetailMetaPayload | null): boolean {
+  if (!meta) return true;
+  if (meta.fingerprint !== fingerprintOf(candidate)) return true;
+  return Date.now() - meta.backfilledAt > MAX_STALE_MS;
+}
+
+interface DetailBackfillJobStateRaw {
+  cursor?: number;
+}
+
+export interface DetailBackfillSummary {
+  totalListed: number;
+  checked: number;
+  skipped: number;
+  refreshed: number;
+  errors: number;
+  cursor: number;
+  completedFullPass: boolean;
+}
+
+function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+// Pedido explicito del dueño (30 nov 2026): tener el detalle completo (equipo/espiritu/
+// habilidades/etc -- los ~17 tipos que ya trae analyzeCharacter) de CADA cuenta publicada
+// descargado de antemano, no solo on-demand cuando alguien busca/analiza. Mismo patron
+// resumible que scanFullCatalog (catalogScan.ts): retoma desde el cursor guardado en
+// job_state/detail-backfill, nunca intenta terminar el catalogo entero en una sola
+// invocacion. La diferencia real con bajar TODO de nuevo cada vez: se salta por completo
+// (cero llamadas a xdraco) cualquier cuenta cuyo precio/poder/nivel no cambio desde la
+// ultima vez que se le bajo el detalle -- la primera vuelta completa va a tardar (cientos
+// de cuentas x ~17 pedidos cada una), pero las vueltas siguientes son casi instantaneas
+// porque la gran mayoria de las cuentas no cambiaron entre una pasada y la siguiente.
+export async function backfillDetails(budgetMs: number = DEFAULT_BUDGET_MS): Promise<DetailBackfillSummary> {
+  const startedAt = Date.now();
+
+  const { candidates, trustworthy } = await readCachedListings();
+  if (!trustworthy || candidates.length === 0) {
+    return { totalListed: 0, checked: 0, skipped: 0, refreshed: 0, errors: 0, cursor: 0, completedFullPass: false };
+  }
+
+  // Orden estable por transportID -- el array que devuelve Firestore no viene en un orden
+  // garantizado entre invocaciones, y el cursor necesita apuntar siempre al mismo lugar
+  // relativo para no saltearse cuentas ni repetir de mas.
+  const sorted = [...candidates].sort((a, b) => a.transportID - b.transportID);
+
+  let cursor = 0;
+  try {
+    const stateSnap = await jobStateCol.doc(JOB_NAME).get();
+    if (stateSnap.exists) {
+      const prev = stateSnap.data() as DetailBackfillJobStateRaw;
+      if (typeof prev.cursor === "number") cursor = prev.cursor;
+    }
+  } catch (err) {
+    console.error("detailBackfill: no se pudo leer job_state previo, se arranca desde el cursor 0:", err);
+  }
+  if (cursor >= sorted.length) cursor = 0;
+
+  let checked = 0;
+  let skipped = 0;
+  let refreshed = 0;
+  let errors = 0;
+  let completedFullPass = false;
+
+  while (checked < sorted.length && Date.now() - startedAt < budgetMs) {
+    const candidate = sorted[cursor];
+    try {
+      const meta = await readDetailMeta(candidate.transportID);
+      if (needsBackfill(candidate, meta)) {
+        await analyzeCharacter(candidate.url);
+        await writeDetailMeta(candidate.transportID, {
+          fingerprint: fingerprintOf(candidate),
+          backfilledAt: Date.now(),
+        });
+        refreshed++;
+        await sleep(ACCOUNT_PAUSE_MS);
+      } else {
+        skipped++;
+      }
+    } catch (err) {
+      errors++;
+      console.error(`detailBackfill: error en transportID=${candidate.transportID}:`, err);
+    }
+
+    cursor = (cursor + 1) % sorted.length;
+    checked++;
+    if (cursor === 0) completedFullPass = true;
+  }
+
+  try {
+    await jobStateCol.doc(JOB_NAME).set({
+      cursor,
+      lastRunAt: FieldValue.serverTimestamp(),
+      lastSummary: { totalListed: sorted.length, checked, skipped, refreshed, errors, completedFullPass },
+    });
+  } catch (err) {
+    console.error("detailBackfill: error persistiendo job_state:", err);
+  }
+
+  return { totalListed: sorted.length, checked, skipped, refreshed, errors, cursor, completedFullPass };
+}
