@@ -253,7 +253,7 @@ export default async function DashboardPage() {
                     className="absolute inset-y-0 left-0 w-0.5 opacity-70 transition group-hover:opacity-100"
                     style={{ background: accent }}
                   />
-                  <AccountAvatar clase={c.classId} size={40} />
+                  <AccountAvatar clase={c.classId} powerScore={c.powerScore} size={40} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm text-text">
                       Lv. {c.level} · {CLASS_LABELS[c.classId] ?? c.classId}

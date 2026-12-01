@@ -360,7 +360,7 @@ function MatchCard({
         className={`flex flex-col gap-3 rounded-xl border border-line bg-bg p-4 transition hover:border-accent/50 ${hasDetail ? "cursor-pointer" : ""}`}
       >
         <div className="flex items-center gap-3">
-          <AccountAvatar clase={m.clase} size={52} />
+          <AccountAvatar clase={m.clase} powerScore={m.poder} size={52} />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium text-text">
               {t("levelAbbrev")} {m.nivel} · {classLabel}
@@ -403,7 +403,7 @@ function MatchCard({
       onClick={() => hasDetail && onToggle()}
       className={`flex flex-col gap-3 rounded-xl border border-line bg-bg p-3.5 transition hover:border-accent/50 sm:flex-row sm:items-center ${hasDetail ? "cursor-pointer" : ""}`}
     >
-      <AccountAvatar clase={m.clase} size={60} />
+      <AccountAvatar clase={m.clase} powerScore={m.poder} size={60} />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium text-text">
           {t("levelAbbrev")} {m.nivel} · {classLabel}

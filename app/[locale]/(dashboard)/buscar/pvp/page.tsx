@@ -202,7 +202,7 @@ function PvpResultCard({ m, t }: { m: PvpMatch; t: ReturnType<typeof useTranslat
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-line bg-bg p-4 transition hover:border-accent/50">
       <div className="flex flex-wrap items-center gap-3">
-        <AccountAvatar clase={m.clase} size={52} />
+        <AccountAvatar clase={m.clase} powerScore={m.poder} size={52} />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium text-text">
             {t("levelAbbrev")} {m.nivel} · {classLabel}

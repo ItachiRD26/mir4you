@@ -74,14 +74,69 @@ export const CLASS_ACCENT: Record<number, string> = {
   7: "#22d3ee",
 };
 
-// Marco de diamante (cuadrado rotado 45deg) como el de los NFT de MIR4 en WEMIX PLAY --
-// el retrato (silueta generica, no hay foto real) queda derecho, solo el fondo/borde
-// rota. El color del borde es por clase, mismo criterio que el gradiente de fondo.
-export function AccountAvatar({ clase, size = 56 }: { clase?: number; size?: number }) {
+// Retrato real por clase+grado -- confirmado en vivo contra el CDN de MIR4
+// (file.mir4global.com/xdraco-thumb/wallet/wallet_thumb_{clase}_{grado}_0.png devuelve 200
+// para las 7 clases x los 4 grados). No es unico por cuenta (xdraco.com no expone ninguna
+// foto/retrato por cuenta via API ni en su HTML -- confirmado chequeando ambos antes de
+// construir esto), pero es arte real del juego, no un placeholder inventado. Mismo patron
+// que ya usaba la landing (antes solo con datos mockup) -- centralizado aca para que
+// cualquier lugar que muestre cuentas reales (Overview, Favoritos, etc.) pueda usarlo.
+const CLASS_THUMB_NAMES: Record<number, string> = {
+  1: "warrior",
+  2: "sorcerer",
+  3: "taoist",
+  4: "arbalist",
+  5: "lancer",
+  6: "darkist",
+  7: "lionheart",
+};
+
+export function classThumb(clase: number, grade: "uncommon" | "rare" | "epic" | "legendary"): string | null {
+  const className = CLASS_THUMB_NAMES[clase];
+  if (!className) return null;
+  return `https://file.mir4global.com/xdraco-thumb/wallet/wallet_thumb_${className}_${grade}_0.png`;
+}
+
+// xdraco no expone ningun "grado" real de cuenta (eso existe para EQUIPO, no para
+// personajes) -- esto es una aproximacion visual a ojo en base al Power Score, elegida
+// para que las cuentas mas fuertes se vean con un retrato mas vistoso, no un dato real
+// confirmado contra xdraco. Documentado a proposito para que no se lea como un hecho.
+export function gradeForPowerScore(powerScore: number): "uncommon" | "rare" | "epic" | "legendary" {
+  if (powerScore >= 400_000) return "legendary";
+  if (powerScore >= 250_000) return "epic";
+  if (powerScore >= 120_000) return "rare";
+  return "uncommon";
+}
+
+// El thumb real de MIR4 (ver classThumb arriba) NO es un simple retrato -- es la tarjeta
+// NFT entera, ya con su propio marco de diamante, fondo de color por clase, logo de MIR4 y
+// el "+0" de nivel de mejora adentro de la imagen (confirmado mirando las 7 clases). Por
+// eso, cuando hay thumb real, se muestra la tarjeta cuadrada entera (sin otro marco
+// encima, seria redundante) en vez de recortarla en circulo -- un recorte circular corta
+// mal la cara del personaje, que esta compuesta dentro del diamante propio de la imagen,
+// no centrada como asumiria un circulo. El marco de diamante dibujado a mano (gradiente +
+// borde por clase) queda SOLO para el fallback sin datos reales.
+export function AccountAvatar({ clase, powerScore, size = 56 }: { clase?: number; powerScore?: number; size?: number }) {
   const gradient = CLASS_GRADIENTS[clase ?? 0] ?? "linear-gradient(135deg, #3a3f4d, #1a1d24)";
   const accent = CLASS_ACCENT[clase ?? 0] ?? "#6b7280";
   const label = CLASS_LABELS[clase ?? 0] ?? "?";
   const diamondSize = Math.round(size * 0.76);
+  const thumb = clase && powerScore !== undefined ? classThumb(clase, gradeForPowerScore(powerScore)) : null;
+
+  if (thumb) {
+    return (
+      <Image
+        src={thumb}
+        alt={label}
+        width={size}
+        height={size}
+        className="shrink-0 rounded-lg object-cover"
+        style={{ width: size, height: size }}
+        title={label}
+      />
+    );
+  }
+
   return (
     <div className="relative flex shrink-0 items-center justify-center" style={{ width: size, height: size }} title={label}>
       <div
@@ -475,7 +530,7 @@ export function CompactMatchRow({
 }) {
   return (
     <div className="flex items-center gap-3 rounded-lg px-2.5 py-2 transition hover:bg-surface-hover">
-      <AccountAvatar clase={clase} size={34} />
+      <AccountAvatar clase={clase} powerScore={poder} size={34} />
       <div className="min-w-0 flex-1">
         <p className="truncate text-xs font-medium text-text">
           {levelAbbrev} {nivel} · {classLabel}
