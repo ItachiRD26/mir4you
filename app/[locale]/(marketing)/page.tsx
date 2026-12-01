@@ -327,14 +327,14 @@ export default function LandingPage() {
           La tarjeta es informativa (sin boton propio); la accion real sigue siendo un
           solo CTA de registro debajo, como ya era. */}
       <section id="pricing" className="mx-auto max-w-6xl px-5 pb-20">
-        <div className="panel-angular-lg glow-drop-accent bg-dark-panel-bg px-6 py-10 sm:px-10">
-          <div>
+        <div className="panel-angular-lg glow-drop-accent bg-dark-panel-bg px-6 py-10 text-center sm:px-10">
+          <div className="mx-auto max-w-md">
             <h2 className="font-headline text-2xl tracking-tight text-dark-panel-text sm:text-3xl">{t("pricingTitle")}</h2>
-            <p className="mt-2 max-w-md text-sm text-dark-panel-text-dim">{t("pricingSubtitle")}</p>
+            <p className="mt-2 text-sm text-dark-panel-text-dim">{t("pricingSubtitle")}</p>
           </div>
 
-          <div className="mt-7 max-w-xs border-t border-dark-panel-line pt-7">
-            <div className="panel-angular-sm flex h-full flex-col border border-accent bg-accent-soft px-5 py-5 glow-drop-accent">
+          <div className="mx-auto mt-7 max-w-xs border-t border-dark-panel-line pt-7">
+            <div className="panel-angular-sm flex h-full flex-col border border-accent bg-accent-soft px-5 py-5 text-left glow-drop-accent">
               <h3 className="font-headline text-base tracking-tight text-dark-panel-text">{tc("monthlyName")}</h3>
               <p className="mt-1 text-xs text-dark-panel-text-dim">{tc("monthlyTagline")}</p>
               <div className="mt-3 flex items-baseline gap-1">
@@ -358,7 +358,7 @@ export default function LandingPage() {
             </div>
           </div>
 
-          <div className="mt-7 flex flex-wrap items-center gap-4 border-t border-dark-panel-line pt-6">
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-4 border-t border-dark-panel-line pt-6">
             <Link
               href="/register"
               className="glow-cta inline-flex rounded-full bg-accent px-6 py-3 font-medium text-accent-ink transition hover:opacity-90"
