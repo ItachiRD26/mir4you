@@ -4,26 +4,27 @@
 // referidos ni la comision de influencer. Los textos de la pagina de Cuenta se quedan
 // como estan (siguen viniendo de i18n, son solo la vidriera) -- esto es para la logica de
 // pagos/referidos, que SI necesita el numero crudo.
-export type PlanKey = "weekly" | "monthly";
+// Un solo plan (cambio 1 dic 2026, pedido del dueño): se sacaron semanal Y anual, queda
+// solo mensual $6. "weekly"/"annual" siguen existiendo sueltos como literales en
+// PaymentDoc.plan (lib/firebase/collections.ts) para no romper el tipo de pagos viejos ya
+// guardados -- PlanKey es especificamente "los planes que se pueden comprar hoy", un
+// subconjunto de eso.
+export type PlanKey = "monthly";
 
-// Precios redondeados a numeros enteros (cambio 30 nov 2026, pedido del dueño) -- antes
-// $1.49/$4.99 con centavos, pero un pago real en SHIBA quedo marcado como "parcial" por
-// una diferencia de fracciones de centavo (precision del token al convertir el monto
-// exacto). Montos redondos no eliminan el problema de raiz (la conversion a cripto sigue
-// teniendo decimales de todas formas), pero la causa real ya se arreglo aparte -- ver
-// PAID_STATUSES en app/api/payments/nowpayments/webhook/route.ts (ahora tambien acredita
-// "partially_paid", no solo "finished"). El plan anual se saco del todo (mismo pedido):
-// menos friccion/riesgo de este mismo problema en un pago mas grande, y simplifica la
-// pagina de Cuenta a 2 opciones en vez de 3.
+// Precio redondeado a un numero entero (cambio 30 nov 2026, pedido del dueño) -- antes
+// $4.99 con centavos, pero un pago real en SHIBA quedo marcado como "parcial" por una
+// diferencia de fracciones de centavo (precision del token al convertir el monto exacto).
+// Un monto redondo no elimina el problema de raiz (la conversion a cripto sigue teniendo
+// decimales de todas formas), pero la causa real ya se arreglo aparte -- ver PAID_STATUSES
+// en app/api/payments/nowpayments/webhook/route.ts (ahora tambien acredita
+// "partially_paid", no solo pago completo).
 export const PLAN_PRICES_USD: Record<PlanKey, number> = {
-  weekly: 2,
   monthly: 6,
 };
 
-// Cuantos dias extiende cada plan la suscripcion al registrar un pago (ver
+// Cuantos dias extiende el plan la suscripcion al registrar un pago (ver
 // lib/referrals.ts, recordPayment).
 export const PLAN_DAYS: Record<PlanKey, number> = {
-  weekly: 7,
   monthly: 30,
 };
 

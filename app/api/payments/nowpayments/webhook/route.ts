@@ -1,5 +1,6 @@
+import { SDK_PAYMENT_STATUSES, type PaymentStatus } from "@nowpaymentsio/nowpayments-sdk-nodejs";
 import { NextResponse } from "next/server";
-import { verifyIpnSignature } from "@/lib/nowpayments";
+import { verifyAndParseWebhook } from "@/lib/nowpayments";
 import type { PlanKey } from "@/lib/pricing";
 import { recordPayment } from "@/lib/referrals";
 
@@ -10,38 +11,49 @@ export const runtime = "nodejs";
 // por el primer y segundo ":" es seguro.
 function parseOrderId(orderId: string): { userId: string; plan: PlanKey } | null {
   const [userId, plan] = orderId.split(":");
-  if (!userId || (plan !== "weekly" && plan !== "monthly")) return null;
+  if (!userId || plan !== "monthly") return null;
   return { userId, plan };
 }
 
-export async function POST(request: Request) {
-  // Texto crudo, nunca request.json() -- la firma se calcula sobre el body tal cual llego,
-  // re-serializarlo antes de verificar puede dar un hash distinto al que mando NOWPayments.
-  const rawBody = await request.text();
-  const signature = request.headers.get("x-nowpayments-sig");
+// Tambien se acredita en "partially_paid" a proposito (cambio 30 nov 2026, caso real del
+// dueño): un pago en SHIBA quedo marcado como parcial por una diferencia de fracciones de
+// centavo (precision/redondeo del token, no que el cliente haya pagado de menos a
+// proposito) y el plan nunca se acredito aunque el dueño lo "acepto" manualmente del lado
+// de NOWPayments -- esa aceptacion NO manda un IPN nuevo marcandolo pagado del todo, asi
+// que confiar solo en el pago completo deja a cualquier pago con polvo de redondeo sin
+// acreditar para siempre. Es un producto de $2-$6/semana-mes: el costo de perseguir una
+// diferencia de centesimos de centavo (soporte, cliente perdido) es mayor que el riesgo de
+// aceptar un pago "parcial" que en la practica casi siempre es dust de conversion, no
+// fraude real.
+const PAID_STATUSES = new Set<PaymentStatus>([SDK_PAYMENT_STATUSES.PAID, SDK_PAYMENT_STATUSES.PARTIALLY_PAID]);
 
-  if (!verifyIpnSignature(rawBody, signature)) {
+export async function POST(request: Request) {
+  const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+  const signature = request.headers.get("x-nowpayments-sig") ?? "";
+  if (!body) {
+    return NextResponse.json({ error: "body invalido" }, { status: 400 });
+  }
+
+  let event;
+  try {
+    // verifica x-nowpayments-sig (HMAC-SHA512, sort recursivo de claves) y normaliza el
+    // payload crudo -- tira si la firma no es valida o el payload no se puede interpretar.
+    event = verifyAndParseWebhook(body, signature);
+  } catch (err) {
+    console.error("webhook/nowpayments: firma invalida o payload malformado:", err);
     return NextResponse.json({ error: "firma invalida" }, { status: 401 });
   }
 
-  const payload = JSON.parse(rawBody) as { payment_status?: string; order_id?: string };
-
-  // Progresion real: waiting -> confirming -> confirmed -> sending -> finished. Tambien se
-  // acredita en "partially_paid" a proposito (cambio 30 nov 2026, caso real del dueño): un
-  // pago en SHIBA quedo marcado como parcial por una diferencia de fracciones de centavo
-  // (precision/redondeo del token, no que el cliente haya pagado de menos a proposito) y
-  // el plan nunca se acredito aunque el dueño lo "acepto" manualmente del lado de
-  // NOWPayments -- esa aceptacion NO manda un IPN nuevo con "finished", asi que confiar
-  // solo en "finished" deja a cualquier pago con polvo de redondeo sin acreditar para
-  // siempre. Es un producto de $2-$6/semana-mes: el costo de perseguir una diferencia de
-  // centesimos de centavo (soporte, cliente perdido) es mayor que el riesgo de aceptar un
-  // pago "parcial" que en la practica casi siempre es dust de conversion, no fraude real.
-  const PAID_STATUSES = new Set(["finished", "partially_paid"]);
-  if (!payload.payment_status || !PAID_STATUSES.has(payload.payment_status)) {
-    return NextResponse.json({ ok: true, ignored: payload.payment_status ?? null });
+  if (event.type !== "payment.status_changed") {
+    return NextResponse.json({ ok: true, ignored: event.type });
   }
 
-  const parsed = payload.order_id ? parseOrderId(payload.order_id) : null;
+  const { payment } = event;
+  if (!PAID_STATUSES.has(payment.status)) {
+    return NextResponse.json({ ok: true, ignored: payment.status });
+  }
+
+  const parsed = payment.order_id ? parseOrderId(payment.order_id) : null;
   if (!parsed) {
     return NextResponse.json({ error: "order_id invalido o no reconocido" }, { status: 400 });
   }
@@ -54,7 +66,7 @@ export async function POST(request: Request) {
     // devolvia un 500 generico SIN body. NOWPayments reintenta un IPN que respondio con
     // error, asi que un error nuestro bien logueado (en vez de un 500 mudo) le da mas
     // chance de que el reintento la proxima vez si funcione.
-    console.error(`webhook/nowpayments: recordPayment fallo para order_id=${payload.order_id}:`, err);
+    console.error(`webhook/nowpayments: recordPayment fallo para order_id=${payment.order_id}:`, err);
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Error desconocido registrando el pago" },
       { status: 500 },

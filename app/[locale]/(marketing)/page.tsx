@@ -51,13 +51,6 @@ const STEP_KEYS = ["step1", "step2", "step3"] as const;
 const STAT_KEYS = ["stat1", "stat2", "stat3"] as const;
 const TERM_KEYS = ["term1", "term2", "term3", "term4", "term5", "term6", "term7", "term8"] as const;
 
-// Mismos 2 planes que /cuenta/page.tsx (TIERS) -- mantener ambas listas en sync si se
-// agrega/saca un plan.
-const PLAN_TIERS = [
-  { key: "weekly", badge: null as "mostChosen" | null },
-  { key: "monthly", badge: "mostChosen" as const },
-];
-
 export async function generateMetadata({
   params,
 }: {
@@ -329,11 +322,10 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Precio -- los 2 planes (semanal/mensual), mismo contenido que /cuenta
-          (namespace Cuenta reusado aca para no duplicar los strings x 3 idiomas). Antes
-          la landing solo mostraba el mensual, lo cual era inconsistente con /cuenta --
-          reporte del dueño (nov 2026). Las tarjetas son informativas (sin boton propio);
-          la accion real sigue siendo un solo CTA de registro debajo, como ya era. */}
+      {/* Precio -- un solo plan (1 dic 2026, pedido del dueño), mismo contenido que
+          /cuenta (namespace Cuenta reusado aca para no duplicar los strings x 3 idiomas).
+          La tarjeta es informativa (sin boton propio); la accion real sigue siendo un
+          solo CTA de registro debajo, como ya era. */}
       <section id="pricing" className="mx-auto max-w-6xl px-5 pb-20">
         <div className="panel-angular-lg glow-drop-accent bg-dark-panel-bg px-6 py-10 sm:px-10">
           <div>
@@ -341,42 +333,29 @@ export default function LandingPage() {
             <p className="mt-2 max-w-md text-sm text-dark-panel-text-dim">{t("pricingSubtitle")}</p>
           </div>
 
-          <div className="mt-7 grid grid-cols-1 gap-4 border-t border-dark-panel-line pt-7 sm:grid-cols-2">
-            {PLAN_TIERS.map(({ key, badge }) => (
-              <div key={key} className="relative">
-                {badge && (
-                  <span className="glow-cta absolute -top-3 left-5 z-10 rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-ink">
-                    {tc("planMostChosen")}
-                  </span>
-                )}
-                <div
-                  className={`panel-angular-sm flex h-full flex-col border px-5 py-5 ${
-                    badge ? "border-accent bg-accent-soft glow-drop-accent" : "border-dark-panel-line bg-dark-panel-surface"
-                  }`}
-                >
-                  <h3 className="font-headline text-base tracking-tight text-dark-panel-text">{tc(`${key}Name`)}</h3>
-                  <p className="mt-1 text-xs text-dark-panel-text-dim">{tc(`${key}Tagline`)}</p>
-                  <div className="mt-3 flex items-baseline gap-1">
-                    <span className="text-glow-legendary font-data text-2xl text-legendary tabular">{tc(`${key}Price`)}</span>
-                    <span className="text-xs text-dark-panel-text-dim">{tc(`${key}Period`)}</span>
-                  </div>
-                  <ul className="mt-4 flex flex-1 flex-col gap-1.5 border-t border-dark-panel-line pt-4 text-xs text-dark-panel-text-dim">
-                    <li className="flex items-start gap-2">
-                      <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-accent" />
-                      {tc(`${key}Feature1`)}
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-accent" />
-                      {tc(`${key}Feature2`)}
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-accent" />
-                      {tc(`${key}Feature3`)}
-                    </li>
-                  </ul>
-                </div>
+          <div className="mt-7 max-w-xs border-t border-dark-panel-line pt-7">
+            <div className="panel-angular-sm flex h-full flex-col border border-accent bg-accent-soft px-5 py-5 glow-drop-accent">
+              <h3 className="font-headline text-base tracking-tight text-dark-panel-text">{tc("monthlyName")}</h3>
+              <p className="mt-1 text-xs text-dark-panel-text-dim">{tc("monthlyTagline")}</p>
+              <div className="mt-3 flex items-baseline gap-1">
+                <span className="text-glow-legendary font-data text-2xl text-legendary tabular">{tc("monthlyPrice")}</span>
+                <span className="text-xs text-dark-panel-text-dim">{tc("monthlyPeriod")}</span>
               </div>
-            ))}
+              <ul className="mt-4 flex flex-1 flex-col gap-1.5 border-t border-dark-panel-line pt-4 text-xs text-dark-panel-text-dim">
+                <li className="flex items-start gap-2">
+                  <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-accent" />
+                  {tc("monthlyFeature1")}
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-accent" />
+                  {tc("monthlyFeature2")}
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-accent" />
+                  {tc("monthlyFeature3")}
+                </li>
+              </ul>
+            </div>
           </div>
 
           <div className="mt-7 flex flex-wrap items-center gap-4 border-t border-dark-panel-line pt-6">
@@ -386,7 +365,6 @@ export default function LandingPage() {
             >
               {t("ctaStart")}
             </Link>
-            <p className="text-xs text-dark-panel-text-dim">{t("pricingNote")}</p>
           </div>
         </div>
       </section>

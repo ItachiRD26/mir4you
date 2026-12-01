@@ -1,7 +1,27 @@
-import crypto from "node:crypto";
+import { NowPaymentsSDK, type Payment, type CheckoutSession } from "@nowpaymentsio/nowpayments-sdk-nodejs";
 import { SITE_URL } from "@/lib/siteUrl";
 
-const NOWPAYMENTS_API_BASE = "https://api.nowpayments.io/v1";
+// Migrado al SDK oficial (1 dic 2026) -- antes esto llamaba /v1/invoice a mano con fetch y
+// reimplementaba la firma IPN a ojo (dos veces, la primera version ni siquiera ordenaba
+// bien las claves anidadas). El SDK (github.com/NowPaymentsIO/nowpayments-sdk-nodejs) lo
+// hace todo correcto de fabrica y se mantiene al dia con su API sola, sin que tengamos que
+// perseguir cambios de formato a mano.
+let sdk: NowPaymentsSDK | null = null;
+
+function getSdk(): NowPaymentsSDK {
+  if (sdk) return sdk;
+  const apiKey = process.env.NOWPAYMENTS_API_KEY;
+  const ipnSecret = process.env.NOWPAYMENTS_IPN_SECRET;
+  if (!apiKey || !ipnSecret) {
+    throw new Error("Faltan NOWPAYMENTS_API_KEY / NOWPAYMENTS_IPN_SECRET");
+  }
+  sdk = new NowPaymentsSDK({
+    apiKey,
+    ipnSecret,
+    ipnCallbackUrl: `${SITE_URL}/api/payments/nowpayments/webhook`,
+  });
+  return sdk;
+}
 
 export interface CreateInvoiceParams {
   amountUsd: number;
@@ -13,77 +33,30 @@ export interface CreateInvoiceParams {
 
 // Checkout alojado por NOWPayments (no construimos UI de pago propia) -- el usuario
 // termina en invoice_url, paga ahi, y NOWPayments nos avisa por IPN (ver
-// app/api/payments/nowpayments/webhook/route.ts). Detalles de la API confirmados via
-// wrappers de terceros, no la doc oficial (no fue posible acceder en nov 2026) --
-// verificar contra la cuenta real antes de ir a produccion.
+// app/api/payments/nowpayments/webhook/route.ts).
 export async function createInvoice(params: CreateInvoiceParams): Promise<{ invoiceUrl: string }> {
-  const apiKey = process.env.NOWPAYMENTS_API_KEY;
-  if (!apiKey) throw new Error("Falta NOWPAYMENTS_API_KEY");
-
-  const res = await fetch(`${NOWPAYMENTS_API_BASE}/invoice`, {
-    method: "POST",
-    headers: { "x-api-key": apiKey, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      price_amount: params.amountUsd,
-      price_currency: "usd",
-      order_id: params.orderId,
-      order_description: params.orderDescription,
-      ipn_callback_url: `${SITE_URL}/api/payments/nowpayments/webhook`,
-      success_url: params.successUrl,
-      cancel_url: params.cancelUrl,
-    }),
+  const checkout: CheckoutSession = await getSdk().createCheckout({
+    amount: params.amountUsd,
+    currency: "usd",
+    orderId: params.orderId,
+    description: params.orderDescription,
+    successUrl: params.successUrl,
+    cancelUrl: params.cancelUrl,
   });
 
-  if (!res.ok) {
-    throw new Error(`NOWPayments /invoice fallo (${res.status}): ${await res.text()}`);
-  }
-  const data = (await res.json()) as { invoice_url?: string };
-  if (!data.invoice_url) throw new Error("NOWPayments no devolvio invoice_url");
-  return { invoiceUrl: data.invoice_url };
+  const invoiceUrl = checkout.invoice_url ?? checkout.invoiceUrl ?? checkout.checkoutUrl;
+  if (!invoiceUrl) throw new Error("NOWPayments no devolvio invoice_url");
+  return { invoiceUrl };
 }
 
-// Ordena un valor recursivamente (objetos por clave, arrays elemento por elemento) --
-// NECESITA ser recursivo, no solo de primer nivel. Primera version de este archivo
-// ordenaba solo las claves de primer nivel (JSON.stringify(payload, Object.keys(...).sort()),
-// que ademas usa el 2do argumento como allowlist, ni siquiera reordena anidado) -- corregido
-// 30 nov 2026 comparando contra el codigo fuente real del SDK oficial de Node
-// (github.com/NowPaymentsIO/nowpayments-sdk-nodejs, src/ipn.js) despues de que el dueño
-// reporto un pago que NOWPayments marco como recibido pero nuestro sistema nunca acredito.
-function sortDeep(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(sortDeep);
-  if (value !== null && typeof value === "object") {
-    return Object.keys(value as Record<string, unknown>)
-      .sort()
-      .reduce<Record<string, unknown>>((acc, key) => {
-        acc[key] = sortDeep((value as Record<string, unknown>)[key]);
-        return acc;
-      }, {});
-  }
-  return value;
-}
+export type PaymentStatusChangedEvent = { type: "payment.status_changed"; payment: Payment };
 
-// Algoritmo de firma IPN verificado contra src/ipn.js del SDK oficial: HMAC-SHA512 del
-// JSON re-serializado con TODAS sus claves ordenadas recursivamente (no solo las de
-// primer nivel), comparado contra el header x-nowpayments-sig (recortando espacios de
-// ambos lados, igual que el SDK). Secret tambien se recorta -- un espacio de mas al
-// pegarlo en .env rompe la firma en silencio.
-export function verifyIpnSignature(rawBody: string, signatureHeader: string | null): boolean {
-  const secret = process.env.NOWPAYMENTS_IPN_SECRET;
-  if (!signatureHeader || !secret) return false;
-
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(rawBody);
-  } catch {
-    return false;
-  }
-  if (typeof parsed !== "object" || parsed === null) return false;
-
-  const sortedBody = JSON.stringify(sortDeep(parsed));
-  const digestHex = crypto.createHmac("sha512", secret.trim()).update(sortedBody).digest("hex");
-
-  const digestBuffer = Buffer.from(digestHex, "hex");
-  const signatureBuffer = Buffer.from(signatureHeader.trim(), "hex");
-  if (digestBuffer.length !== signatureBuffer.length) return false;
-  return crypto.timingSafeEqual(digestBuffer, signatureBuffer);
+// sdk.parseWebhook verifica x-nowpayments-sig (HMAC-SHA512 con sort recursivo de claves,
+// el mismo algoritmo real que antes reimplementamos a mano) y normaliza el payload crudo
+// de NOWPayments a su propio enum de status (payment.status: "paid"/"partially_paid"/etc,
+// distinto de payment.payment_status que es el string crudo "finished"/etc). Tira si la
+// firma no es valida o el payload no se puede interpretar -- el caller decide que hacer
+// con eso.
+export function verifyAndParseWebhook(payload: Record<string, unknown>, signature: string) {
+  return getSdk().parseWebhook(payload, signature);
 }

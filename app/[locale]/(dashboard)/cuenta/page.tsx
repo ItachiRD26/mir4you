@@ -5,14 +5,6 @@ import { usersCol, type UserDoc } from "@/lib/firebase/collections";
 import AvatarPicker from "@/app/AvatarPicker";
 import { subscribeAction } from "./actions";
 
-// Precios redondeados (30 nov 2026, ver lib/pricing.ts): semanal $2, mensual $6. Plan
-// anual sacado del todo (mismo cambio). Definidos en Cuenta.weeklyPrice/.monthlyPrice en
-// es.json/en.json/pt.json.
-const TIERS = [
-  { key: "weekly", badge: null as "mostChosen" | null },
-  { key: "monthly", badge: "mostChosen" as const },
-];
-
 export default async function CuentaPage() {
   const user = await getCurrentUser();
   const userDoc = user ? ((await usersCol.doc(user.uid).get()).data() as UserDoc | undefined) : undefined;
@@ -53,66 +45,50 @@ export default async function CuentaPage() {
         </div>
       </section>
 
-      {/* Comparacion de planes -- mismo acceso en los tres, distinta cadencia de pago.
-          Cada boton es un <form> con subscribeAction (Server Action, ver ./actions.ts):
-          crea una invoice de NOWPayments y redirige al checkout alojado por ellos -- no
-          hay UI de pago propia. */}
+      {/* Un solo plan (1 dic 2026, pedido del dueño: menos friccion/riesgo que varios
+          montos distintos contra NOWPayments) -- una sola tarjeta en vez de la grilla de
+          comparacion que tenia sentido con 2-3 planes. El form es un <form> con
+          subscribeAction (Server Action, ver ./actions.ts): crea una invoice de
+          NOWPayments y redirige al checkout alojado por ellos -- no hay UI de pago propia. */}
       <section>
         <h2 className="font-headline text-xl tracking-tight text-text">{t("plansTitle")}</h2>
         <p className="mt-1.5 max-w-xl text-sm text-text-dim">{t("plansSubtitle")}</p>
 
-        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {TIERS.map(({ key, badge }) => {
-            const highlighted = badge !== null;
-            return (
-              <div key={key} className="relative">
-                {badge && (
-                  <span className="glow-cta absolute -top-3 left-6 z-10 rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-ink">
-                    {t("planMostChosen")}
-                  </span>
-                )}
+        <div className="mt-6 max-w-sm">
+          <div className="panel-angular-sm flex h-full flex-col border border-accent bg-accent-soft px-6 py-6 glow-drop-accent">
+            <h3 className="font-headline text-lg tracking-tight text-text">{t("monthlyName")}</h3>
+            <p className="mt-1 text-sm text-text-dim">{t("monthlyTagline")}</p>
 
-                <div
-                  className={`panel-angular-sm flex h-full flex-col border px-6 py-6 ${
-                    highlighted ? "border-accent bg-accent-soft glow-drop-accent" : "border-line bg-surface"
-                  }`}
-                >
-                  <h3 className="font-headline text-lg tracking-tight text-text">{t(`${key}Name`)}</h3>
-                  <p className="mt-1 text-sm text-text-dim">{t(`${key}Tagline`)}</p>
+            <div className="mt-5 flex items-baseline gap-1">
+              <span className="text-glow-legendary font-data text-3xl text-legendary tabular">{t("monthlyPrice")}</span>
+              <span className="text-sm text-text-dim">{t("monthlyPeriod")}</span>
+            </div>
+            <ul className="mt-5 flex flex-1 flex-col gap-2 text-sm text-text-dim">
+              <li className="flex items-center gap-2">
+                <span className="h-1 w-1 shrink-0 rounded-full bg-accent" />
+                {t("monthlyFeature1")}
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="h-1 w-1 shrink-0 rounded-full bg-accent" />
+                {t("monthlyFeature2")}
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="h-1 w-1 shrink-0 rounded-full bg-accent" />
+                {t("monthlyFeature3")}
+              </li>
+            </ul>
 
-                  <div className="mt-5 flex items-baseline gap-1">
-                    <span className="text-glow-legendary font-data text-3xl text-legendary tabular">{t(`${key}Price`)}</span>
-                    <span className="text-sm text-text-dim">{t(`${key}Period`)}</span>
-                  </div>
-                  <ul className="mt-5 flex flex-1 flex-col gap-2 text-sm text-text-dim">
-                    <li className="flex items-center gap-2">
-                      <span className="h-1 w-1 shrink-0 rounded-full bg-accent" />
-                      {t(`${key}Feature1`)}
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <span className="h-1 w-1 shrink-0 rounded-full bg-accent" />
-                      {t(`${key}Feature2`)}
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <span className="h-1 w-1 shrink-0 rounded-full bg-accent" />
-                      {t(`${key}Feature3`)}
-                    </li>
-                  </ul>
-
-                  <form action={subscribeAction}>
-                    <input type="hidden" name="plan" value={key} />
-                    <input type="hidden" name="locale" value={locale} />
-                    <button
-                      type="submit"
-                      className="glow-cta mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-accent bg-accent-soft px-5 py-3 text-sm font-semibold text-accent transition hover:bg-accent hover:text-accent-ink"
-                    >
-                      {t(`${key}Cta`)}
-                    </button>
-                  </form>
-                </div>
-              </div>
-            );
-          })}
+            <form action={subscribeAction}>
+              <input type="hidden" name="plan" value="monthly" />
+              <input type="hidden" name="locale" value={locale} />
+              <button
+                type="submit"
+                className="glow-cta mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-accent bg-accent-soft px-5 py-3 text-sm font-semibold text-accent transition hover:bg-accent hover:text-accent-ink"
+              >
+                {t("monthlyCta")}
+              </button>
+            </form>
+          </div>
         </div>
       </section>
     </div>

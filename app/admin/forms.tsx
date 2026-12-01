@@ -53,10 +53,7 @@ export function RecordPaymentForm({ userId }: { userId: string }) {
   return (
     <form action={action} className="flex items-center gap-2">
       <input type="hidden" name="userId" value={userId} />
-      <select name="plan" defaultValue="monthly" className="rounded-lg border border-line bg-bg px-2 py-1.5 text-xs text-text outline-none focus:border-accent">
-        <option value="weekly">Semanal</option>
-        <option value="monthly">Mensual</option>
-      </select>
+      <input type="hidden" name="plan" value="monthly" />
       <button
         type="submit"
         disabled={pending}
