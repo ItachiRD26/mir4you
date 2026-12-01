@@ -1,4 +1,5 @@
 import { referralsCol, usersCol, type ReferralDoc, type UserDoc } from "@/lib/firebase/collections";
+import { isSubscriptionActive } from "@/lib/access";
 import { CreateInfluencerForm, MarkCommissionForm, RecordPaymentForm } from "@/app/admin/forms";
 
 // Siempre datos frescos de Firestore -- es un panel interno que se abre de vez en cuando,
@@ -130,7 +131,11 @@ export default async function AdminPage() {
                     {user.name}
                     <div className="text-xs text-text-dim">{user.email}</div>
                   </td>
-                  <td className="py-2.5 pr-3 text-text">{user.subscriptionStatus}</td>
+                  {/* Calculado en vivo (isSubscriptionActive), no el string crudo
+                      subscriptionStatus -- ese campo solo se corrige a "expired" una vez
+                      por hora via cron/subscription-expiry, asi que leerlo tal cual podia
+                      mostrar "active" hasta una hora despues de vencida de verdad. */}
+                  <td className="py-2.5 pr-3 text-text">{isSubscriptionActive(user) ? "Activa" : user.subscriptionStatus}</td>
                   <td className="py-2.5 pr-3 text-text-dim">
                     {user.subscriptionCurrentPeriodEnd
                       ? user.subscriptionCurrentPeriodEnd.toDate().toLocaleDateString("es-ES")

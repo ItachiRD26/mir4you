@@ -1,5 +1,39 @@
 import Image from "next/image";
 
+// Avatar de PERFIL (el usuario logueado, header/Cuenta) -- distinto de AccountAvatar mas
+// abajo, que es el retrato de una cuenta de MIR4 listada en xdraco. Reemplaza el selector
+// de avatares con gradientes fijos (pedido explicito del dueño, 1 dic 2026: "quita esa
+// madre solo pon las iniciales del nombre y un color random a cada perfil") -- el color no
+// se re-sortea en cada carga, sale de un hash determinista del email (estable, unico por
+// cuenta) para que cada persona vea siempre el mismo color.
+const PROFILE_AVATAR_COLORS = ["#e5202e", "#2563eb", "#16a34a", "#b45309", "#7c3aed", "#db2777", "#0891b2", "#ca8a04"];
+
+function hashSeed(seed: string): number {
+  let hash = 0;
+  for (let i = 0; i < seed.length; i++) hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+  return hash;
+}
+
+export function initialsOf(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "?";
+  if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
+  return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+}
+
+export function UserAvatar({ name, seed, size = 32 }: { name: string; seed: string; size?: number }) {
+  const colorSeed = seed || name || "?";
+  const color = PROFILE_AVATAR_COLORS[hashSeed(colorSeed) % PROFILE_AVATAR_COLORS.length];
+  return (
+    <span
+      className="flex shrink-0 items-center justify-center rounded-full font-display font-semibold text-white"
+      style={{ width: size, height: size, backgroundColor: color, fontSize: Math.round(size * 0.4) }}
+    >
+      {initialsOf(name || seed)}
+    </span>
+  );
+}
+
 export const RESOURCE_LABELS: Record<string, string> = {
   copper: "Copper",
   energy: "Energy",

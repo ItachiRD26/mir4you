@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import { adminAuth } from "@/lib/firebase/admin";
 import { usersCol } from "@/lib/firebase/collections";
+import { sendMail } from "@/lib/email";
+import { welcomeEmail } from "@/lib/emailTemplates";
 import { verifyTurnstileToken } from "@/lib/turnstile";
-import { buildNewUserDoc } from "@/lib/users";
+import { buildNewUserDoc, normalizeLocale } from "@/lib/users";
 import { createReferralRecord, resolveReferralCode } from "@/lib/referrals";
 
 export const runtime = "nodejs";
@@ -22,6 +24,10 @@ export async function POST(request: Request) {
   // pero no matchea a ningun influencer, se rechaza el registro en vez de ignorarlo en
   // silencio -- mejor que el usuario corrija un typo a que pierda el 10% sin darse cuenta.
   const referralCodeRaw = typeof body?.referralCode === "string" ? body.referralCode.trim() : "";
+  // Idioma actual del formulario de registro -- unico lugar donde se decide en que idioma
+  // mandarle los correos transaccionales a este usuario a futuro (ver preferredLocale en
+  // lib/firebase/collections.ts, nunca preguntado aparte).
+  const locale = typeof body?.locale === "string" ? body.locale : null;
 
   if (!email || !email.includes("@")) {
     return NextResponse.json({ code: "INVALID_EMAIL" }, { status: 400 });
@@ -49,6 +55,7 @@ export async function POST(request: Request) {
         name,
         referredByCode: influencer ? referralCodeRaw.trim().toUpperCase() : null,
         referredByUid: influencer?.uid ?? null,
+        locale,
       }),
     );
     if (influencer) {
@@ -60,6 +67,16 @@ export async function POST(request: Request) {
         influencerCode: referralCodeRaw.trim().toUpperCase(),
       });
     }
+
+    // Un correo de bienvenida que falla no debe tumbar el registro -- el usuario ya quedo
+    // creado y puede entrar igual, solo se queda sin ese correo puntual.
+    try {
+      const welcome = welcomeEmail(name, normalizeLocale(locale));
+      await sendMail({ to: email, subject: welcome.subject, html: welcome.html, text: welcome.text });
+    } catch (err) {
+      console.error("register: no se pudo mandar el correo de bienvenida:", err);
+    }
+
     return NextResponse.json({ ok: true, uid: userRecord.uid });
   } catch (err) {
     const firebaseCode = (err as { code?: string })?.code;

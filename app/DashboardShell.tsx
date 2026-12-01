@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
-import LocaleSwitcher from "@/app/LocaleSwitcher";
 import ThemeToggle from "@/app/ThemeToggle";
 import ProfileMenu from "@/app/ProfileMenu";
 import {
@@ -126,7 +125,6 @@ export default function DashboardShell({
   closeMenuLabel,
   name,
   email,
-  avatarId,
   logo,
   children,
 }: {
@@ -139,7 +137,6 @@ export default function DashboardShell({
   closeMenuLabel: string;
   name: string;
   email: string;
-  avatarId: number | null;
   logo: React.ReactNode;
   children: React.ReactNode;
 }) {
@@ -226,9 +223,11 @@ export default function DashboardShell({
             <HamburgerIcon />
           </button>
           <div className="ml-auto flex shrink-0 items-center gap-3">
+            {/* Selector de idioma sacado del dashboard a proposito (pedido del dueño, dic
+                2026) -- se queda solo en el header de la landing, de ahi en adelante el
+                idioma que tiene la cuenta es el que se capturo en el registro. */}
             <ThemeToggle />
-            <LocaleSwitcher />
-            <ProfileMenu name={name} email={email} avatarId={avatarId} />
+            <ProfileMenu name={name} email={email} />
           </div>
         </header>
         <main className="min-w-0 flex-1">

@@ -1,7 +1,7 @@
 "use client";
 
 import { signInWithEmailAndPassword } from "firebase/auth";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -22,6 +22,7 @@ type KnownErrorCode = (typeof KNOWN_ERROR_CODES)[number];
 
 export default function RegisterPage() {
   const t = useTranslations("Register");
+  const locale = useLocale();
   const router = useRouter();
   const searchParams = useSearchParams();
   const [name, setName] = useState("");
@@ -43,7 +44,7 @@ export default function RegisterPage() {
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password, captchaToken, referralCode: referralCode.trim() || undefined }),
+        body: JSON.stringify({ name, email, password, captchaToken, referralCode: referralCode.trim() || undefined, locale }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -95,6 +96,7 @@ export default function RegisterPage() {
             label={t("googleButton")}
             redirectTo="/dashboard"
             onError={() => setError(t("errorGoogle"))}
+            locale={locale}
           />
         </div>
 

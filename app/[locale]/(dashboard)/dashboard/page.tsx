@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { getLocale, getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 import SubscribeModal from "@/app/SubscribeModal";
 import { isSubscriptionActive } from "@/lib/access";
 import { getCurrentUser } from "@/lib/firebase/session";
@@ -242,11 +243,8 @@ export default async function DashboardPage() {
             {latest.map((c) => {
               const accent = CLASS_ACCENT[c.classId] ?? "#6b7280";
               return (
-                <a
+                <div
                   key={c.id}
-                  href={c.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
                   className="group relative flex items-center gap-3 overflow-hidden px-5 py-3 transition hover:bg-surface-hover"
                 >
                   <span
@@ -266,8 +264,29 @@ export default async function DashboardPage() {
                   <p className="shrink-0 font-data text-base font-medium text-accent tabular">
                     ${(c.priceWemix * rate).toFixed(2)}
                   </p>
-                  <ExternalLinkIcon className="shrink-0 text-text-dim transition group-hover:text-accent" />
-                </a>
+                  {/* Antes toda la fila era un solo <a> hacia xdraco -- pedido explicito
+                      del dueño: poder analizarla directo desde aca, sin tener que salir a
+                      xdraco primero. /analizar?seq= precarga y dispara el analisis solo
+                      (ver useEffect en analizar/page.tsx). */}
+                  <Link
+                    href={`/analizar?seq=${c.id}`}
+                    aria-label={t("analyzeAction")}
+                    title={t("analyzeAction")}
+                    className="shrink-0 rounded-full border border-line p-1.5 text-text-dim transition hover:border-accent hover:text-accent"
+                  >
+                    <AnalyzeIcon className="h-3.5 w-3.5" />
+                  </Link>
+                  <a
+                    href={c.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="xdraco"
+                    title="xdraco"
+                    className="shrink-0 rounded-full border border-line p-1.5 text-text-dim transition hover:border-accent hover:text-accent"
+                  >
+                    <ExternalLinkIcon className="h-3.5 w-3.5" />
+                  </a>
+                </div>
               );
             })}
           </div>

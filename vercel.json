@@ -7,6 +7,14 @@
     {
       "path": "/api/cron/detail-backfill",
       "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/cron/alert-scan",
+      "schedule": "*/15 * * * *"
+    },
+    {
+      "path": "/api/cron/subscription-expiry",
+      "schedule": "0 * * * *"
     }
   ]
 }

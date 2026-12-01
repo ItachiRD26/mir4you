@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import { adminAuth } from "@/lib/firebase/admin";
 import { usersCol } from "@/lib/firebase/collections";
+import { sendMail } from "@/lib/email";
+import { welcomeEmail } from "@/lib/emailTemplates";
 import { clearSessionCookie, createSessionCookie, setSessionCookie } from "@/lib/firebase/session";
-import { buildNewUserDoc } from "@/lib/users";
+import { buildNewUserDoc, normalizeLocale } from "@/lib/users";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,6 +16,7 @@ export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const idToken = typeof body?.idToken === "string" ? body.idToken : "";
+  const locale = typeof body?.locale === "string" ? body.locale : null;
   if (!idToken) {
     return NextResponse.json({ error: "Falta idToken" }, { status: 400 });
   }
@@ -32,7 +35,19 @@ export async function POST(request: Request) {
       // existe en el formulario de registro con email/password) -- si en el futuro hace
       // falta, se puede mandar el codigo por query param igual que se hace con el ?ref=
       // de la pagina de registro y leerlo aca tambien.
-      await userRef.set(buildNewUserDoc({ email: decoded.email ?? "", name: decoded.name ?? "" }));
+      await userRef.set(buildNewUserDoc({ email: decoded.email ?? "", name: decoded.name ?? "", locale }));
+
+      // Try/catch propio (no el de afuera) -- si el correo falla, el login/registro con
+      // Google ya se completo igual, no corresponde devolverle un 401 a alguien que SI
+      // pudo entrar.
+      try {
+        const welcome = welcomeEmail(decoded.name ?? "", normalizeLocale(locale));
+        if (decoded.email) {
+          await sendMail({ to: decoded.email, subject: welcome.subject, html: welcome.html, text: welcome.text });
+        }
+      } catch (err) {
+        console.error("session: no se pudo mandar el correo de bienvenida:", err);
+      }
     }
 
     return NextResponse.json({ ok: true });

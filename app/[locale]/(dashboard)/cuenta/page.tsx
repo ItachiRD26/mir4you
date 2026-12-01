@@ -2,7 +2,9 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { isSubscriptionActive } from "@/lib/access";
 import { getCurrentUser } from "@/lib/firebase/session";
 import { usersCol, type UserDoc } from "@/lib/firebase/collections";
-import AvatarPicker from "@/app/AvatarPicker";
+import { SITE_URL } from "@/lib/siteUrl";
+import { UserAvatar } from "@/app/shared";
+import ReferralCodeCard from "@/app/ReferralCodeCard";
 import { subscribeAction } from "./actions";
 
 export default async function CuentaPage() {
@@ -21,13 +23,24 @@ export default async function CuentaPage() {
           <p className="mt-1 text-text">{userDoc?.email}</p>
         </section>
 
-        <section className="panel-angular-sm border border-line bg-surface px-6 py-6">
-          <p className="text-sm text-text-dim">{t("avatarLabel")}</p>
-          <div className="mt-3">
-            <AvatarPicker currentAvatarId={userDoc?.avatarId ?? null} />
+        <section className="panel-angular-sm flex items-center gap-4 border border-line bg-surface px-6 py-6">
+          <UserAvatar name={userDoc?.name ?? ""} seed={userDoc?.email ?? ""} size={48} />
+          <div>
+            <p className="text-sm text-text-dim">{t("avatarLabel")}</p>
+            <p className="mt-1 text-text">{userDoc?.name || userDoc?.email}</p>
           </div>
         </section>
       </div>
+
+      {userDoc?.role === "influencer" && userDoc.referralCode && (
+        <ReferralCodeCard
+          link={`${SITE_URL}/register?ref=${userDoc.referralCode}`}
+          title={t("referralTitle")}
+          hint={t("referralHint")}
+          copyLabel={t("referralCopy")}
+          copiedLabel={t("referralCopied")}
+        />
+      )}
 
       <section className="panel-angular-sm border border-line bg-surface px-6 py-6">
         <div className="flex flex-wrap items-center justify-between gap-3">

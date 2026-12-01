@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { useState, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
 import type {
   CodexCategory,
   CosmicHarmonyCircle,
@@ -188,16 +189,18 @@ function ExpandableItemGrid<T>({
   );
 }
 
-export default function AnalizarPage() {
+function AnalizarForm() {
   const t = useTranslations("Analizar");
-  const [input, setInput] = useState("");
+  const searchParams = useSearchParams();
+  const seqFromUrl = searchParams.get("seq");
+  const [input, setInput] = useState(seqFromUrl ?? "");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [paywalled, setPaywalled] = useState(false);
   const [result, setResult] = useState<AnalysisResult | null>(null);
 
-  async function analyze() {
-    const value = input.trim();
+  async function analyze(overrideValue?: string) {
+    const value = (overrideValue ?? input).trim();
     if (!value) return;
     setLoading(true);
     setError(null);
@@ -218,6 +221,21 @@ export default function AnalizarPage() {
       setLoading(false);
     }
   }
+
+  // Pedido explicito del dueño: poder analizar una cuenta directo desde el Overview sin
+  // tener que copiar/pegar el link a mano -- el boton "Analizar" de ahi navega a
+  // /analizar?seq={id} y esto dispara el analisis solo apenas carga la pagina, en vez de
+  // obligar a tocar el boton de nuevo. Solo una vez por valor de seq (no cada render).
+  // Disparar un fetch (que arranca poniendo loading=true) cuando cambia el parametro de
+  // la URL es exactamente el patron correcto aca, no un bug -- no hay forma de evitarlo
+  // sin inventar una vuelta extra solo para callar el lint.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (seqFromUrl) analyze(seqFromUrl);
+    // analyze se omite a proposito de las dependencias -- es una nueva funcion en cada
+    // render, incluirla dispararia el efecto (y el fetch) en bucle.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seqFromUrl]);
 
   const totalTradeable = result?.tradeableItems.reduce((sum, i) => sum + i.cantidad, 0) ?? 0;
   const resourceEntries = result ? Object.entries(result.resources).filter(([, v]) => v > 0) : [];
@@ -258,7 +276,7 @@ export default function AnalizarPage() {
             className="flex-1 rounded-lg border border-line bg-surface px-4 py-3 text-sm text-text outline-none transition focus:border-accent"
           />
           <button
-            onClick={analyze}
+            onClick={() => analyze()}
             disabled={loading || !input.trim()}
             className="flex shrink-0 items-center gap-2 rounded-lg border border-accent bg-accent-soft px-5 py-3 text-sm font-medium text-accent transition hover:bg-accent hover:text-bg disabled:cursor-not-allowed disabled:opacity-50"
           >
@@ -758,5 +776,13 @@ export default function AnalizarPage() {
         </>
       )}
     </div>
+  );
+}
+
+export default function AnalizarPage() {
+  return (
+    <Suspense>
+      <AnalizarForm />
+    </Suspense>
   );
 }

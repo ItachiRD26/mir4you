@@ -1,14 +1,13 @@
 "use client";
 
-import { sendPasswordResetEmail } from "firebase/auth";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useState } from "react";
 import { Link } from "@/i18n/navigation";
-import { clientAuth } from "@/lib/firebase/client";
 
 export default function ForgotPasswordPage() {
   const t = useTranslations("ForgotPassword");
+  const locale = useLocale();
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -17,12 +16,17 @@ export default function ForgotPasswordPage() {
     e.preventDefault();
     setLoading(true);
     try {
-      await sendPasswordResetEmail(clientAuth, email);
+      // El endpoint siempre responde ok:true exista o no el email (ver
+      // app/api/auth/forgot-password/route.ts) -- no hay que distinguir el caso de red
+      // caida del caso "no existe", mostramos el mismo mensaje de todas formas, igual que
+      // login/page.tsx hace con las credenciales.
+      await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, locale }),
+      });
     } catch {
-      // Si el email no esta registrado, Firebase tira auth/user-not-found -- lo
-      // ignoramos a proposito y mostramos el mismo mensaje de "listo, revisa tu correo"
-      // de todas formas, igual que login/page.tsx hace con las credenciales: no hay que
-      // dejar que alguien use este formulario para averiguar que emails existen.
+      // red caida -- se ignora, ver comentario de arriba.
     } finally {
       setSent(true);
       setLoading(false);

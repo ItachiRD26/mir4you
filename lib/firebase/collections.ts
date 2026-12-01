@@ -6,15 +6,10 @@ export interface UserDoc {
   email: string;
   name: string;
   createdAt: Timestamp;
-  telegramChatId: string | null;
-  telegramLinkToken: string | null;
   subscriptionStatus: "none" | "active" | "expired";
   subscriptionCurrentPeriodEnd: Timestamp | null;
   hasUsedFreeSearch: boolean;
   freeSearchUsedAt: Timestamp | null;
-  // Indice dentro de AVATAR_OPTIONS (app/avatars.ts) -- null = sin elegir, se muestra
-  // iniciales por defecto.
-  avatarId: number | null;
   // Ecosistema de referidos (pedido explicito del dueño, nov 2026): "solo tendran link
   // de referido los usuarios influencer que yo haga" -- role nunca lo elige el usuario,
   // solo se pone en "influencer" a mano desde el panel de admin (ver app/admin). Un
@@ -29,6 +24,12 @@ export interface UserDoc {
   // recordPayment) -- evita que un usuario referido reciba el 10% de descuento mas de
   // una vez (ej. si cancela y vuelve a pagar un mes despues).
   firstPaymentDiscountUsed: boolean;
+  // Capturado automaticamente del segmento de locale de la URL en el momento del
+  // registro/primer login (nunca preguntado aparte) -- unico lugar donde se decide en que
+  // idioma mandarle los correos transaccionales a este usuario (ver lib/emailTemplates.ts).
+  // No hay pantalla para cambiarlo todavia; si hace falta mas adelante, este es el campo a
+  // exponer en un selector dentro de Cuenta.
+  preferredLocale: "es" | "en" | "pt";
 }
 
 // Guarda el ULTIMO set de filtros que el usuario uso en una categoria de busqueda, para
@@ -51,6 +52,33 @@ export interface SearchFilterDoc {
 // servidor, pase lo que pase con el tamanio del pool. De paso, al quedar guardado en
 // Firestore, sirve como "busquedas recientes" (se puede retomar si el usuario recarga o
 // revisar los resultados despues sin tener que volver a buscar).
+// Una busqueda guardada por nombre (Fase 7, dic 2026, pedido del dueño: "alerta por correo
+// de cuando encuentras algo que estaban buscando") -- a diferencia de SearchFilterDoc (un
+// solo doc que se sobreescribe por categoria), esto es una LISTA: el usuario puede tener
+// varias alertas activas a la vez, cada una con su propio nombre y criterio. El cron de
+// app/api/cron/alert-scan/route.ts recorre TODAS las de la coleccion en cada corrida,
+// re-corre el mismo matcher que usa la busqueda en vivo de esa categoria contra el cache de
+// nft_cache, y manda un correo cuando aparece un listing nuevo que no se le haya avisado
+// todavia (ver AlertDeliveryDoc).
+export interface SavedSearchDoc {
+  userId: string;
+  category: string;
+  name: string;
+  criteria: Record<string, unknown>;
+  createdAt: Timestamp;
+  lastCheckedAt: Timestamp | null;
+}
+
+// Un doc por (savedSearchId, listingSeq) ya avisado -- id = `${savedSearchId}_${listingSeq}`.
+// Existe solo para que el cron nunca mande el mismo listing dos veces por la misma alerta;
+// no se lee para nada mas (no es un historial para mostrarle al usuario).
+export interface AlertDeliveryDoc {
+  savedSearchId: string;
+  userId: string;
+  listingSeq: string;
+  deliveredAt: Timestamp;
+}
+
 export interface SearchJobDoc {
   userId: string;
   category: string;

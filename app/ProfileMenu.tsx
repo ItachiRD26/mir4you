@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { clientAuth } from "@/lib/firebase/client";
-import { getAvatarGradient } from "@/app/avatars";
+import { UserAvatar } from "@/app/shared";
 
 function ChevronIcon({ open }: { open: boolean }) {
   return (
@@ -21,15 +21,7 @@ function ChevronIcon({ open }: { open: boolean }) {
   );
 }
 
-export default function ProfileMenu({
-  name,
-  email,
-  avatarId,
-}: {
-  name: string;
-  email: string;
-  avatarId: number | null;
-}) {
+export default function ProfileMenu({ name, email }: { name: string; email: string }) {
   const t = useTranslations("ProfileMenu");
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -52,8 +44,6 @@ export default function ProfileMenu({
     router.refresh();
   }
 
-  const initial = (name || email || "?").trim().charAt(0).toUpperCase();
-
   return (
     <div ref={containerRef} className="relative">
       <button
@@ -61,12 +51,7 @@ export default function ProfileMenu({
         onClick={() => setOpen((v) => !v)}
         className="flex items-center gap-2 rounded-full border border-line py-1 pl-1 pr-2.5 transition hover:border-accent"
       >
-        <span
-          className="flex h-7 w-7 items-center justify-center rounded-full font-display text-xs font-semibold text-white"
-          style={{ background: getAvatarGradient(avatarId) }}
-        >
-          {initial}
-        </span>
+        <UserAvatar name={name} seed={email} size={28} />
         <ChevronIcon open={open} />
       </button>
 

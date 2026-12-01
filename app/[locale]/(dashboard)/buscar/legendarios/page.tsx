@@ -149,6 +149,9 @@ export default function BuscarLegendariosPage() {
   const [paywalled, setPaywalled] = useState(false);
   const [matches, setMatches] = useState<LegendariosMatch[] | null>(null);
   const [searchMeta, setSearchMeta] = useState<{ candidatesFound: number; checked: number } | null>(null);
+  const [savingAlert, setSavingAlert] = useState(false);
+  const [alertSaved, setAlertSaved] = useState(false);
+  const [alertError, setAlertError] = useState(false);
 
   function update<K extends keyof LegendariosFields>(key: K, value: LegendariosFields[K]) {
     setFields((prev) => ({ ...prev, [key]: value }));
@@ -194,6 +197,24 @@ export default function BuscarLegendariosPage() {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
       setSearching(false);
+    }
+  }
+
+  async function saveAlert() {
+    setSavingAlert(true);
+    setAlertError(false);
+    try {
+      const res = await fetch("/api/alerts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ category: "legendarios", name: t("title"), criteria: fields }),
+      });
+      if (!res.ok) throw new Error("No se pudo guardar la alerta");
+      setAlertSaved(true);
+    } catch {
+      setAlertError(true);
+    } finally {
+      setSavingAlert(false);
     }
   }
 
@@ -311,7 +332,20 @@ export default function BuscarLegendariosPage() {
               </div>
 
               {matches.length === 0 ? (
-                <div className="px-6 py-14 text-center text-sm text-text-dim">{t("noMatches")}</div>
+                <div className="flex flex-col items-center gap-3 px-6 py-14 text-center">
+                  <p className="text-sm text-text-dim">{t("noMatches")}</p>
+                  <div>
+                    <button
+                      type="button"
+                      onClick={saveAlert}
+                      disabled={savingAlert || alertSaved}
+                      className="rounded-full border border-line bg-bg px-4 py-2 text-sm text-text-dim transition hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-70"
+                    >
+                      {alertSaved ? t("activateAlertSaved") : savingAlert ? t("activateAlertSaving") : t("activateAlert")}
+                    </button>
+                    {alertError && <p className="mt-2 text-xs text-new">{t("activateAlertError")}</p>}
+                  </div>
+                </div>
               ) : (
                 <ResultsList
                   items={matches}

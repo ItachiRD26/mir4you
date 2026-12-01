@@ -11,11 +11,13 @@ export default function GoogleSignInButton({
   onError,
   onBeforeRedirect,
   redirectTo,
+  locale,
 }: {
   label: string;
   onError: (message: string) => void;
   onBeforeRedirect?: () => void;
   redirectTo: string;
+  locale?: string;
 }) {
   const [loading, setLoading] = useState(false);
 
@@ -28,7 +30,7 @@ export default function GoogleSignInButton({
       const sessionRes = await fetch("/api/auth/session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idToken }),
+        body: JSON.stringify({ idToken, locale }),
       });
       if (!sessionRes.ok) throw new Error("session failed");
 

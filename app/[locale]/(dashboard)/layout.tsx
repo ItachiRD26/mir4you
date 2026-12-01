@@ -46,7 +46,6 @@ export default async function DashboardLayout({ children }: { children: React.Re
       logo={<Logo />}
       name={userDoc?.name ?? ""}
       email={userDoc?.email ?? user.email ?? ""}
-      avatarId={userDoc?.avatarId ?? null}
     >
       {children}
     </DashboardShell>

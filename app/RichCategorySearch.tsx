@@ -44,6 +44,17 @@ import { formatQuantity } from "@/app/QuantityPicker";
 type SortKey = "newest" | "price-asc" | "price-desc" | "power-desc" | "level-desc";
 type ViewMode = "list" | "grid";
 
+// jobCategory (string) -> clave bajo DashboardLayout.nav -- ver comentario de tNav mas
+// abajo.
+const CATEGORY_NAV_KEY: Record<string, string> = {
+  "materials-fabrication": "materialesFabricacion",
+  "materials-growth": "materialesCrecimiento",
+  equipment: "equipamiento",
+  "magic-stones": "piedrasMagicas",
+  sundry: "invocaciones",
+  resources: "recursos",
+};
+
 type FilterFields = Pick<
   WatcherConfig,
   | "levelMin"
@@ -487,6 +498,10 @@ export default function RichCategorySearch({
 }) {
   const t = useTranslations("BuscarGeneral");
   const tp = useTranslations("Presets");
+  // Solo para el nombre default de una alerta guardada (ver saveAlert) -- RichCategorySearch
+  // nunca muestra un <h1> propio (el nombre de la pagina ya se ve resaltado en el sidebar),
+  // asi que el nombre mas humano que existe para cada categoria es su label de navegacion.
+  const tNav = useTranslations("DashboardLayout");
   const subscribed = useSubscribed();
   const defaultFields = useMemo<FilterFields>(
     () => ({
@@ -536,6 +551,13 @@ export default function RichCategorySearch({
   const [paywalled, setPaywalled] = useState(false);
   const [matches, setMatches] = useState<Match[] | null>(null);
   const [searchMeta, setSearchMeta] = useState<{ candidatesFound: number; checked: number } | null>(null);
+  // Estado del boton "Avisarme por correo" del estado vacio (ver mas abajo) -- guarda los
+  // filtros actuales como una alerta (ver app/api/alerts/route.ts) para que el cron de
+  // lib/alerts.ts avise por correo apenas aparezca una cuenta que matchee, sin tener que
+  // volver a esta pagina.
+  const [savingAlert, setSavingAlert] = useState(false);
+  const [alertSaved, setAlertSaved] = useState(false);
+  const [alertError, setAlertError] = useState(false);
   const [recentJobs, setRecentJobs] = useState<RecentJob[]>([]);
   const [showAllRecent, setShowAllRecent] = useState(false);
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
@@ -1090,6 +1112,28 @@ export default function RichCategorySearch({
     } finally {
       setSearching(false);
       currentJobIdRef.current = null;
+    }
+  }
+
+  async function saveAlert() {
+    setSavingAlert(true);
+    setAlertError(false);
+    try {
+      const res = await fetch("/api/alerts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          category: jobCategory,
+          name: tNav(`nav.${CATEGORY_NAV_KEY[jobCategory] ?? jobCategory}`),
+          criteria: { ...fields, wemixFallbackUsd: 0.26 },
+        }),
+      });
+      if (!res.ok) throw new Error("No se pudo guardar la alerta");
+      setAlertSaved(true);
+    } catch {
+      setAlertError(true);
+    } finally {
+      setSavingAlert(false);
     }
   }
 
@@ -1930,8 +1974,21 @@ export default function RichCategorySearch({
           )}
 
           {sortedMatches.length === 0 ? (
-            <div className="px-6 py-14 text-center text-sm text-text-dim">
-              {searching ? t("searchingNoMatchesYet") : t("noMatches")}
+            <div className="flex flex-col items-center gap-3 px-6 py-14 text-center">
+              <p className="text-sm text-text-dim">{searching ? t("searchingNoMatchesYet") : t("noMatches")}</p>
+              {!searching && (
+                <div>
+                  <button
+                    type="button"
+                    onClick={saveAlert}
+                    disabled={savingAlert || alertSaved}
+                    className="rounded-full border border-line bg-bg px-4 py-2 text-sm text-text-dim transition hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-70"
+                  >
+                    {alertSaved ? t("activateAlertSaved") : savingAlert ? t("activateAlertSaving") : t("activateAlert")}
+                  </button>
+                  {alertError && <p className="mt-2 text-xs text-new">{t("activateAlertError")}</p>}
+                </div>
+              )}
             </div>
           ) : (
             <ResultsList

@@ -10,6 +10,8 @@ import {
   type UserDoc,
 } from "@/lib/firebase/collections";
 import { commissionForAmount, PLAN_DAYS, priceForPlan, round2, type PlanKey } from "@/lib/pricing";
+import { sendMail } from "@/lib/email";
+import { commissionEarnedEmail, paymentConfirmationEmail } from "@/lib/emailTemplates";
 
 export function normalizeReferralCode(raw: string): string {
   return raw
@@ -140,19 +142,53 @@ export async function recordPayment(params: {
     ...(discountApplied ? { firstPaymentDiscountUsed: true } : {}),
   });
 
+  // Un correo que falla (confirmacion de pago, comision) no debe tumbar el registro del
+  // pago en si -- ya se acredito la suscripcion/comision en Firestore, el usuario/
+  // influencer solo se queda sin ese correo puntual.
+  try {
+    const confirmation = paymentConfirmationEmail(
+      { name: user.name, amountUsd, periodEnd: new Date(newEndMs) },
+      user.preferredLocale,
+    );
+    await sendMail({ to: user.email, subject: confirmation.subject, html: confirmation.html, text: confirmation.text });
+  } catch (err) {
+    console.error(`recordPayment: no se pudo mandar el correo de confirmacion a ${params.userId}:`, err);
+  }
+
   if (isReferred && user.referredByUid) {
     const referralRef = referralsCol.doc(params.userId);
+    let newTotalCommissionOwedUsd = 0;
     await db.runTransaction(async (tx) => {
       const snap = await tx.get(referralRef);
       if (!snap.exists) return;
       const referral = snap.data() as ReferralDoc;
       const totalPaid = round2(referral.totalPaidByReferredUsd + amountUsd);
+      newTotalCommissionOwedUsd = round2(commissionForAmount(totalPaid) - referral.commissionPaidOutUsd);
       tx.update(referralRef, {
         hasPaid: true,
         totalPaidByReferredUsd: totalPaid,
-        totalCommissionOwedUsd: round2(commissionForAmount(totalPaid) - referral.commissionPaidOutUsd),
+        totalCommissionOwedUsd: newTotalCommissionOwedUsd,
       });
     });
+
+    try {
+      const influencerSnap = await usersCol.doc(user.referredByUid).get();
+      if (influencerSnap.exists) {
+        const influencer = influencerSnap.data() as UserDoc;
+        const commission = commissionEarnedEmail(
+          {
+            influencerName: influencer.name,
+            referredName: user.name,
+            commissionUsd: commissionForAmount(amountUsd),
+            totalOwedUsd: newTotalCommissionOwedUsd,
+          },
+          influencer.preferredLocale,
+        );
+        await sendMail({ to: influencer.email, subject: commission.subject, html: commission.html, text: commission.text });
+      }
+    } catch (err) {
+      console.error(`recordPayment: no se pudo mandar el correo de comision al influencer ${user.referredByUid}:`, err);
+    }
   }
 
   return { amountUsd, discountApplied };

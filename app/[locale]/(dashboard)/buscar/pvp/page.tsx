@@ -353,6 +353,9 @@ export default function BuscarPvpPage() {
   const [relaxed, setRelaxed] = useState(false);
   const [cancelled, setCancelled] = useState(false);
   const [statSearch, setStatSearch] = useState("");
+  const [savingAlert, setSavingAlert] = useState(false);
+  const [alertSaved, setAlertSaved] = useState(false);
+  const [alertError, setAlertError] = useState(false);
   const abortControllerRef = useRef<AbortController | null>(null);
 
   // Recupera el ultimo set de filtros que el usuario uso en esta categoria (atado a su
@@ -443,6 +446,24 @@ export default function BuscarPvpPage() {
 
   function stopSearch() {
     abortControllerRef.current?.abort();
+  }
+
+  async function saveAlert() {
+    setSavingAlert(true);
+    setAlertError(false);
+    try {
+      const res = await fetch("/api/alerts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ category: "pvp", name: t("title"), criteria: { ...fields, wemixFallbackUsd: 0.26 } }),
+      });
+      if (!res.ok) throw new Error("No se pudo guardar la alerta");
+      setAlertSaved(true);
+    } catch {
+      setAlertError(true);
+    } finally {
+      setSavingAlert(false);
+    }
   }
 
   function seeSimilar() {
@@ -929,13 +950,14 @@ export default function BuscarPvpPage() {
                 </button>
                 <button
                   type="button"
-                  disabled
-                  title={t("activateAlertTooltip")}
-                  className="cursor-not-allowed rounded-full border border-line bg-bg px-4 py-2 text-sm text-text-dim opacity-60"
+                  onClick={saveAlert}
+                  disabled={savingAlert || alertSaved}
+                  className="rounded-full border border-line bg-bg px-4 py-2 text-sm text-text-dim transition hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-70"
                 >
-                  {t("activateAlert")}
+                  {alertSaved ? t("activateAlertSaved") : savingAlert ? t("activateAlertSaving") : t("activateAlert")}
                 </button>
               </div>
+              {alertError && <p className="text-xs text-new">{t("activateAlertError")}</p>}
             </div>
           ) : (
             <ResultsList

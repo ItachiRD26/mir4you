@@ -1,11 +1,17 @@
-import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { getCurrentUser } from "@/lib/firebase/session";
 import LocaleSwitcher from "@/app/LocaleSwitcher";
 import Logo from "@/app/Logo";
 import ThemeToggle from "@/app/ThemeToggle";
 
-export default function MarketingLayout({ children }: { children: React.ReactNode }) {
-  const t = useTranslations("Nav");
+export default async function MarketingLayout({ children }: { children: React.ReactNode }) {
+  const t = await getTranslations("Nav");
+  // Si ya hay una sesion activa (cookie httpOnly leida server-side, sin round-trip al
+  // cliente) no tiene sentido mostrarle "Iniciar sesion"/"Empezar" a alguien que ya tiene
+  // cuenta -- pedido explicito del dueño, dic 2026: que el header de la landing lo mande
+  // directo al dashboard en vez de por el flujo de login otra vez.
+  const user = await getCurrentUser();
 
   return (
     <div className="flex min-h-screen w-full flex-col">
@@ -28,15 +34,26 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
           <div className="flex items-center gap-4 text-sm">
             <LocaleSwitcher />
             <ThemeToggle />
-            <Link href="/login" className="hidden text-text-dim transition hover:text-text sm:inline">
-              {t("login")}
-            </Link>
-            <Link
-              href="/register"
-              className="rounded-full bg-accent px-4 py-2 font-medium text-accent-ink transition hover:opacity-90"
-            >
-              {t("getStarted")}
-            </Link>
+            {user ? (
+              <Link
+                href="/dashboard"
+                className="rounded-full bg-accent px-4 py-2 font-medium text-accent-ink transition hover:opacity-90"
+              >
+                {t("dashboard")}
+              </Link>
+            ) : (
+              <>
+                <Link href="/login" className="hidden text-text-dim transition hover:text-text sm:inline">
+                  {t("login")}
+                </Link>
+                <Link
+                  href="/register"
+                  className="rounded-full bg-accent px-4 py-2 font-medium text-accent-ink transition hover:opacity-90"
+                >
+                  {t("getStarted")}
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </header>

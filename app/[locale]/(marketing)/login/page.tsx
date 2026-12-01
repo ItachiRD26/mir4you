@@ -1,7 +1,7 @@
 "use client";
 
 import { signInWithEmailAndPassword } from "firebase/auth";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useRouter as useNextRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
@@ -12,6 +12,7 @@ import GoogleSignInButton from "@/app/GoogleSignInButton";
 
 function LoginForm() {
   const t = useTranslations("Login");
+  const locale = useLocale();
   // useRouter de next/navigation (no el de i18n/navigation): "next" ya viene con el
   // prefijo de locale resuelto desde proxy.ts (ej. "/es/dashboard"), asi que hay que
   // navegar ahi directo sin que next-intl le agregue el prefijo de nuevo.
@@ -86,6 +87,7 @@ function LoginForm() {
             label={t("googleButton")}
             redirectTo={googleRedirectTo}
             onError={() => setError(t("errorGoogle"))}
+            locale={locale}
           />
         </div>
 
