@@ -4,16 +4,20 @@
 // referidos ni la comision de influencer. Los textos de la pagina de Cuenta se quedan
 // como estan (siguen viniendo de i18n, son solo la vidriera) -- esto es para la logica de
 // pagos/referidos, que SI necesita el numero crudo.
-export type PlanKey = "weekly" | "monthly" | "annual";
+export type PlanKey = "weekly" | "monthly";
 
-// Precios confirmados por el dueño (2026-11-20): semanal $1.49, mensual $4.99, anual
-// $39.99. Mismos valores que ya estaban en messages/*.json -- si el dueño cambia un
-// precio, hay que tocar ambos lados (esto y las traducciones) hasta que se unifique en
-// una sola fuente.
+// Precios redondeados a numeros enteros (cambio 30 nov 2026, pedido del dueño) -- antes
+// $1.49/$4.99 con centavos, pero un pago real en SHIBA quedo marcado como "parcial" por
+// una diferencia de fracciones de centavo (precision del token al convertir el monto
+// exacto). Montos redondos no eliminan el problema de raiz (la conversion a cripto sigue
+// teniendo decimales de todas formas), pero la causa real ya se arreglo aparte -- ver
+// PAID_STATUSES en app/api/payments/nowpayments/webhook/route.ts (ahora tambien acredita
+// "partially_paid", no solo "finished"). El plan anual se saco del todo (mismo pedido):
+// menos friccion/riesgo de este mismo problema en un pago mas grande, y simplifica la
+// pagina de Cuenta a 2 opciones en vez de 3.
 export const PLAN_PRICES_USD: Record<PlanKey, number> = {
-  weekly: 1.49,
-  monthly: 4.99,
-  annual: 39.99,
+  weekly: 2,
+  monthly: 6,
 };
 
 // Cuantos dias extiende cada plan la suscripcion al registrar un pago (ver
@@ -21,7 +25,6 @@ export const PLAN_PRICES_USD: Record<PlanKey, number> = {
 export const PLAN_DAYS: Record<PlanKey, number> = {
   weekly: 7,
   monthly: 30,
-  annual: 365,
 };
 
 // Pedido explicito del dueño, nov 2026: "los usuarios normales que entren con el link

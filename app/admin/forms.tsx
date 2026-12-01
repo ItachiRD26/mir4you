@@ -56,7 +56,6 @@ export function RecordPaymentForm({ userId }: { userId: string }) {
       <select name="plan" defaultValue="monthly" className="rounded-lg border border-line bg-bg px-2 py-1.5 text-xs text-text outline-none focus:border-accent">
         <option value="weekly">Semanal</option>
         <option value="monthly">Mensual</option>
-        <option value="annual">Anual</option>
       </select>
       <button
         type="submit"

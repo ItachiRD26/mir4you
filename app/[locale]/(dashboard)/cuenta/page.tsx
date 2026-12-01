@@ -5,13 +5,12 @@ import { usersCol, type UserDoc } from "@/lib/firebase/collections";
 import AvatarPicker from "@/app/AvatarPicker";
 import { subscribeAction } from "./actions";
 
-// Precios confirmados por el dueño (2026-11-20): semanal $1.49, mensual $4.99, anual
-// $39.99 (~33% menos que pagar mes a mes). Definidos en Cuenta.weeklyPrice/.monthlyPrice/
-// .annualPrice/.annualNote en es.json/en.json/pt.json.
+// Precios redondeados (30 nov 2026, ver lib/pricing.ts): semanal $2, mensual $6. Plan
+// anual sacado del todo (mismo cambio). Definidos en Cuenta.weeklyPrice/.monthlyPrice en
+// es.json/en.json/pt.json.
 const TIERS = [
-  { key: "weekly", badge: null as "mostChosen" | "bestValue" | null },
+  { key: "weekly", badge: null as "mostChosen" | null },
   { key: "monthly", badge: "mostChosen" as const },
-  { key: "annual", badge: "bestValue" as const },
 ];
 
 export default async function CuentaPage() {
@@ -62,14 +61,14 @@ export default async function CuentaPage() {
         <h2 className="font-headline text-xl tracking-tight text-text">{t("plansTitle")}</h2>
         <p className="mt-1.5 max-w-xl text-sm text-text-dim">{t("plansSubtitle")}</p>
 
-        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
           {TIERS.map(({ key, badge }) => {
             const highlighted = badge !== null;
             return (
               <div key={key} className="relative">
                 {badge && (
                   <span className="glow-cta absolute -top-3 left-6 z-10 rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-ink">
-                    {t(`plan${badge === "mostChosen" ? "MostChosen" : "BestValue"}`)}
+                    {t("planMostChosen")}
                   </span>
                 )}
 
@@ -85,8 +84,6 @@ export default async function CuentaPage() {
                     <span className="text-glow-legendary font-data text-3xl text-legendary tabular">{t(`${key}Price`)}</span>
                     <span className="text-sm text-text-dim">{t(`${key}Period`)}</span>
                   </div>
-                  {key === "annual" && <p className="mt-1 text-xs text-text-dim">{t("annualNote")}</p>}
-
                   <ul className="mt-5 flex flex-1 flex-col gap-2 text-sm text-text-dim">
                     <li className="flex items-center gap-2">
                       <span className="h-1 w-1 shrink-0 rounded-full bg-accent" />

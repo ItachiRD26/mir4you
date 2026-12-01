@@ -5,9 +5,8 @@ import { useTranslations } from "next-intl";
 import { subscribeAction } from "@/app/[locale]/(dashboard)/cuenta/actions";
 
 const TIERS = [
-  { key: "weekly", badge: null as "mostChosen" | "bestValue" | null },
+  { key: "weekly", badge: null as "mostChosen" | null },
   { key: "monthly", badge: "mostChosen" as const },
-  { key: "annual", badge: "bestValue" as const },
 ];
 
 // Mismas 3 tarjetas que Cuenta/page.tsx, pero en un modal -- para que suscribirse desde
@@ -67,14 +66,14 @@ export default function SubscribeModal({
               </button>
             </div>
 
-            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
               {TIERS.map(({ key, badge }) => {
                 const highlighted = badge !== null;
                 return (
                   <div key={key} className="relative">
                     {badge && (
                       <span className="glow-cta absolute -top-3 left-6 z-10 rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-ink">
-                        {t(`plan${badge === "mostChosen" ? "MostChosen" : "BestValue"}`)}
+                        {t("planMostChosen")}
                       </span>
                     )}
                     <div
@@ -91,8 +90,6 @@ export default function SubscribeModal({
                         </span>
                         <span className="text-sm text-text-dim">{t(`${key}Period`)}</span>
                       </div>
-                      {key === "annual" && <p className="mt-1 text-xs text-text-dim">{t("annualNote")}</p>}
-
                       <ul className="mt-4 flex flex-1 flex-col gap-1.5 text-sm text-text-dim">
                         <li className="flex items-center gap-2">
                           <span className="h-1 w-1 shrink-0 rounded-full bg-accent" />

@@ -113,12 +113,13 @@ export interface JobStateDoc {
   lastSummary: Record<string, unknown>;
 }
 
-// Un pago registrado para un usuario -- hoy se escribe SOLO a mano desde el panel de
-// admin (boton "Registrar pago"), porque el procesador de pagos cripto (NOWPayments) es
-// trabajo aparte para mas adelante (ver comentario en cuenta/page.tsx). "recordedBy"
-// queda como "admin-manual" siempre por ahora; el dia que exista un webhook real, ese
-// mismo flujo llama a recordPayment() con "nowpayments" en vez de tener que reescribir
-// esta logica. id del doc = `${userId}_${Date.now()}` (ver lib/referrals.ts).
+// Un pago registrado para un usuario -- se escribe tanto a mano desde el panel de admin
+// (boton "Registrar pago", recordedBy: "admin-manual") como por el webhook real de
+// NOWPayments (recordedBy: "nowpayments", ver app/api/payments/nowpayments/webhook).
+// id del doc = `${userId}_${Date.now()}` (ver lib/referrals.ts). "annual" se deja en el
+// tipo aunque el plan anual se saco de la app (30 nov 2026, ver lib/pricing.ts) -- un
+// PaymentDoc viejo puede seguir teniendo ese valor guardado, y PlanKey (los planes que SI
+// se pueden comprar hoy) ya es un subconjunto de esto, asi que no hace falta angostarlo.
 export interface PaymentDoc {
   userId: string;
   plan: "weekly" | "monthly" | "annual";

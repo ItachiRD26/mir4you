@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 // por el primer y segundo ":" es seguro.
 function parseOrderId(orderId: string): { userId: string; plan: PlanKey } | null {
   const [userId, plan] = orderId.split(":");
-  if (!userId || (plan !== "weekly" && plan !== "monthly" && plan !== "annual")) return null;
+  if (!userId || (plan !== "weekly" && plan !== "monthly")) return null;
   return { userId, plan };
 }
 
@@ -26,10 +26,18 @@ export async function POST(request: Request) {
 
   const payload = JSON.parse(rawBody) as { payment_status?: string; order_id?: string };
 
-  // Progresion real: waiting -> confirming -> confirmed -> sending -> finished. Solo
-  // "finished" significa "plata recibida de verdad" -- cualquier otro estado (incluido
-  // partially_paid/failed/refunded/expired) no debe dar acceso.
-  if (payload.payment_status !== "finished") {
+  // Progresion real: waiting -> confirming -> confirmed -> sending -> finished. Tambien se
+  // acredita en "partially_paid" a proposito (cambio 30 nov 2026, caso real del dueño): un
+  // pago en SHIBA quedo marcado como parcial por una diferencia de fracciones de centavo
+  // (precision/redondeo del token, no que el cliente haya pagado de menos a proposito) y
+  // el plan nunca se acredito aunque el dueño lo "acepto" manualmente del lado de
+  // NOWPayments -- esa aceptacion NO manda un IPN nuevo con "finished", asi que confiar
+  // solo en "finished" deja a cualquier pago con polvo de redondeo sin acreditar para
+  // siempre. Es un producto de $2-$6/semana-mes: el costo de perseguir una diferencia de
+  // centesimos de centavo (soporte, cliente perdido) es mayor que el riesgo de aceptar un
+  // pago "parcial" que en la practica casi siempre es dust de conversion, no fraude real.
+  const PAID_STATUSES = new Set(["finished", "partially_paid"]);
+  if (!payload.payment_status || !PAID_STATUSES.has(payload.payment_status)) {
     return NextResponse.json({ ok: true, ignored: payload.payment_status ?? null });
   }
 

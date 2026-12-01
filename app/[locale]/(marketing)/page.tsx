@@ -51,12 +51,11 @@ const STEP_KEYS = ["step1", "step2", "step3"] as const;
 const STAT_KEYS = ["stat1", "stat2", "stat3"] as const;
 const TERM_KEYS = ["term1", "term2", "term3", "term4", "term5", "term6", "term7", "term8"] as const;
 
-// Mismos 3 planes que /cuenta/page.tsx (TIERS) -- mantener ambas listas en sync si se
+// Mismos 2 planes que /cuenta/page.tsx (TIERS) -- mantener ambas listas en sync si se
 // agrega/saca un plan.
 const PLAN_TIERS = [
-  { key: "weekly", badge: null as "mostChosen" | "bestValue" | null },
+  { key: "weekly", badge: null as "mostChosen" | null },
   { key: "monthly", badge: "mostChosen" as const },
-  { key: "annual", badge: "bestValue" as const },
 ];
 
 export async function generateMetadata({
@@ -330,8 +329,8 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Precio -- los 3 planes (semanal/mensual/anual), mismo contenido que /cuenta
-          (namespace Cuenta reusado aca para no duplicar 24 strings x 3 idiomas). Antes
+      {/* Precio -- los 2 planes (semanal/mensual), mismo contenido que /cuenta
+          (namespace Cuenta reusado aca para no duplicar los strings x 3 idiomas). Antes
           la landing solo mostraba el mensual, lo cual era inconsistente con /cuenta --
           reporte del dueño (nov 2026). Las tarjetas son informativas (sin boton propio);
           la accion real sigue siendo un solo CTA de registro debajo, como ya era. */}
@@ -342,12 +341,12 @@ export default function LandingPage() {
             <p className="mt-2 max-w-md text-sm text-dark-panel-text-dim">{t("pricingSubtitle")}</p>
           </div>
 
-          <div className="mt-7 grid grid-cols-1 gap-4 border-t border-dark-panel-line pt-7 sm:grid-cols-3">
+          <div className="mt-7 grid grid-cols-1 gap-4 border-t border-dark-panel-line pt-7 sm:grid-cols-2">
             {PLAN_TIERS.map(({ key, badge }) => (
               <div key={key} className="relative">
                 {badge && (
                   <span className="glow-cta absolute -top-3 left-5 z-10 rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-ink">
-                    {tc(`plan${badge === "mostChosen" ? "MostChosen" : "BestValue"}`)}
+                    {tc("planMostChosen")}
                   </span>
                 )}
                 <div
@@ -361,8 +360,6 @@ export default function LandingPage() {
                     <span className="text-glow-legendary font-data text-2xl text-legendary tabular">{tc(`${key}Price`)}</span>
                     <span className="text-xs text-dark-panel-text-dim">{tc(`${key}Period`)}</span>
                   </div>
-                  {key === "annual" && <p className="mt-1 text-xs text-dark-panel-text-dim">{tc("annualNote")}</p>}
-
                   <ul className="mt-4 flex flex-1 flex-col gap-1.5 border-t border-dark-panel-line pt-4 text-xs text-dark-panel-text-dim">
                     <li className="flex items-start gap-2">
                       <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-accent" />
