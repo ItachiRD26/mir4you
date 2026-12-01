@@ -1812,7 +1812,7 @@
     "section5Title": "5. How long we keep your data",
     "section5Body": "We keep your data while your account is active. If you request account deletion, we erase your personal and usage data within a reasonable timeframe, except for records we must keep for accounting or legal obligations related to payments already processed.",
     "section6Title": "6. Your rights",
-    "section6Body": "You can request to access, correct, or delete your data at any time by writing to soporte@mir4hunter.com from the email associated with your account.",
+    "section6Body": "You can request to access, correct, or delete your data at any time by writing to contact@mir4hunter.com from the email associated with your account.",
     "section7Title": "7. Security",
     "section7Body": "We use secure (httpOnly) session cookies to keep you logged in, and encryption in transit (HTTPS) across all communication with the service. No system is 100% foolproof, but we take reasonable measures to protect your information.",
     "section8Title": "8. Minors",
@@ -1820,7 +1820,7 @@
     "section9Title": "9. Changes to this policy",
     "section9Body": "We may update this Privacy Policy from time to time. If we make significant changes, we'll indicate this by updating the \"last updated\" date on this page.",
     "section10Title": "10. Contact",
-    "section10Body": "For any questions about this Privacy Policy, write to us at soporte@mir4hunter.com."
+    "section10Body": "For any questions about this Privacy Policy, write to us at contact@mir4hunter.com."
   },
   "Terms": {
     "title": "Terms & Conditions",
@@ -1851,6 +1851,6 @@
     "section12Title": "12. Changes to these terms",
     "section12Body": "We may update these Terms from time to time. Continued use of the service after a change means you accept the new terms.",
     "section13Title": "13. Contact",
-    "section13Body": "For any questions about these Terms, write to us at soporte@mir4hunter.com."
+    "section13Body": "For any questions about these Terms, write to us at contact@mir4hunter.com."
   }
 }

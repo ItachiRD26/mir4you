@@ -50,3 +50,7 @@ next-env.d.ts
 
 .vercel
 .env*
+# .env.example es la plantilla sin secretos -- SI se sube, a diferencia del resto de los
+# .env* (bug real encontrado 30 nov 2026: el patron de arriba lo estaba bloqueando desde
+# que "vercel link" lo agrego, asi que nunca se habia llegado a commitear).
+!.env.example
