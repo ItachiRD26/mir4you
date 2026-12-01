@@ -17,6 +17,16 @@ const JOB_NAME = "detail-backfill";
 const DEFAULT_BUDGET_MS = 50_000;
 const ACCOUNT_PAUSE_MS = 200;
 
+// Bug real encontrado 1 dic 2026 (varias horas sin avanzar del cursor 245): si UNA cuenta
+// se cuelga pidiendole a xdraco (analyzeCharacter hace ~18 pedidos en paralelo, cualquiera
+// puede tardar de mas), el chequeo de "se acabo el presupuesto" nunca llega a correr --
+// esta espere a que esa cuenta termine sola, y si tarda mas que el maxDuration=60 real del
+// route, Vercel mata la funcion a la fuerza ANTES de que el codigo llegue a persistir
+// job_state. Sin este timeout por cuenta, una sola cuenta lenta podia trabar la corrida
+// entera (y de paso, como el guardado de progreso estaba solo al final del loop -- ver
+// abajo, tambien arreglado -- cada corte a la fuerza perdia TODO el avance de esa tanda).
+const ACCOUNT_TIMEOUT_MS = 12_000;
+
 // Backstop: aunque precio/poder/nivel no hayan cambiado (la "huella" de abajo), se vuelve
 // a pedir el detalle completo igual despues de este tiempo -- por si algo cambio que esos
 // 3 numeros no reflejan (ej. equipo nuevo con el mismo poder total).
@@ -124,7 +134,15 @@ export async function backfillDetails(budgetMs: number = DEFAULT_BUDGET_MS): Pro
     try {
       const meta = await readDetailMeta(candidate.transportID);
       if (needsBackfill(candidate, meta)) {
-        await analyzeCharacter(candidate.url);
+        // Carrera contra un timeout propio -- analyzeCharacter() en si no tiene limite de
+        // tiempo (ver lib/scraper.ts), asi que sin esto una sola cuenta colgada bloquea el
+        // chequeo de presupuesto de ahi abajo indefinidamente.
+        await Promise.race([
+          analyzeCharacter(candidate.url),
+          new Promise((_resolve, reject) =>
+            setTimeout(() => reject(new Error("timeout analizando la cuenta")), ACCOUNT_TIMEOUT_MS),
+          ),
+        ]);
         await writeDetailMeta(candidate.transportID, {
           fingerprint: fingerprintOf(candidate),
           backfilledAt: Date.now(),
@@ -142,16 +160,20 @@ export async function backfillDetails(budgetMs: number = DEFAULT_BUDGET_MS): Pro
     cursor = (cursor + 1) % sorted.length;
     checked++;
     if (cursor === 0) completedFullPass = true;
-  }
 
-  try {
-    await jobStateCol.doc(JOB_NAME).set({
-      cursor,
-      lastRunAt: FieldValue.serverTimestamp(),
-      lastSummary: { totalListed: sorted.length, checked, skipped, refreshed, errors, completedFullPass },
-    });
-  } catch (err) {
-    console.error("detailBackfill: error persistiendo job_state:", err);
+    // Progreso persistido cuenta por cuenta (no solo al final) -- mismo motivo que
+    // scanFullCatalog en catalogScan.ts: si esta invocacion se corta a la fuerza (limite
+    // real de duracion de Vercel, no solo nuestro budgetMs interno) a mitad de camino, el
+    // tick que viene retoma desde la siguiente cuenta, no pierde toda la tanda.
+    try {
+      await jobStateCol.doc(JOB_NAME).set({
+        cursor,
+        lastRunAt: FieldValue.serverTimestamp(),
+        lastSummary: { totalListed: sorted.length, checked, skipped, refreshed, errors, completedFullPass },
+      });
+    } catch (err) {
+      console.error("detailBackfill: error persistiendo job_state:", err);
+    }
   }
 
   return { totalListed: sorted.length, checked, skipped, refreshed, errors, cursor, completedFullPass };
