@@ -5,12 +5,17 @@ import { analyzeCharacter } from "@/lib/scraper";
 import type { ListCandidate } from "@/lib/types";
 
 const JOB_NAME = "detail-backfill";
-const DEFAULT_BUDGET_MS = 45_000;
-// Mismo orden de magnitud que DETAIL_PAUSE_MS en lib/engine/categories/*.ts y
-// CHUNK_PAUSE_MS en catalogScan.ts -- un ritmo parejo entre cuenta y cuenta (no entre cada
-// uno de los 17 fetchers de analyzeCharacter, esos ya van en paralelo juntos como una sola
-// unidad, igual que cuando un usuario le da "Analizar" a mano).
-const ACCOUNT_PAUSE_MS = 400;
+// Acelerado 1 dic 2026 (pedido del dueño: "6 horas para la vuelta completa es muy lento")
+// -- el cuello de botella real NO era la pausa ni el presupuesto por corrida, era que el
+// cron corria cada 10 min (ver vercel.json, ahora cada 5). Eso dobla la velocidad sin subir
+// CUANTAS cuentas se procesan a la vez en un momento dado (sigue siendo una por una, nunca
+// en paralelo entre si) -- no le pega mas fuerte a xdraco en ningun instante puntual, solo
+// mas seguido a lo largo de la hora, asi que no deberia competir con las busquedas en vivo
+// mas de lo que ya competia antes. Presupuesto y pausa tambien se ajustaron un poco (45s->
+// 50s, 400ms->200ms) como ganancia extra chica, con margen de sobra bajo el maxDuration=60
+// del route.
+const DEFAULT_BUDGET_MS = 50_000;
+const ACCOUNT_PAUSE_MS = 200;
 
 // Backstop: aunque precio/poder/nivel no hayan cambiado (la "huella" de abajo), se vuelve
 // a pedir el detalle completo igual despues de este tiempo -- por si algo cambio que esos
