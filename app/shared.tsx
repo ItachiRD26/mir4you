@@ -1,3 +1,4 @@
+import { RotateCcw } from "lucide-react";
 import Image from "next/image";
 
 // Avatar de PERFIL (el usuario logueado, header/Cuenta) -- distinto de AccountAvatar mas
@@ -295,18 +296,11 @@ export function PowerIcon({ className }: { className?: string }) {
   );
 }
 
+// Reemplaza el glifo casero (una curva dibujada a mano que a 13px se leia mal, pedido del
+// dueño dic 2026: "el icono del reset para cuando?") por lucide-react, mismo criterio que
+// CategoryIcons.tsx/MarketingIcons.tsx.
 export function ResetIcon({ className }: { className?: string }) {
-  return (
-    <svg width="13" height="13" viewBox="0 0 13 13" fill="none" className={className}>
-      <path
-        d="M11 6.5A4.5 4.5 0 112.1 4.8M2 2v3h3"
-        stroke="currentColor"
-        strokeWidth="1.3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
+  return <RotateCcw className={className} width={13} height={13} strokeWidth={1.8} />;
 }
 
 export function StopIcon({ className }: { className?: string }) {

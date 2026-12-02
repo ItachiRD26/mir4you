@@ -1,5 +1,6 @@
 "use client";
 
+import { Gem, Ticket } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -43,6 +44,24 @@ import { formatQuantity } from "@/app/QuantityPicker";
 
 type SortKey = "newest" | "price-asc" | "price-desc" | "power-desc" | "level-desc";
 type ViewMode = "list" | "grid";
+
+// Icono puntual (en vez del icono generico de categoria, CategoryTypeIcon) para presets
+// cuyo icono real esta confirmado roto en el CDN de xdraco/mir4global (404 en vivo, dic
+// 2026 -- pedido del dueño: "los que no tienen img ponele mejor icono"). No es un
+// reemplazo de CategoryTypeIcon en general (eso son cientos de presets que SI tienen
+// imagen real y nunca llegan a mostrar este fallback) -- solo estos 3 casos puntuales,
+// confirmados sin imagen real disponible (ver lib/itemImages.ts).
+const PRESET_ICON_OVERRIDES: Record<string, typeof Gem> = {
+  "ancient-treasure-enhancement-stone": Gem,
+  "arena-ticket": Ticket,
+  "competitive-raid-ticket": Ticket,
+};
+
+function presetFallbackIcon(presetId: string, category: string, className: string) {
+  const Override = PRESET_ICON_OVERRIDES[presetId];
+  if (Override) return <Override className={className} strokeWidth={1.6} />;
+  return <CategoryTypeIcon category={category} className={className} />;
+}
 
 // jobCategory (string) -> clave bajo DashboardLayout.nav -- ver comentario de tNav mas
 // abajo.
@@ -1174,7 +1193,7 @@ export default function RichCategorySearch({
             return (
               <RarityTile
                 key={grade ?? "fixed"}
-                icon={<CategoryTypeIcon category={p.category} className="h-7 w-7" />}
+                icon={presetFallbackIcon(p.id, p.category, "h-7 w-7")}
                 imageUrl={p.images?.[grade ?? "fixed"]}
                 label={g?.label ?? p.label}
                 grade={grade ?? undefined}
@@ -1230,7 +1249,7 @@ export default function RichCategorySearch({
             return (
               <div key={p.id} className="relative">
                 <RarityTile
-                  icon={<CategoryTypeIcon category={p.category} className="h-5 w-5" />}
+                  icon={presetFallbackIcon(p.id, p.category, "h-5 w-5")}
                   imageUrl={previewImage}
                   label={p.label}
                   showCaptionAlways
@@ -1275,7 +1294,7 @@ export default function RichCategorySearch({
                         return (
                           <RarityTile
                             key={code}
-                            icon={<CategoryTypeIcon category={p.category} className="h-5 w-5" />}
+                            icon={presetFallbackIcon(p.id, p.category, "h-5 w-5")}
                             imageUrl={p.images?.[code]}
                             label={g?.label ?? code}
                             grade={code}
@@ -1298,7 +1317,7 @@ export default function RichCategorySearch({
                         const selected = isGradeTileSelected(p, null);
                         return (
                           <RarityTile
-                            icon={<CategoryTypeIcon category={p.category} className="h-5 w-5" />}
+                            icon={presetFallbackIcon(p.id, p.category, "h-5 w-5")}
                             imageUrl={p.images?.fixed}
                             label={t("fixedGradeLabel")}
                             selected={selected}

@@ -2364,11 +2364,10 @@ export const ITEM_PRESETS: ItemPreset[] = [
   // (proyecto hermano MIR4-Rentabilidad): los 5 -- "White Tiger's Tribute", "Vermilion
   // Bird's Tribute", "Unicorn Lion's Tribute", "Black Tortoise's Tribute", "Blue Dragon's
   // Tribute" -- mainType 5, SOLO grado Epica (ningun otro grado visto en ninguno).
-  // OJO: 4 de los 5 ya tienen icono real confirmado (Unicorn Lion/White Tiger/Blue Dragon/
-  // Black Tortoise, verificados en vivo contra file.mir4global.com -- Black Tortoise via
-  // "Hyunmoo", romanizacion coreana del guardian). Vermilion Bird sigue sin imagen propia
-  // (cae al icono generico) -- se probaron 40+ variantes de nombre de archivo sin
-  // encontrarlo, no se inventa una URL sin confirmar.
+  // Los 5 ya tienen icono real confirmado (Unicorn Lion/White Tiger/Blue Dragon/Black
+  // Tortoise, verificados en vivo contra file.mir4global.com -- Black Tortoise via
+  // "Hyunmoo", romanizacion coreana del guardian; Vermilion Bird encontrado dic 2026
+  // sondeando el inventario real de cuentas en cache, ver lib/itemImages.ts).
   {
     id: "unicorn-lions-tribute",
     category: "materials",
@@ -2402,7 +2401,7 @@ export const ITEM_PRESETS: ItemPreset[] = [
     subcategory: "antiquity",
     label: "Tributo de Ave Vermellon (Vermilion Bird)",
     description:
-      "Vermilion Bird's Tribute -- confirmado contra datos reales, mainType 5, solo grado Epica. Sin icono real confirmado todavia (no se encontro sondeando la carpeta real de iconos) -- cae al icono generico de categoria.",
+      "Vermilion Bird's Tribute -- confirmado contra datos reales, mainType 5, solo grado Epica. Icono real confirmado (dic 2026, sondeando el inventario de cuentas en cache) -- ver lib/itemImages.ts.",
     matches: (item) => item.mainType === GROWTH_MATERIAL_MAIN_TYPE && /vermilion bird['’]s tribute$/i.test(item.itemName),
     gradeable: true,
   },

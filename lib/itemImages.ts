@@ -29,8 +29,12 @@ export const ITEM_IMAGES: Record<string, Record<string, string>> = {
     "4": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Meterial_01/Item_Mineing_015.png",
     "5": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Meterial_01/Item_Mineing_015.png"
   },
+  // Estaba guardado bajo la clave de grado "3" en vez de "fixed" (pedido del dueño, dic
+  // 2026: "old-silver sale con icono generico") -- old-silver tiene gradeable:false en
+  // lib/presets.ts, asi que el picker busca images["fixed"], nunca un grado numerico, y la
+  // imagen real (que SI estaba bien capturada) nunca se usaba.
   "old-silver": {
-    "3": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Meterial_01/Item_Silver_Coin.png"
+    "fixed": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Meterial_01/Item_Silver_Coin.png"
   },
   "soul-stone-crystal": {
     "2": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Meterial_01/Item_Meterial_Secret_03.png",
@@ -366,8 +370,11 @@ export const ITEM_IMAGES: Record<string, Record<string, string>> = {
     "4": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Item_MysticalPiece_01/Item_MysticalPiece_WoodFish.png"
   },
   "mystical-piece-vitality-circulation": {},
+  // La URL vieja (ITEM_SELECT_BOX_046.png) devolvia 404 en vivo -- reemplazada por una
+  // confirmada contra el inventario real de cuentas en cache (dic 2026, pedido del dueño:
+  // "TE Boxes" con icono generico), probada 200 OK antes de guardarla.
   "te-boxes": {
-    "fixed": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Consume_09/ITEM_SELECT_BOX_046.png"
+    "fixed": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Consume_07/Item_SuccessionWeapon_Box_02.png"
   },
   "any-box": {
     "2": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Consume_02/Item_Treasure_Box.png",
@@ -693,6 +700,12 @@ export const ITEM_IMAGES: Record<string, Record<string, string>> = {
   "blue-dragons-tribute": {
     "4": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Consume_05/Item_Holy_BlueDragon.png"
   },
+  // Encontrado sondeando el inventario real de cuentas en cache (dic 2026, pedido del
+  // dueño: la que faltaba de las 5 tributos era esta, con icono generico) -- mismo molde
+  // que los otros 3 (incensario), confirmado 200 OK antes de guardarla.
+  "vermilion-birds-tribute": {
+    "4": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Consume_05/Item_Holy_Phoneix.png"
+  },
   // "Hyunmoo" (romanizacion coreana de Xuanwu/Hyeonmu, el guardian Tortuga Negra) --
   // encontrado y verificado en vivo (nov 2026, 2do intento tras el primer reporte del
   // dueño: "faltan 2 imagenes"). Incensario verde (mismo molde que los otros 3, tapa de
@@ -719,8 +732,13 @@ export const ITEM_IMAGES: Record<string, Record<string, string>> = {
   "yellow-dragon-wayfarers-badge": {
     "fixed": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Consume_07/Agency_Event_Raids_003.png"
   },
+  // Estaba guardado bajo la clave "fixed" en vez de un grado numerico -- TE ES tiene
+  // gradeable:true en lib/presets.ts, asi que el picker busca images[grado], nunca
+  // "fixed" (ese bug es el espejo del que tenia old-silver, ver mas arriba). Solo se
+  // confirmo el grado 5 (Legendaria) sondeando el inventario real de cuentas en cache --
+  // no se inventan los demas grados sin dato real.
   "te-es": {
-    "fixed": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Consume_07/Icon_SpecialEquip_Smelting.png"
+    "5": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Consume_07/Icon_SpecialEquip_Smelting.png"
   },
   "mystic-stone": {
     "fixed": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Meterial_02/Icon_Bless_Stone.png"

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import PlanCard from "@/app/PlanCard";
 import { subscribeAction } from "@/app/[locale]/(dashboard)/cuenta/actions";
 
 // Mismo plan unico que Cuenta/page.tsx (1 dic 2026, solo mensual, $2.99 desde el mismo
@@ -64,42 +65,20 @@ export default function SubscribeModal({
             </div>
 
             <div className="mt-6">
-              <div className="panel-angular-sm flex h-full flex-col border border-accent bg-accent-soft px-5 py-5 glow-drop-accent">
-                <h3 className="font-headline text-lg tracking-tight text-text">{t("monthlyName")}</h3>
-                <p className="mt-1 text-sm text-text-dim">{t("monthlyTagline")}</p>
-
-                <div className="mt-4 flex items-baseline gap-1">
-                  <span className="text-glow-legendary font-data text-2xl text-legendary tabular">
-                    {t("monthlyPrice")}
-                  </span>
-                  <span className="text-sm text-text-dim">{t("monthlyPeriod")}</span>
-                </div>
-                <ul className="mt-4 flex flex-1 flex-col gap-1.5 text-sm text-text-dim">
-                  <li className="flex items-center gap-2">
-                    <span className="h-1 w-1 shrink-0 rounded-full bg-accent" />
-                    {t("monthlyFeature1")}
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="h-1 w-1 shrink-0 rounded-full bg-accent" />
-                    {t("monthlyFeature2")}
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="h-1 w-1 shrink-0 rounded-full bg-accent" />
-                    {t("monthlyFeature3")}
-                  </li>
-                </ul>
-
-                <form action={subscribeAction}>
-                  <input type="hidden" name="plan" value="monthly" />
-                  <input type="hidden" name="locale" value={locale} />
-                  <button
-                    type="submit"
-                    className="glow-cta mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-accent bg-accent-soft px-4 py-2.5 text-sm font-semibold text-accent transition hover:bg-accent hover:text-accent-ink"
-                  >
-                    {t("monthlyCta")}
-                  </button>
-                </form>
-              </div>
+              <PlanCard
+                cta={
+                  <form action={subscribeAction}>
+                    <input type="hidden" name="plan" value="monthly" />
+                    <input type="hidden" name="locale" value={locale} />
+                    <button
+                      type="submit"
+                      className="glow-cta mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-accent bg-accent-soft px-4 py-2.5 text-sm font-semibold text-accent transition hover:bg-accent hover:text-accent-ink"
+                    >
+                      {t("monthlyCta")}
+                    </button>
+                  </form>
+                }
+              />
             </div>
           </div>
         </div>

@@ -49,22 +49,28 @@ export async function subscribeAction(formData: FormData): Promise<void> {
 // queda guardado en el historial del navegador) nunca puede acreditarle la suscripcion de
 // otra persona a quien lo abra. Ver dudas del dueño, dic 2026: "alguien puede usar ese
 // mismo link y volver premium todas las cuentas o solo tiene un solo uso?".
-export async function reconcileNowPaymentsReturn(npId: string, expectedUserId: string | null): Promise<void> {
+// Devuelve true SOLO cuando esta llamada puntual fue la que acredito el pago (para que
+// /cuenta pueda mostrar el modal de "gracias por suscribirte" una sola vez, justo en el
+// momento real -- no en cada visita futura a la misma URL con el mismo NP_id, que gracias
+// al chequeo de idempotencia de recordPayment() ya no hace nada la segunda vez).
+export async function reconcileNowPaymentsReturn(npId: string, expectedUserId: string | null): Promise<boolean> {
   try {
     const payment = await getPaymentStatus(npId);
-    if (payment.status !== "paid" && payment.status !== "partially_paid") return;
+    if (payment.status !== "paid" && payment.status !== "partially_paid") return false;
 
     const parsed = payment.order_id ? parseOrderId(payment.order_id) : null;
-    if (!parsed) return;
-    if (!expectedUserId || parsed.userId !== expectedUserId) return;
+    if (!parsed) return false;
+    if (!expectedUserId || parsed.userId !== expectedUserId) return false;
 
-    await recordPayment({
+    const result = await recordPayment({
       userId: parsed.userId,
       plan: parsed.plan,
       recordedBy: "nowpayments",
       externalPaymentId: payment.payment_id ?? payment.id ?? npId,
     });
+    return !result.alreadyRecorded;
   } catch (err) {
     console.error(`reconcileNowPaymentsReturn: no se pudo reconciliar NP_id=${npId}:`, err);
+    return false;
   }
 }

@@ -350,11 +350,16 @@ export default function LandingPage() {
           </div>
 
           <div className="mx-auto mt-7 max-w-xs border-t border-dark-panel-line pt-7">
-            <div className="panel-angular-sm flex h-full flex-col border border-accent bg-accent-soft px-5 py-5 text-left glow-drop-accent">
+            {/* Des-escalado (dic 2026, pedido del dueño: "el amarillo que tiene destaca
+                demasiado") -- mismo criterio que PlanCard.tsx (border-line/bg-surface en
+                vez de border-accent/bg-accent-soft/glow-drop-accent), con los tokens
+                dark-panel-* porque esta franja se queda oscura siempre, sin importar el
+                tema del sitio. */}
+            <div className="panel-angular-sm flex h-full flex-col border border-dark-panel-line bg-dark-panel-surface px-5 py-5 text-left">
               <h3 className="font-headline text-base tracking-tight text-dark-panel-text">{tc("monthlyName")}</h3>
               <p className="mt-1 text-xs text-dark-panel-text-dim">{tc("monthlyTagline")}</p>
               <div className="mt-3 flex items-baseline gap-1">
-                <span className="text-glow-legendary font-data text-2xl text-legendary tabular">{tc("monthlyPrice")}</span>
+                <span className="font-data text-2xl text-legendary tabular">{tc("monthlyPrice")}</span>
                 <span className="text-xs text-dark-panel-text-dim">{tc("monthlyPeriod")}</span>
               </div>
               <ul className="mt-4 flex flex-1 flex-col gap-1.5 border-t border-dark-panel-line pt-4 text-xs text-dark-panel-text-dim">

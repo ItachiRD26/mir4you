@@ -4,7 +4,9 @@ import { getCurrentUser } from "@/lib/firebase/session";
 import { usersCol, type UserDoc } from "@/lib/firebase/collections";
 import { SITE_URL } from "@/lib/siteUrl";
 import { UserAvatar } from "@/app/shared";
+import PlanCard from "@/app/PlanCard";
 import ReferralCodeCard from "@/app/ReferralCodeCard";
+import SubscribedThanksModal from "@/app/SubscribedThanksModal";
 import { reconcileNowPaymentsReturn, subscribeAction } from "./actions";
 
 export default async function CuentaPage({
@@ -19,11 +21,11 @@ export default async function CuentaPage({
   // ./actions.ts). Se le pasa el uid de quien esta viendo la pagina AHORA -- si el order_id
   // del pago real pertenece a otra cuenta, no se acredita nada (ver el comentario de esa
   // funcion: evita que reusar/compartir este link le regale premium a quien no pago).
+  // justSubscribed solo es true la PRIMERA vez que esta llamada puntual acredita el pago --
+  // dispara el modal de agradecimiento, nunca en una visita posterior a la misma URL.
   const { NP_id: npId } = await searchParams;
   const user = await getCurrentUser();
-  if (npId) {
-    await reconcileNowPaymentsReturn(npId, user?.uid ?? null);
-  }
+  const justSubscribed = npId ? await reconcileNowPaymentsReturn(npId, user?.uid ?? null) : false;
 
   const userDoc = user ? ((await usersCol.doc(user.uid).get()).data() as UserDoc | undefined) : undefined;
   const t = await getTranslations("Cuenta");
@@ -33,6 +35,13 @@ export default async function CuentaPage({
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-5 py-6 sm:py-8">
+      <SubscribedThanksModal show={justSubscribed} />
+
+      <div>
+        <h1 className="font-headline text-2xl tracking-tight text-text">{t("title")}</h1>
+        <p className="mt-1.5 text-sm text-text-dim">{t("subtitle")}</p>
+      </div>
+
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <section className="panel-angular-sm border border-line bg-surface px-6 py-6">
           <p className="text-sm text-text-dim">{t("email")}</p>
@@ -84,40 +93,20 @@ export default async function CuentaPage({
         <p className="mt-1.5 max-w-xl text-sm text-text-dim">{t("plansSubtitle")}</p>
 
         <div className="mt-6 max-w-sm">
-          <div className="panel-angular-sm flex h-full flex-col border border-accent bg-accent-soft px-6 py-6 glow-drop-accent">
-            <h3 className="font-headline text-lg tracking-tight text-text">{t("monthlyName")}</h3>
-            <p className="mt-1 text-sm text-text-dim">{t("monthlyTagline")}</p>
-
-            <div className="mt-5 flex items-baseline gap-1">
-              <span className="text-glow-legendary font-data text-3xl text-legendary tabular">{t("monthlyPrice")}</span>
-              <span className="text-sm text-text-dim">{t("monthlyPeriod")}</span>
-            </div>
-            <ul className="mt-5 flex flex-1 flex-col gap-2 text-sm text-text-dim">
-              <li className="flex items-center gap-2">
-                <span className="h-1 w-1 shrink-0 rounded-full bg-accent" />
-                {t("monthlyFeature1")}
-              </li>
-              <li className="flex items-center gap-2">
-                <span className="h-1 w-1 shrink-0 rounded-full bg-accent" />
-                {t("monthlyFeature2")}
-              </li>
-              <li className="flex items-center gap-2">
-                <span className="h-1 w-1 shrink-0 rounded-full bg-accent" />
-                {t("monthlyFeature3")}
-              </li>
-            </ul>
-
-            <form action={subscribeAction}>
-              <input type="hidden" name="plan" value="monthly" />
-              <input type="hidden" name="locale" value={locale} />
-              <button
-                type="submit"
-                className="glow-cta mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-accent bg-accent-soft px-5 py-3 text-sm font-semibold text-accent transition hover:bg-accent hover:text-accent-ink"
-              >
-                {t("monthlyCta")}
-              </button>
-            </form>
-          </div>
+          <PlanCard
+            cta={
+              <form action={subscribeAction}>
+                <input type="hidden" name="plan" value="monthly" />
+                <input type="hidden" name="locale" value={locale} />
+                <button
+                  type="submit"
+                  className="glow-cta mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-accent bg-accent-soft px-5 py-3 text-sm font-semibold text-accent transition hover:bg-accent hover:text-accent-ink"
+                >
+                  {t("monthlyCta")}
+                </button>
+              </form>
+            }
+          />
         </div>
       </section>
     </div>
