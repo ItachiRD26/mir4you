@@ -93,6 +93,11 @@ export interface GearPiece {
   nombre: string;
   icono: string;
   grado: string;
+  // Codigo de TIER_OPTIONS (lib/presets.ts, "0" a "4") -- confirmado en vivo (dic 2026,
+  // pedido del dueño: "deberia de mostrar el tier de los equipamientos") que tanto
+  // nft/character/summary (equipItem, usado para gear) como nft/character/inven (usado
+  // para looseGear) traen este campo en cada pieza de equipo, nunca se habia capturado.
+  tier: string;
   comerciable: boolean;
 }
 

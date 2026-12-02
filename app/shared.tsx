@@ -1,5 +1,6 @@
 import { RotateCcw } from "lucide-react";
 import Image from "next/image";
+import { GRADE_OPTIONS, TIER_OPTIONS } from "@/lib/presets";
 
 // Avatar de PERFIL (el usuario logueado, header/Cuenta) -- distinto de AccountAvatar mas
 // abajo, que es el retrato de una cuenta de MIR4 listada en xdraco. Reemplaza el selector
@@ -458,43 +459,96 @@ export function ExternalLinkIcon({ className }: { className?: string }) {
   );
 }
 
+// Preview grande al pasar el mouse (o foco por teclado) -- pedido explicito del dueño,
+// dic 2026: "como ahora las imagenes son pequenas deberias de hacer que cuando pase el
+// mouse por encima poder ver... la imagen mas grande el nombre y alguno que otro dato no
+// solo en los equipos sino en tickets y demas". Envuelve CUALQUIER tile/fila de item
+// (ItemSlot, IconGridTile, CompactItemRow de analizar/page.tsx) sin que ese componente
+// tenga que saber de esto -- grade/tier/quantity son todos opcionales, el panel solo
+// muestra lo que le llega. CSS puro (group-hover/focus-within), sin JS de posicionamiento:
+// se ancla abajo del tile y se centra, con suficiente z-index para flotar sobre el grid.
+export function ItemHoverCard({
+  iconUrl,
+  label,
+  grade,
+  tier,
+  quantity,
+  children,
+}: {
+  iconUrl: string;
+  label: string;
+  grade?: string;
+  tier?: string;
+  quantity?: number;
+  children: React.ReactNode;
+}) {
+  const gradeLabel = grade ? GRADE_OPTIONS.find((g) => g.code === grade)?.label : undefined;
+  const tierLabel = tier && tier !== "0" ? TIER_OPTIONS.find((t) => t.code === tier)?.label : undefined;
+  return (
+    <div tabIndex={0} className="group/preview relative outline-none">
+      {children}
+      <div className="pointer-events-none absolute left-1/2 top-full z-50 mt-2 hidden w-44 -translate-x-1/2 flex-col items-center gap-1.5 rounded-lg border border-line bg-surface p-3 opacity-0 shadow-lg transition group-hover/preview:flex group-hover/preview:opacity-100 group-focus-within/preview:flex group-focus-within/preview:opacity-100">
+        <Image src={iconUrl} alt="" width={64} height={64} unoptimized className="h-16 w-16 object-contain" />
+        <span className="line-clamp-2 text-center text-xs font-medium text-text">{label}</span>
+        {(gradeLabel || tierLabel) && (
+          <span className="text-center text-[10px] text-text-dim">
+            {[gradeLabel, tierLabel].filter(Boolean).join(" · ")}
+          </span>
+        )}
+        {quantity !== undefined && (
+          <span className="font-data text-[11px] font-semibold text-accent tabular">×{quantity.toLocaleString("es")}</span>
+        )}
+      </div>
+    </div>
+  );
+}
+
 // `unoptimized` en ambos tiles: son thumbnails chiquitos que ya vienen pre-resizeados de
 // la CDN de mir4global (ver -thumb en la URL) -- sin esto, next/image los re-procesa server
 // side (sharp) uno por uno, y con decenas de items por resultado de busqueda eso le pegaba
 // fuerte al server en cada busqueda (reporte del usuario, nov 2026).
+//
+// Tamano base subido de h-9/icono 28px a h-11/icono 34px (dic 2026, pedido del dueño: "el
+// size base tambien esta muy pequeno") -- tier es opcional y solo tiene sentido para
+// equipo (lib/presets.ts, TIER_OPTIONS), el resto de los llamadores simplemente no lo pasa.
 export function ItemSlot({
   iconUrl,
   label,
   grade,
+  tier,
   comerciable,
 }: {
   iconUrl: string;
   label: string;
   grade?: string;
+  tier?: string;
   comerciable?: boolean;
 }) {
   const border = (grade && GRADE_STYLES[grade]?.border) || "border-line";
   const title = comerciable === undefined ? label : `${label} (${comerciable ? "comerciable" : "bound"}, inferido)`;
   return (
-    <div
-      title={title}
-      className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-md border bg-bg p-1 ${border}`}
-    >
-      <Image src={iconUrl} alt={label} width={28} height={28} unoptimized className="h-full w-full object-contain" />
-      {comerciable !== undefined && (
-        <span
-          className={`absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border border-bg ${
-            comerciable ? "bg-positive" : "bg-text-dim"
-          }`}
-        />
-      )}
-    </div>
+    <ItemHoverCard iconUrl={iconUrl} label={label} grade={grade} tier={tier}>
+      <div
+        title={title}
+        className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-md border bg-bg p-1 ${border}`}
+      >
+        <Image src={iconUrl} alt={label} width={34} height={34} unoptimized className="h-full w-full object-contain" />
+        {comerciable !== undefined && (
+          <span
+            className={`absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border border-bg ${
+              comerciable ? "bg-positive" : "bg-text-dim"
+            }`}
+          />
+        )}
+      </div>
+    </ItemHoverCard>
   );
 }
 
 // Tile estilo inventario del juego: icono grande cuadrado, borde por rareza, cantidad
 // superpuesta abajo a la derecha -- para grids densos de materiales/tickets en vez de
 // filas de lista (ItemSlot de arriba es para loadouts equipados, no para grids grandes).
+// Tamano base subido de 48px a 56px de icono, mismo pedido que ItemSlot.
 export function IconGridTile({
   iconUrl,
   label,
@@ -511,22 +565,24 @@ export function IconGridTile({
   const border = (grade && GRADE_STYLES[grade]?.border) || "border-line";
   const title = comerciable === undefined ? label : `${label} (${comerciable ? "comerciable" : "bound"}, inferido)`;
   return (
-    <div
-      title={title}
-      className={`relative flex aspect-square flex-col items-center justify-center rounded-lg border-2 bg-bg p-2 ${border}`}
-    >
-      <Image src={iconUrl} alt={label} width={48} height={48} unoptimized className="h-full w-full object-contain" />
-      <span className="absolute bottom-0.5 right-1 rounded bg-bg/80 px-0.5 font-data text-[11px] font-semibold text-text tabular">
-        {quantity.toLocaleString("es")}
-      </span>
-      {comerciable !== undefined && (
-        <span
-          className={`absolute left-1 top-1 h-2 w-2 rounded-full border border-bg ${
-            comerciable ? "bg-positive" : "bg-text-dim"
-          }`}
-        />
-      )}
-    </div>
+    <ItemHoverCard iconUrl={iconUrl} label={label} grade={grade} quantity={quantity}>
+      <div
+        title={title}
+        className={`relative flex aspect-square flex-col items-center justify-center rounded-lg border-2 bg-bg p-2.5 ${border}`}
+      >
+        <Image src={iconUrl} alt={label} width={56} height={56} unoptimized className="h-full w-full object-contain" />
+        <span className="absolute bottom-0.5 right-1 rounded bg-bg/80 px-0.5 font-data text-[11px] font-semibold text-text tabular">
+          {quantity.toLocaleString("es")}
+        </span>
+        {comerciable !== undefined && (
+          <span
+            className={`absolute left-1 top-1 h-2 w-2 rounded-full border border-bg ${
+              comerciable ? "bg-positive" : "bg-text-dim"
+            }`}
+          />
+        )}
+      </div>
+    </ItemHoverCard>
   );
 }
 

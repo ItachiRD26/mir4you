@@ -44,6 +44,20 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // Next 15+ cambio el default del Router Cache del lado del cliente para segmentos
+  // dinamicos a staleTime 0 -- sin reuso, asi que (dashboard)/layout.tsx (dinamico porque
+  // lee la cookie de sesion) se re-ejecuta ENTERO, Firestore incluido, en cada click del
+  // sidebar, aunque el sidebar en si nunca cambie entre paginas. Reporte real del dueño,
+  // dic 2026: "tarda un poco en cargar cuando vas de una pagina a otra". 30s de staleTime
+  // deja que la navegacion normal reuse ese render en vez de repetir el fetch cada vez,
+  // sin arriesgar el fix de staleness de suscripcion de antes (ver SubscribedThanksModal.tsx)
+  // -- router.refresh() invalida esta cache al toque sin importar este numero, asi que
+  // apenas se acredita un pago el estado sigue quedando fresco de inmediato.
+  experimental: {
+    staleTimes: {
+      dynamic: 30,
+    },
+  },
 };
 
 export default withNextIntl(nextConfig);

@@ -20,7 +20,7 @@ import type {
   SpiritInfo,
   TrainingManual,
 } from "@/lib/types";
-import { CLASS_LABELS, CloseIcon, ExternalLinkIcon, GRADE_STYLES, ItemSlot, RESOURCE_LABELS } from "@/app/shared";
+import { CLASS_LABELS, CloseIcon, ExternalLinkIcon, GRADE_STYLES, ItemHoverCard, ItemSlot, RESOURCE_LABELS } from "@/app/shared";
 import { Link } from "@/i18n/navigation";
 
 interface AnalysisResult {
@@ -84,9 +84,11 @@ function ProgressBar({ value, max, label }: { value: number; max: number; label:
 // Fila densa icono+nombre+cantidad para grids de inventario (tickets/comerciables/
 // materiales) -- reemplaza IconGridTile (tile cuadrada de 48px+padding) en esta pagina:
 // el dueño pidio explicitamente achicar el espacio que ocupan los materiales, y una fila
-// de ~26px de alto cabe muchas mas por pantalla que una tile cuadrada grande. IconGridTile
+// de ~30px de alto cabe muchas mas por pantalla que una tile cuadrada grande. IconGridTile
 // sigue existiendo en shared.tsx para quien la use (buscar/*), esto es aditivo, no la
-// reemplaza ahi.
+// reemplaza ahi. Icono subido de 18px a 22px y el preview al pasar el mouse agregado via
+// ItemHoverCard (dic 2026, pedido del dueño: nombres truncados con "..." son dificiles de
+// leer en una fila tan angosta -- el preview muestra el nombre completo sin truncar).
 function CompactItemRow({
   iconUrl,
   label,
@@ -103,16 +105,18 @@ function CompactItemRow({
   const border = (grade && GRADE_STYLES[grade]?.border) || "border-line";
   const title = comerciable === undefined ? label : `${label} (${comerciable ? "comerciable" : "bound"}, inferido)`;
   return (
-    <div title={title} className={`flex items-center gap-1.5 rounded-md border bg-bg px-1.5 py-1 ${border}`}>
-      <div className="flex h-5 w-5 shrink-0 items-center justify-center">
-        <Image src={iconUrl} alt={label} width={18} height={18} unoptimized className="h-full w-full object-contain" />
+    <ItemHoverCard iconUrl={iconUrl} label={label} grade={grade} quantity={quantity}>
+      <div title={title} className={`flex items-center gap-1.5 rounded-md border bg-bg px-1.5 py-1.5 ${border}`}>
+        <div className="flex h-6 w-6 shrink-0 items-center justify-center">
+          <Image src={iconUrl} alt={label} width={22} height={22} unoptimized className="h-full w-full object-contain" />
+        </div>
+        <span className="min-w-0 flex-1 truncate text-[11px] text-text-dim">{label}</span>
+        {comerciable !== undefined && (
+          <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${comerciable ? "bg-positive" : "bg-text-dim"}`} />
+        )}
+        <span className="shrink-0 font-data text-[11px] font-semibold text-text tabular">×{quantity.toLocaleString("es")}</span>
       </div>
-      <span className="min-w-0 flex-1 truncate text-[11px] text-text-dim">{label}</span>
-      {comerciable !== undefined && (
-        <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${comerciable ? "bg-positive" : "bg-text-dim"}`} />
-      )}
-      <span className="shrink-0 font-data text-[11px] font-semibold text-text tabular">×{quantity.toLocaleString("es")}</span>
-    </div>
+    </ItemHoverCard>
   );
 }
 
@@ -388,7 +392,7 @@ function AnalizarForm() {
                 <span className="shrink-0 pt-1.5 text-xs text-text-dim">{t("equipped")}</span>
                 <div className="flex flex-wrap gap-1.5">
                   {result.gear.map((g, i) => (
-                    <ItemSlot key={i} iconUrl={g.icono} label={g.nombre} grade={g.grado} comerciable={g.comerciable} />
+                    <ItemSlot key={i} iconUrl={g.icono} label={g.nombre} grade={g.grado} tier={g.tier} comerciable={g.comerciable} />
                   ))}
                 </div>
               </div>
@@ -443,7 +447,7 @@ function AnalizarForm() {
                 <span className="shrink-0 pt-1.5 text-xs text-text-dim">{t("loose")}</span>
                 <div className="flex flex-wrap gap-1.5">
                   {(result.looseGear ?? []).map((g, i) => (
-                    <ItemSlot key={i} iconUrl={g.icono} label={g.nombre} grade={g.grado} comerciable={g.comerciable} />
+                    <ItemSlot key={i} iconUrl={g.icono} label={g.nombre} grade={g.grado} tier={g.tier} comerciable={g.comerciable} />
                   ))}
                 </div>
               </div>

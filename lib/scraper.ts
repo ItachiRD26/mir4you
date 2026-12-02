@@ -92,6 +92,7 @@ interface InventoryItem {
   grade: string;
   mainType: number;
   itemPath: string;
+  tier: string;
 }
 
 interface InventoryResponse {
@@ -104,6 +105,7 @@ interface EquipItem {
   itemName: string;
   itemPath: string;
   grade: string;
+  tier: string;
   itemType: string; // "mainType_subType", ej. "2_7" = arma, "3_1" = armadura
 }
 
@@ -479,6 +481,7 @@ async function fetchCharacterSummaryRaw(seq: string): Promise<CharacterSummary> 
       nombre: piece.itemName,
       icono: piece.itemPath,
       grado: piece.grade,
+      tier: piece.tier ?? "0",
       comerciable: inferGearTradeable(piece.itemIdx, Number(piece.itemType?.split("_")[0]) || 0),
     }));
 
@@ -1104,6 +1107,7 @@ export async function analyzeCharacter(seqOrUrl: string): Promise<CharacterAnaly
       nombre: i.itemName,
       icono: i.itemPath,
       grado: i.grade,
+      tier: i.tier ?? "0",
       comerciable: inferGearTradeable(i.itemID, i.mainType),
     }))
     .sort((a, b) => (Number(b.grado) || 0) - (Number(a.grado) || 0));
