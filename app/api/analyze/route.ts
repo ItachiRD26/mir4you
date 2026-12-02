@@ -6,6 +6,12 @@ import { analyzeCharacter } from "@/lib/scraper";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+// Bug real reportado por el dueño (dic 2026: "el analisis de cuenta dio que se excedio el
+// tiempo") -- esta era la UNICA ruta de busqueda en vivo sin maxDuration propio, asi que
+// Vercel la cortaba a los 10s por default. analyzeCharacter (lib/scraper.ts) dispara ~18
+// pedidos en paralelo contra la API de MIR4 -- cualquier dia que esa API ande lenta se pasa
+// facil de 10s. Mismo valor que ya usan las otras busquedas en vivo (pvp/mineros/legendarios).
+export const maxDuration = 180;
 
 export async function GET(request: Request) {
   const user = await getCurrentUser();
