@@ -71,6 +71,22 @@ function needsBackfill(candidate: ListCandidate, meta: DetailMetaPayload | null)
   return Date.now() - meta.backfilledAt > MAX_STALE_MS;
 }
 
+// Bug real encontrado dic 2026 (pedido del dueño: "que cuentas de mierda estan en la base
+// de datos... le doy a analizar y no carga"): el fingerprint de arriba solo sabe de precio/
+// poder/nivel, asi que una cuenta que ya se habia backfillado ANTES de que
+// backfillCharacterDetails empezara a guardar el resumen (nombre/equipo puesto, ver
+// lib/scraper.ts) se sigue salteando -- su fingerprint sigue vigente, nada le cambio. Sin
+// este chequeo aparte, ese dato nuevo tardaria hasta 7 dias (MAX_STALE_MS) en aparecer para
+// cuentas que no cambiaron de precio/poder en el medio.
+async function hasCachedSummary(transportID: number): Promise<boolean> {
+  try {
+    const snap = await nftCacheCol.doc(`${transportID}_summary`).get();
+    return snap.exists;
+  } catch {
+    return false; // si falla la lectura, mejor forzar el backfill de nuevo que asumir que si esta
+  }
+}
+
 interface DetailBackfillJobStateRaw {
   cursor?: number;
 }
@@ -134,7 +150,7 @@ export async function backfillDetails(budgetMs: number = DEFAULT_BUDGET_MS): Pro
     const candidate = sorted[cursor];
     try {
       const meta = await readDetailMeta(candidate.transportID);
-      if (needsBackfill(candidate, meta)) {
+      if (needsBackfill(candidate, meta) || !(await hasCachedSummary(candidate.transportID))) {
         // Carrera contra un timeout propio -- backfillCharacterDetails() en si no tiene
         // limite de tiempo (ver lib/scraper.ts), asi que sin esto una sola cuenta colgada
         // bloquea el chequeo de presupuesto de ahi abajo indefinidamente. Usa
