@@ -54,6 +54,7 @@ interface AnalysisResult {
   lastSale: { priceWemix: number; tradeTimestamp: number } | null;
   precio_usd: number;
   last_sale_usd: number | null;
+  summaryUnavailable: boolean;
 }
 
 function SearchIcon() {
@@ -362,6 +363,19 @@ function AnalizarForm() {
                 </a>
               </div>
             </div>
+
+            {/* Pedido del dueño, dic 2026: "no puedes tomar el id del url y mostrar toda
+                la info de la cuenta que esta guardada en la base de datos y ya?" -- cuando
+                el resumen puntual (nombre/equipo puesto) no se pudo traer en vivo pero la
+                cuenta YA estaba en nuestro catalogo, analyzeCharacter arma el resto del
+                analisis igual con lo que ya tenemos guardado (ver summaryUnavailable en
+                lib/scraper.ts) en vez de fallar del todo. Esto avisa que falta justo ESE
+                dato puntual, no que el resto sea menos confiable. */}
+            {result.summaryUnavailable && (
+              <p className="mt-4 rounded-lg border border-line bg-bg px-3 py-2 text-xs text-text-dim">
+                {t("summaryUnavailableNotice")}
+              </p>
+            )}
 
             <div className="mt-6 flex flex-wrap gap-x-10 gap-y-4 border-t border-line pt-5">
               <div>

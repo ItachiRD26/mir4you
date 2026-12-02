@@ -1036,6 +1036,14 @@ export interface CharacterAnalysis {
   transferenceEquipment: EquippedPiece[];
   puzzles: PuzzleProgress[];
   lastSale: LastSaleInfo | null;
+  // true cuando no se pudo traer nombre/equipo puesto (el resumen puntual de la API de
+  // MIR4, ver analyzeCharacter abajo) y el resto del analisis se armo igual con lo que YA
+  // teniamos guardado de esta cuenta (listado + detalle cacheado) -- pedido del dueño, dic
+  // 2026: "no puedes tomar el id del url y mostrar toda la info de la cuenta que esta
+  // guardada en la base de datos y ya?". nombre/servidor/gear/dragonArtifact/teWeapons
+  // quedan vacios en ese caso -- son los UNICOS campos que de verdad no tienen sustituto en
+  // cache, todo lo demas (inventario, potencial, piedras magicas, etc.) sigue siendo real.
+  summaryUnavailable: boolean;
 }
 
 // Extrae el seq de una URL de xdraco ("https://www.xdraco.com/nft/trade/2369778") o lo
@@ -1077,13 +1085,46 @@ export async function analyzeCharacter(seqOrUrl: string): Promise<CharacterAnaly
   // nivel/clase) tambien puede venir del cache -- lo escribe detailBackfill.ts cada vez
   // que procesa esta cuenta en su recorrida (ver backfillCharacterDetails abajo). Si todavia
   // no tiene summary cacheado, esto hace el pedido en vivo UNA vez y lo deja guardado para
-  // la proxima. Solo si la cuenta ni siquiera esta en nuestro catalogo (nunca escaneada, o
-  // un seq/link invalido) se pide 100% en vivo, sin alternativa.
+  // la proxima.
   const cachedListing = await findListingBySeq(seq);
-  const summary = cachedListing
-    ? await getCachedOrFetch(cachedListing.transportID, "summary", () => fetchCharacterSummaryRaw(seq))
-    : await fetchCharacterSummaryRaw(seq);
-  return analyzeCharacterWithSummary(seq, summary);
+
+  let summary: CharacterSummary;
+  let summaryUnavailable = false;
+  try {
+    summary = cachedListing
+      ? await getCachedOrFetch(cachedListing.transportID, "summary", () => fetchCharacterSummaryRaw(seq))
+      : await fetchCharacterSummaryRaw(seq);
+  } catch (err) {
+    // Pedido del dueño, dic 2026: "no puedes tomar el id del url y mostrar toda la info
+    // de la cuenta que esta guardada en la base de datos y ya?" -- si esta cuenta YA esta
+    // en nuestro catalogo (cachedListing), el resumen en vivo deja de ser obligatorio: se
+    // arma uno "degradado" con lo que ya tenemos (nivel/clase/precio/transportID) y se
+    // sigue de largo con TODO el resto del analisis (inventario, potencial, piedras
+    // magicas, etc.), que no depende de este pedido para nada. Solo nombre/servidor/
+    // equipo puesto quedan vacios -- son los unicos datos sin sustituto en cache. Si la
+    // cuenta NI SIQUIERA esta en nuestro catalogo, no hay con que armar ese fallback, asi
+    // que ahi si no queda otra que fallar de verdad.
+    if (!cachedListing) throw err;
+    console.error(
+      `analyzeCharacter: no se pudo traer el resumen de transportID=${cachedListing.transportID}, se arma con lo que ya hay en cache:`,
+      err,
+    );
+    summary = {
+      transportID: cachedListing.transportID,
+      nftID: cachedListing.nftID,
+      nombre: "",
+      nivel: cachedListing.level,
+      clase: cachedListing.classId,
+      servidor: "",
+      precioWemix: cachedListing.priceWemix,
+      gear: [],
+      dragonArtifact: [],
+      teWeapons: [],
+    };
+    summaryUnavailable = true;
+  }
+
+  return analyzeCharacterWithSummary(seq, summary, summaryUnavailable);
 }
 
 // Variante para detailBackfill.ts, que YA conoce el transportID (viene del listado que esta
@@ -1099,7 +1140,11 @@ export async function backfillCharacterDetails(candidate: ListCandidate): Promis
   await analyzeCharacterWithSummary(candidate.id, summary);
 }
 
-async function analyzeCharacterWithSummary(seq: string, summary: CharacterSummary): Promise<CharacterAnalysis> {
+async function analyzeCharacterWithSummary(
+  seq: string,
+  summary: CharacterSummary,
+  summaryUnavailable = false,
+): Promise<CharacterAnalysis> {
   if (!summary.transportID) {
     throw new Error("No se encontro esa cuenta (verifica el seq o el link de xdraco)");
   }
@@ -1201,6 +1246,7 @@ async function analyzeCharacterWithSummary(seq: string, summary: CharacterSummar
     transferenceEquipment,
     puzzles,
     lastSale,
+    summaryUnavailable,
   };
 }
 

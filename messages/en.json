@@ -404,6 +404,7 @@
     "paywallSuffix": "to keep analyzing accounts.",
     "stillListed": "Still for sale",
     "notListed": "No longer listed",
+    "summaryUnavailableNotice": "We couldn't fetch the name and equipped gear right now (MIR4's API is slow) -- the rest of this account's data is real, from our own database.",
     "totalTradeable": "tradeable items (total)",
     "slotsUsed": "inventory slots used",
     "distinctItems": "distinct tradeable items",

@@ -404,6 +404,7 @@
     "paywallSuffix": "pra continuar analisando contas.",
     "stillListed": "Ainda à venda",
     "notListed": "Não está mais listada",
+    "summaryUnavailableNotice": "Não conseguimos trazer o nome e o equipamento vestido agora (a API da MIR4 está lenta) -- o resto dos dados dessa conta são reais, da nossa própria base.",
     "totalTradeable": "itens comerciáveis (total)",
     "slotsUsed": "slots de inventário ocupados",
     "distinctItems": "itens comerciáveis distintos",
