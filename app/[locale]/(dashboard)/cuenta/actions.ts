@@ -42,13 +42,21 @@ export async function subscribeAction(formData: FormData): Promise<void> {
 // esperar a que ellos nos avisen. Nunca tira -- si NOWPayments tarda, el id no existe
 // todavia, o la API falla, se ignora en silencio y la pagina se renderiza igual (el admin
 // siempre puede acreditarlo a mano como ultimo recurso).
-export async function reconcileNowPaymentsReturn(npId: string): Promise<void> {
+//
+// expectedUserId = el uid de QUIEN ESTA VIENDO la pagina ahora mismo (o null si no hay
+// sesion). Nunca se acredita un pago cuyo order_id apunte a OTRO usuario, aunque el NP_id
+// sea real y este pagado -- asi compartir/reusar este link (ej. alguien mas lo abre, o
+// queda guardado en el historial del navegador) nunca puede acreditarle la suscripcion de
+// otra persona a quien lo abra. Ver dudas del dueño, dic 2026: "alguien puede usar ese
+// mismo link y volver premium todas las cuentas o solo tiene un solo uso?".
+export async function reconcileNowPaymentsReturn(npId: string, expectedUserId: string | null): Promise<void> {
   try {
     const payment = await getPaymentStatus(npId);
     if (payment.status !== "paid" && payment.status !== "partially_paid") return;
 
     const parsed = payment.order_id ? parseOrderId(payment.order_id) : null;
     if (!parsed) return;
+    if (!expectedUserId || parsed.userId !== expectedUserId) return;
 
     await recordPayment({
       userId: parsed.userId,

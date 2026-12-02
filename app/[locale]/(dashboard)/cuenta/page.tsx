@@ -15,13 +15,16 @@ export default async function CuentaPage({
   // El usuario vuelve aca con ?NP_id=... apenas termina el checkout de NOWPayments --
   // reconciliamos ANTES de leer userDoc para que si ya esta pagado, el estado de
   // suscripcion que se muestra abajo ya salga "Activa" en esta misma carga de pagina, sin
-  // depender de que el webhook haya llegado (ver reconcileNowPaymentsReturn en ./actions.ts).
+  // depender de que el webhook haya llegado (ver reconcileNowPaymentsReturn en
+  // ./actions.ts). Se le pasa el uid de quien esta viendo la pagina AHORA -- si el order_id
+  // del pago real pertenece a otra cuenta, no se acredita nada (ver el comentario de esa
+  // funcion: evita que reusar/compartir este link le regale premium a quien no pago).
   const { NP_id: npId } = await searchParams;
+  const user = await getCurrentUser();
   if (npId) {
-    await reconcileNowPaymentsReturn(npId);
+    await reconcileNowPaymentsReturn(npId, user?.uid ?? null);
   }
 
-  const user = await getCurrentUser();
   const userDoc = user ? ((await usersCol.doc(user.uid).get()).data() as UserDoc | undefined) : undefined;
   const t = await getTranslations("Cuenta");
   const locale = await getLocale();
