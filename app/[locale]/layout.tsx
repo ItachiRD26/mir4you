@@ -83,16 +83,6 @@ export default async function LocaleLayout({
       lang={locale}
       className={`${sora.variable} ${inter.variable} ${jetbrainsMono.variable} ${fraunces.variable} h-full antialiased`}
     >
-      <head>
-        {/* Evita el parpadeo de tema: aplica el data-theme guardado ANTES del primer
-            paint, sin esperar a que React hidrate. */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              "try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}",
-          }}
-        />
-      </head>
       <body className="min-h-full flex flex-col bg-bg text-text font-ui">
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>

@@ -469,7 +469,11 @@ const EMPTY_SUMMARY: CharacterSummary = {
 };
 
 async function fetchCharacterSummaryRaw(seq: string): Promise<CharacterSummary> {
-  const url = `https://webapi.mir4global.com/nft/character/summary?seq=${seq}&languageCode=en`;
+  // seq puede venir directo de lo que el usuario pego en Analizar (ver extractSeq arriba --
+  // si no matchea el patron de "numero al final" devuelve el input tal cual) -- encodeURIComponent
+  // evita que un "&" o "=" sueltos en ese texto inyecten/pisen otros query params de esta URL
+  // (auditoria de seguridad dic 2026).
+  const url = `https://webapi.mir4global.com/nft/character/summary?seq=${encodeURIComponent(seq)}&languageCode=en`;
   const res = await fetchJson<SummaryResponse>(url);
   if (res.code !== 200) return EMPTY_SUMMARY;
 

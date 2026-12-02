@@ -3,7 +3,14 @@
 import { revalidatePath } from "next/cache";
 import { isLocalAdminAllowed } from "@/lib/adminGuard";
 import { usersCol, type UserDoc } from "@/lib/firebase/collections";
-import { markInfluencerCommissionPaid, promoteToInfluencer, recordPayment, suggestReferralCode } from "@/lib/referrals";
+import {
+  approvePayoutRequest,
+  markInfluencerCommissionPaid,
+  promoteToInfluencer,
+  recordPayment,
+  rejectPayoutRequest,
+  suggestReferralCode,
+} from "@/lib/referrals";
 import type { PlanKey } from "@/lib/pricing";
 
 // Cada accion revisa isLocalAdminAllowed() de nuevo aca adentro -- el layout ya bloquea la
@@ -71,6 +78,50 @@ export async function markCommissionPaidAction(formData: FormData): Promise<{ er
     };
     const code = err instanceof Error ? err.message : "UNKNOWN";
     return { error: messages[code] ?? "No se pudo registrar el pago de comision" };
+  }
+
+  revalidatePath("/admin");
+  return {};
+}
+
+// Aprobar = el dueño confirma que YA mando la plata por fuera de la app (a la direccion/
+// Binance ID que el afiliado puso al pedirlo) -- ver approvePayoutRequest en
+// lib/referrals.ts, que descuenta del saldo debido usando el monto FOTO de la solicitud,
+// nunca uno que venga de este formulario.
+export async function approvePayoutAction(formData: FormData): Promise<{ error?: string }> {
+  assertAllowed();
+  const requestId = String(formData.get("requestId") ?? "").trim();
+  if (!requestId) return { error: "Falta la solicitud" };
+
+  const result = await approvePayoutRequest(requestId);
+  if (result.error) {
+    const messages: Record<string, string> = {
+      NOT_FOUND: "Esa solicitud no existe",
+      NOT_PENDING: "Esa solicitud ya fue revisada",
+      AMOUNT_EXCEEDS_OWED: "El saldo real debido ya cambio -- revisa el caso a mano antes de aprobar",
+    };
+    return { error: messages[result.error] ?? result.error };
+  }
+
+  revalidatePath("/admin");
+  return {};
+}
+
+// Rechazar NO descuenta nada del saldo debido -- el afiliado puede volver a pedirlo
+// despues (ver rejectPayoutRequest en lib/referrals.ts).
+export async function rejectPayoutAction(formData: FormData): Promise<{ error?: string }> {
+  assertAllowed();
+  const requestId = String(formData.get("requestId") ?? "").trim();
+  const reason = String(formData.get("reason") ?? "").trim();
+  if (!requestId) return { error: "Falta la solicitud" };
+
+  const result = await rejectPayoutRequest(requestId, reason);
+  if (result.error) {
+    const messages: Record<string, string> = {
+      NOT_FOUND: "Esa solicitud no existe",
+      NOT_PENDING: "Esa solicitud ya fue revisada",
+    };
+    return { error: messages[result.error] ?? result.error };
   }
 
   revalidatePath("/admin");

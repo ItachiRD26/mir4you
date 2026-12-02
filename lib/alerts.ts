@@ -110,8 +110,9 @@ const GENERAL_FAMILY_DETAIL_BUDGET_MS = 15_000;
 // Presupuesto total de UNA corrida del cron completo, sumando TODAS las alertas
 // guardadas -- mismo espiritu que detailBackfill.ts: si se acerca al limite real de
 // duracion de Vercel, corta y deja el resto para la proxima corrida en vez de arriesgar un
-// FUNCTION_INVOCATION_TIMEOUT a mitad de un update de Firestore.
-const RUN_BUDGET_MS = 45_000;
+// FUNCTION_INVOCATION_TIMEOUT a mitad de un update de Firestore. Subido al doble (45s ->
+// 90s) dic 2026 junto con maxDuration=120 del route, al confirmar Vercel Pro.
+const RUN_BUDGET_MS = 90_000;
 
 async function matchesForSavedSearch(saved: SavedSearchDoc): Promise<AlertMatchSummary[]> {
   if (GENERAL_FAMILY_CATEGORIES.has(saved.category)) {

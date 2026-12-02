@@ -4,9 +4,10 @@ import { backfillDetails } from "@/lib/engine/detailBackfill";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 // Mismo margen que catalog-scan (ver ese route.ts) -- backfillDetails tiene su propio
-// presupuesto interno de 45s, esto solo le da aire a Vercel para no cortar a mitad de un
-// analyzeCharacter en curso.
-export const maxDuration = 60;
+// presupuesto interno (ver DEFAULT_BUDGET_MS en lib/engine/detailBackfill.ts), esto solo
+// le da aire a Vercel para no cortar a mitad de un analyzeCharacter en curso. Subido al
+// doble (60s -> 120s) dic 2026, junto con el resto de los crons, al confirmar Vercel Pro.
+export const maxDuration = 120;
 
 function isAuthorized(request: Request): boolean {
   const secret = process.env.CRON_SECRET;

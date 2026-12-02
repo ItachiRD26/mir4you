@@ -22,6 +22,7 @@ import type {
 } from "@/lib/types";
 import { CLASS_LABELS, CloseIcon, ExternalLinkIcon, GRADE_STYLES, ItemHoverCard, ItemSlot, RESOURCE_LABELS } from "@/app/shared";
 import { Link } from "@/i18n/navigation";
+import FavoriteButton from "@/app/FavoriteButton";
 
 interface AnalysisResult {
   seq: string;
@@ -105,14 +106,14 @@ function CompactItemRow({
   const border = (grade && GRADE_STYLES[grade]?.border) || "border-line";
   const title = comerciable === undefined ? label : `${label} (${comerciable ? "comerciable" : "bound"}, inferido)`;
   return (
-    <ItemHoverCard iconUrl={iconUrl} label={label} grade={grade} quantity={quantity}>
+    <ItemHoverCard iconUrl={iconUrl} label={label} grade={grade} quantity={quantity} comerciable={comerciable}>
       <div title={title} className={`flex items-center gap-1.5 rounded-md border bg-bg px-1.5 py-1.5 ${border}`}>
         <div className="flex h-6 w-6 shrink-0 items-center justify-center">
           <Image src={iconUrl} alt={label} width={22} height={22} unoptimized className="h-full w-full object-contain" />
         </div>
         <span className="min-w-0 flex-1 truncate text-[11px] text-text-dim">{label}</span>
         {comerciable !== undefined && (
-          <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${comerciable ? "bg-positive" : "bg-text-dim"}`} />
+          <span className={`h-2 w-2 shrink-0 rounded-full border border-bg ${comerciable ? "bg-positive" : "bg-text-dim"}`} />
         )}
         <span className="shrink-0 font-data text-[11px] font-semibold text-text tabular">×{quantity.toLocaleString("es")}</span>
       </div>
@@ -342,6 +343,14 @@ function AnalizarForm() {
                 >
                   {result.stillListed ? t("stillListed") : t("notListed")}
                 </span>
+                <FavoriteButton
+                  listingSeq={result.seq}
+                  url={`https://www.xdraco.com/nft/trade/${result.seq}`}
+                  nivel={result.nivel}
+                  clase={result.clase}
+                  servidor={result.servidor}
+                  precioUsd={result.precio_usd}
+                />
                 <a
                   href={`https://www.xdraco.com/nft/trade/${result.seq}`}
                   target="_blank"

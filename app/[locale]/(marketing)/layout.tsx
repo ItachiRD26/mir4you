@@ -3,7 +3,6 @@ import { Link } from "@/i18n/navigation";
 import { getCurrentUser } from "@/lib/firebase/session";
 import LocaleSwitcher from "@/app/LocaleSwitcher";
 import Logo from "@/app/Logo";
-import ThemeToggle from "@/app/ThemeToggle";
 
 export default async function MarketingLayout({ children }: { children: React.ReactNode }) {
   const t = await getTranslations("Nav");
@@ -33,7 +32,6 @@ export default async function MarketingLayout({ children }: { children: React.Re
           </nav>
           <div className="flex items-center gap-4 text-sm">
             <LocaleSwitcher />
-            <ThemeToggle />
             {user ? (
               <Link
                 href="/dashboard"

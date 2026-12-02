@@ -15,10 +15,16 @@ export default function SubscribeModal({
   locale,
   label,
   triggerClassName,
+  showReferralField = false,
 }: {
   locale: string;
   label: string;
   triggerClassName?: string;
+  // true solo cuando el usuario todavia NO tiene un referido vinculado (ver
+  // linkReferralIfMissing en cuenta/actions.ts) -- mismo campo opcional que Cuenta/page.tsx,
+  // para no dejarlo sin la posibilidad de cargar un codigo solo por suscribirse desde el
+  // modal del dashboard en vez de la pagina de Cuenta.
+  showReferralField?: boolean;
 }) {
   const t = useTranslations("Cuenta");
   const [open, setOpen] = useState(false);
@@ -70,6 +76,17 @@ export default function SubscribeModal({
                   <form action={subscribeAction}>
                     <input type="hidden" name="plan" value="monthly" />
                     <input type="hidden" name="locale" value={locale} />
+                    {showReferralField && (
+                      <label className="mt-4 flex flex-col gap-1.5 text-sm">
+                        <span className="text-text-dim">{t("applyReferralLabel")}</span>
+                        <input
+                          name="referralCode"
+                          placeholder={t("applyReferralPlaceholder")}
+                          className="rounded-lg border border-line bg-bg px-3 py-2 uppercase text-text outline-none focus:border-accent placeholder:normal-case"
+                        />
+                        <span className="text-xs text-text-dim">{t("applyReferralHint")}</span>
+                      </label>
+                    )}
                     <button
                       type="submit"
                       className="glow-cta mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-accent bg-accent-soft px-4 py-2.5 text-sm font-semibold text-accent transition hover:bg-accent hover:text-accent-ink"

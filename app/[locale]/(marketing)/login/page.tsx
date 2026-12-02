@@ -10,6 +10,17 @@ import { clientAuth } from "@/lib/firebase/client";
 import Turnstile from "@/app/Turnstile";
 import GoogleSignInButton from "@/app/GoogleSignInButton";
 
+// Auditoria de seguridad (dic 2026): el chequeo viejo (solo "!next.includes('/login')")
+// dejaba pasar cualquier URL externa -- ?next=https://evil.com pasaba igual, asi que un
+// link a /login con ese query de cualquiera terminaba mandando a un sitio de phishing justo
+// despues de un login real y de confianza (y GoogleSignInButton de paso hace un
+// window.location.href con esto, no solo un router.push). Solo se acepta un path relativo
+// que empiece con una sola barra -- "//" es un redirect protocol-relative a otro host, no
+// un path interno.
+function isSafeNextPath(next: string | null): next is string {
+  return !!next && next.startsWith("/") && !next.startsWith("//") && !next.includes("/login");
+}
+
 function LoginForm() {
   const t = useTranslations("Login");
   const locale = useLocale();
@@ -23,10 +34,17 @@ function LoginForm() {
   const [captchaToken, setCaptchaToken] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  // true solo cuando api/auth/session devolvio EMAIL_NOT_VERIFIED (credenciales correctas,
+  // pero la cuenta con email/password todavia no confirmo el correo -- ver el gate en ese
+  // route.ts). Distinto de errorInvalid: ahi la contraseña SI es correcta, asi que le
+  // mostramos un mensaje y una accion distintos, no el generico de credenciales invalidas.
+  const [unverified, setUnverified] = useState(false);
+  const [resendState, setResendState] = useState<"idle" | "sending" | "sent">("idle");
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    setUnverified(false);
     setLoading(true);
     try {
       const captchaRes = await fetch("/api/auth/verify-captcha", {
@@ -47,10 +65,17 @@ function LoginForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ idToken }),
       });
-      if (!sessionRes.ok) throw new Error("session failed");
+      if (!sessionRes.ok) {
+        const data = await sessionRes.json().catch(() => null);
+        if (data?.code === "EMAIL_NOT_VERIFIED") {
+          setUnverified(true);
+          return;
+        }
+        throw new Error("session failed");
+      }
 
       const next = searchParams.get("next");
-      router.push(next && !next.includes("/login") ? next : "/dashboard");
+      router.push(isSafeNextPath(next) ? next : "/dashboard");
       router.refresh();
     } catch {
       // signInWithEmailAndPassword tira un FirebaseError crudo para credenciales
@@ -63,8 +88,23 @@ function LoginForm() {
     }
   }
 
+  async function handleResend() {
+    setResendState("sending");
+    try {
+      await fetch("/api/auth/resend-verification", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, locale }),
+      });
+    } catch {
+      // red caida -- se ignora, mismo criterio que forgot-password/page.tsx.
+    } finally {
+      setResendState("sent");
+    }
+  }
+
   const next = searchParams.get("next");
-  const googleRedirectTo = next && !next.includes("/login") ? next : "/dashboard";
+  const googleRedirectTo = isSafeNextPath(next) ? next : "/dashboard";
 
   return (
     <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden px-5 py-10 scene-depth">
@@ -90,6 +130,27 @@ function LoginForm() {
             locale={locale}
           />
         </div>
+        {/* Quien ya tiene cuenta no necesita aceptar nada de nuevo aca -- pero si esto es
+            la PRIMERA vez que alguien entra por Google (api/auth/session crea la cuenta
+            en el momento si el uid todavia no existe, ver ese route.ts), este es el unico
+            aviso que ve antes de crearla -- no hay un checkbox separado como en
+            register/page.tsx, pedido del dueño: "que el usuario tenga que aceptarlos al
+            crear una cuenta", mismo criterio que usan la mayoria de los botones de "Google
+            Sign-In" (texto junto al boton en vez de un paso aparte). */}
+        <p className="mt-3 text-center text-xs text-text-dim">
+          {t.rich("googleTermsNotice", {
+            terms: (chunks) => (
+              <Link href="/terms" target="_blank" className="text-accent hover:underline">
+                {chunks}
+              </Link>
+            ),
+            privacy: (chunks) => (
+              <Link href="/privacy" target="_blank" className="text-accent hover:underline">
+                {chunks}
+              </Link>
+            ),
+          })}
+        </p>
 
         <div className="my-5 flex items-center gap-3 text-xs text-text-dim">
           <span className="h-px flex-1 bg-line" />
@@ -126,7 +187,25 @@ function LoginForm() {
 
           <Turnstile onVerify={setCaptchaToken} />
 
-          {error && <p className="text-sm text-new">{error}</p>}
+          {unverified ? (
+            <div className="rounded-lg border border-line bg-bg px-3 py-2.5 text-sm">
+              <p className="text-text-dim">{t("errorEmailNotVerified")}</p>
+              <button
+                type="button"
+                onClick={handleResend}
+                disabled={resendState === "sending"}
+                className="mt-2 text-xs font-medium text-accent hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {resendState === "sending"
+                  ? t("resendVerificationSending")
+                  : resendState === "sent"
+                    ? t("resendVerificationSent")
+                    : t("resendVerificationCta")}
+              </button>
+            </div>
+          ) : (
+            error && <p className="text-sm text-new">{error}</p>
+          )}
 
           <button
             type="submit"

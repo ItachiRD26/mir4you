@@ -85,14 +85,26 @@ export const ITEM_IMAGES: Record<string, Record<string, string>> = {
   "exchange-ticket": {
     "fixed": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Consume_03/Icon_Exchange_Ticket_EQUIP_03.png"
   },
+  // Los 5 "dragon-*" de abajo estaban incompletos (solo 1-2 grados confirmados de los 4
+  // reales, Poco Comun a Legendaria) -- pedido del dueño, dic 2026, viendo el picker real:
+  // "esos van desde el poco comun al legendario y no lo pusiste". Completados sondeando el
+  // inventario real de cuentas en cache, los 4 grados confirmados 200 OK antes de guardarlos.
   "dragon-claw": {
-    "2": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Meterial_02/Item_Make_Dragon_Claw.png"
+    "2": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Meterial_02/Item_Make_Dragon_Claw.png",
+    "3": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Meterial_02/Item_Make_Dragon_Claw.png",
+    "4": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Meterial_02/Item_Make_Dragon_Claw.png",
+    "5": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Meterial_02/Item_Make_Dragon_Claw.png"
   },
   "dragon-horn": {
-    "4": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Meterial_01/Item_Make_BlueDragon_Horn.png"
+    "2": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Meterial_01/Item_Make_Dragon_Horn.png",
+    "3": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Meterial_01/Item_Make_Dragon_Horn.png",
+    "4": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Meterial_01/Item_Make_BlueDragon_Horn.png",
+    "5": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Meterial_01/Item_Make_Dragon_Horn.png"
   },
   "dragon-scale": {
+    "2": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Meterial_01/Item_Make_DragonScales.png",
     "3": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Meterial_01/Item_Make_BlueDragonScales.png",
+    "4": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Meterial_01/Item_Make_BlueDragonScales.png",
     "5": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Meterial_01/Item_Make_DragonScales.png"
   },
   "sinner-wanted-poster": {
@@ -799,12 +811,14 @@ export const ITEM_IMAGES: Record<string, Record<string, string>> = {
   "dragon-eye": {
     "2": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Meterial_02/Item_Make_Dragon_Eye.png",
     "3": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Meterial_02/Item_Make_Dragon_Eye.png",
-    "4": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Meterial_02/Item_Make_Dragon_Eye.png"
+    "4": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Meterial_02/Item_Make_Dragon_Eye.png",
+    "5": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Meterial_02/Item_Make_Dragon_Eye.png"
   },
   "dragon-heart": {
     "2": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Consume_10/Item_Make_DragonHeart.png",
     "3": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Consume_10/Item_Make_DragonHeart.png",
-    "4": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Consume_10/Item_Make_DragonHeart.png"
+    "4": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Consume_10/Item_Make_DragonHeart.png",
+    "5": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Consume_10/Item_Make_DragonHeart.png"
   },
   "dragon-leather": {
     "2": "https://file.mir4global.com/xdraco-thumb/Content/UI/Atlas_N_Resource/Icon/Item/Meterial_01/Item_Make_DragonLeather.png",

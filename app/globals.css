@@ -1,60 +1,66 @@
 @import "tailwindcss";
 
-/* ============ Modo claro (default) ============ */
+/* ============ Unico tema: oscuro ============ */
+/* Pedido del dueño (dic 2026): "quita el modo claro deja el modo oscuro por defecto para
+   todo el ecosistema al final es el modo que estamos haciendo todo en base" -- antes esto
+   era modo claro por defecto + modo oscuro via @media(prefers-color-scheme) o
+   data-theme="dark" explicito (ver ThemeToggle.tsx, ya eliminado). Ahora es un solo bloque,
+   sin alternativa: el modo oscuro (el que de verdad se diseño/probo en toda la app) es la
+   UNICA paleta que existe. color-scheme:dark hace que los controles nativos del navegador
+   (scrollbar, inputs) tambien sigan esta paleta en vez de la clara del sistema operativo. */
 :root {
-  --bg: #ffffff;
-  --surface: #f5f5f5;
-  --surface-hover: #ebebeb;
-  --line: #dcdcdc;
-  --text: #0a0a0a;
-  --text-dim: #6b6b6b;
+  color-scheme: dark;
 
-  /* Acento principal: AMBAR (nov 2026, 4ta vuelta de paleta -- rediseño completo
-     inspirado en una imagen de referencia del dueño: ciudad gotica en ruinas, niebla
-     azul-verdosa nocturna, luz ambar calida rompiendo entre las nubes a la distancia,
-     siluetas negras de guerreros armados). El rojo (acento de la vuelta anterior) pasa a
-     ser la señal de alerta/bloqueado (--new), un rol mas convencional para ese color --
-     el ambar es ahora la UNICA luz calida de foco (como la luz que rompe en la imagen),
-     distinto tono que Legendaria (--legendary, mas amarillo puro) para que no se
-     confundan a simple vista. */
-  --accent: #b8720f;
-  --accent-soft: rgba(184, 114, 15, 0.1);
-  --accent-ink: #ffffff;
+  /* Negro con un tinte frio azul-marino (no gris neutro) -- mas cerca del cielo nocturno
+     de la imagen de referencia (ciudad gotica en ruinas, niebla azul-verdosa, luz ambar
+     rompiendo entre las nubes) que un negro/gris plano. */
+  --bg: #070a0d;
+  --surface: #101620;
+  --surface-hover: #161d29;
+  --line: #232c38;
+  --text: #eef1f4;
+  --text-dim: #8d98a6;
+
+  /* Acento principal: AMBAR -- la unica luz calida de foco (como la luz que rompe en la
+     imagen de referencia), distinto tono que Legendaria (--legendary, mas amarillo puro)
+     para que no se confundan a simple vista. */
+  --accent: #f2a949;
+  --accent-soft: rgba(242, 169, 73, 0.16);
+  --accent-ink: #1a1206;
 
   /* Comerciable / positivo */
-  --positive: #1d9485;
-  --positive-soft: rgba(29, 148, 133, 0.1);
+  --positive: #2db6a3;
+  --positive-soft: rgba(45, 182, 163, 0.14);
 
-  /* Señal rara: bloqueado / paywall / coincidencia critica -- rojo (el ambar pasa a ser
-     el acento de marca, ver nota arriba) */
-  --new: #c4302a;
-  --new-soft: rgba(196, 48, 42, 0.1);
+  /* Señal rara: bloqueado / paywall / coincidencia critica */
+  --new: #f0615a;
+  --new-soft: rgba(240, 97, 90, 0.16);
 
   /* Niebla nocturna azul-verdosa de la imagen de referencia -- SOLO para fondos
      atmosfericos (.scene-depth) y el hero con la imagen real, nunca un color
      interactivo/de marca (ese rol lo tiene --accent). Mantenerlo separado de --positive
      (tambien verde-azulado pero mas brillante/saturado, significado funcional distinto:
      comerciable) evita que se confundan. */
-  --glow-mist: #2d6b78;
+  --glow-mist: #3f8fa0;
 
   /* Rareza: mismos colores que usa el juego (Comun=gris, Poco Comun=verde, Rara=azul,
      Epica=rojo, Legendaria=amarillo, Mitica=morado azulado) -- se mantienen aparte del
      acento de marca porque tienen un significado funcional fijo (grado de item), no son
      decorativos. */
-  --common: #6b7280;
-  --common-soft: rgba(107, 114, 128, 0.1);
-  --uncommon: #16a34a;
-  --uncommon-soft: rgba(22, 163, 74, 0.1);
-  --rare: #2563eb;
-  --rare-soft: rgba(37, 99, 235, 0.09);
-  --epic: #dc2626;
-  --epic-soft: rgba(220, 38, 38, 0.09);
-  --legendary: #ca8a04;
-  --legendary-soft: rgba(202, 138, 4, 0.1);
-  --mythic: #c2630a;
-  --mythic-soft: rgba(194, 99, 10, 0.1);
+  --common: #9ca3af;
+  --common-soft: rgba(156, 163, 175, 0.14);
+  --uncommon: #4ade80;
+  --uncommon-soft: rgba(74, 222, 128, 0.14);
+  --rare: #60a5fa;
+  --rare-soft: rgba(96, 165, 250, 0.14);
+  --epic: #f87171;
+  --epic-soft: rgba(248, 113, 113, 0.14);
+  --legendary: #facc15;
+  --legendary-soft: rgba(250, 204, 21, 0.14);
+  --mythic: #818cf8;
+  --mythic-soft: rgba(129, 140, 248, 0.14);
 
-  /* Acentos "por categoria" -- unificados al rojo de marca (antes eran 6 tonos
+  /* Acentos "por categoria" -- unificados al acento de marca (antes eran 6 tonos
      distintos tipo arcoiris; se simplifico a un solo acento + icono propio por
      categoria, que es lo que de verdad las diferencia ahora). */
   --cat-general: var(--accent);
@@ -70,86 +76,24 @@
   --cat-favoritos: var(--accent);
   --cat-favoritos-soft: var(--accent-soft);
 
-  /* Panel oscuro fijo (mockup del dashboard en el hero, y el dashboard real en modo
-     oscuro) -- independiente del tema claro/oscuro del resto del sitio. */
+  /* Panel "siempre oscuro" (mockup del hero, franja de precio) -- quedo de cuando convivia
+     con un tema claro y hacia falta un tono garantizado oscuro aparte del resto de la
+     pagina. Ya no hace falta esa distincion (todo el sitio es oscuro ahora), pero se deja
+     tal cual -- los componentes que lo usan (hero, pricing) no cambian de aspecto, solo se
+     entiende como "la paleta dramatica" en vez de "el escape del tema claro". */
   --dark-panel-bg: #0a0a0a;
   --dark-panel-surface: #141414;
   --dark-panel-line: #2a2a2a;
   --dark-panel-text: #f5f5f5;
   --dark-panel-text-dim: #9a9a9a;
 
-  /* Resplandor "de juego" reutilizable -- deriva de --accent/--legendary via color-mix,
-     asi que cambia de intensidad solo automaticamente entre tema claro/oscuro sin
-     necesidad de redefinirse en los bloques de modo oscuro de abajo. Pedido del dueño
-     (nov 2026): "dale un estilo mas de juego, parece un SaaS" -- esto es el ingrediente
-     que mas faltaba (luz real en CTAs/paneles clave en vez de bordes planos). */
+  /* Resplandor "de juego" reutilizable -- deriva de --accent/--legendary via color-mix.
+     Pedido del dueño (nov 2026): "dale un estilo mas de juego, parece un SaaS" -- esto es
+     el ingrediente que mas faltaba (luz real en CTAs/paneles clave en vez de bordes planos). */
   --glow-accent: color-mix(in srgb, var(--accent) 45%, transparent);
   --glow-accent-strong: color-mix(in srgb, var(--accent) 65%, transparent);
   --glow-legendary: color-mix(in srgb, var(--legendary) 40%, transparent);
   --glow-mist-soft: color-mix(in srgb, var(--glow-mist) 35%, transparent);
-}
-
-/* ============ Modo oscuro ============ */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    /* Negro con un tinte frio azul-marino (no gris neutro) -- mas cerca del cielo
-       nocturno de la imagen de referencia que un negro/gris plano. */
-    --bg: #070a0d;
-    --surface: #101620;
-    --surface-hover: #161d29;
-    --line: #232c38;
-    --text: #eef1f4;
-    --text-dim: #8d98a6;
-    --accent: #f2a949;
-    --accent-soft: rgba(242, 169, 73, 0.16);
-    --accent-ink: #1a1206;
-    --positive: #2db6a3;
-    --positive-soft: rgba(45, 182, 163, 0.14);
-    --new: #f0615a;
-    --new-soft: rgba(240, 97, 90, 0.16);
-    --glow-mist: #3f8fa0;
-    --common: #9ca3af;
-    --common-soft: rgba(156, 163, 175, 0.14);
-    --uncommon: #4ade80;
-    --uncommon-soft: rgba(74, 222, 128, 0.14);
-    --rare: #60a5fa;
-    --rare-soft: rgba(96, 165, 250, 0.14);
-    --epic: #f87171;
-    --epic-soft: rgba(248, 113, 113, 0.14);
-    --legendary: #facc15;
-    --legendary-soft: rgba(250, 204, 21, 0.14);
-    --mythic: #fb923c;
-    --mythic-soft: rgba(251, 146, 60, 0.16);
-  }
-}
-
-:root[data-theme="dark"] {
-  --bg: #070a0d;
-  --surface: #101620;
-  --surface-hover: #161d29;
-  --line: #232c38;
-  --text: #eef1f4;
-  --text-dim: #8d98a6;
-  --accent: #f2a949;
-  --accent-soft: rgba(242, 169, 73, 0.16);
-  --accent-ink: #1a1206;
-  --positive: #2db6a3;
-  --positive-soft: rgba(45, 182, 163, 0.14);
-  --new: #f0615a;
-  --new-soft: rgba(240, 97, 90, 0.16);
-  --glow-mist: #3f8fa0;
-  --common: #9ca3af;
-  --common-soft: rgba(156, 163, 175, 0.14);
-  --uncommon: #4ade80;
-  --uncommon-soft: rgba(74, 222, 128, 0.14);
-  --rare: #60a5fa;
-  --rare-soft: rgba(96, 165, 250, 0.14);
-  --epic: #f87171;
-  --epic-soft: rgba(248, 113, 113, 0.14);
-  --legendary: #facc15;
-  --legendary-soft: rgba(250, 204, 21, 0.14);
-  --mythic: #818cf8;
-  --mythic-soft: rgba(129, 140, 248, 0.14);
 }
 
 @theme inline {
@@ -494,26 +438,6 @@ input[type="number"] {
 }
 .text-glow-legendary {
   text-shadow: 0 0 16px color-mix(in srgb, var(--legendary) 50%, transparent);
-}
-
-/* Logo: dos PNG (uno por tema), se alternan por CSS puro -- mismo mecanismo que los
-   tokens de color, asi no hay parpadeo ni JS de por medio. */
-.theme-logo-dark {
-  display: none;
-}
-:root[data-theme="dark"] .theme-logo-light {
-  display: none;
-}
-:root[data-theme="dark"] .theme-logo-dark {
-  display: block;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .theme-logo-light {
-    display: none;
-  }
-  :root:not([data-theme="light"]) .theme-logo-dark {
-    display: block;
-  }
 }
 
 /* --- El unico momento animado grande: una barra recorriendo el encabezado

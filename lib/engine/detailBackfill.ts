@@ -13,8 +13,9 @@ const JOB_NAME = "detail-backfill";
 // mas seguido a lo largo de la hora, asi que no deberia competir con las busquedas en vivo
 // mas de lo que ya competia antes. Presupuesto y pausa tambien se ajustaron un poco (45s->
 // 50s, 400ms->200ms) como ganancia extra chica, con margen de sobra bajo el maxDuration=60
-// del route.
-const DEFAULT_BUDGET_MS = 50_000;
+// del route. Subido otra vez al doble (50s -> 100s) dic 2026 junto con maxDuration=120, al
+// confirmar Vercel Pro (permite hasta 300s) -- mismo margen proporcional de antes.
+const DEFAULT_BUDGET_MS = 100_000;
 const ACCOUNT_PAUSE_MS = 200;
 
 // Bug real encontrado 1 dic 2026 (varias horas sin avanzar del cursor 245): si UNA cuenta

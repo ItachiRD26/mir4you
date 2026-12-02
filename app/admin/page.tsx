@@ -1,10 +1,23 @@
-import { referralsCol, usersCol, type ReferralDoc, type UserDoc } from "@/lib/firebase/collections";
+import { payoutRequestsCol, referralsCol, usersCol, type PayoutRequestDoc, type ReferralDoc, type UserDoc } from "@/lib/firebase/collections";
 import { isSubscriptionActive } from "@/lib/access";
-import { CreateInfluencerForm, MarkCommissionForm, RecordPaymentForm } from "@/app/admin/forms";
+import { ApprovePayoutForm, CreateInfluencerForm, MarkCommissionForm, RecordPaymentForm, RejectPayoutForm } from "@/app/admin/forms";
+
+const PAYOUT_METHOD_LABELS: Record<PayoutRequestDoc["method"], string> = {
+  usdt_bsc: "USDT (BSC)",
+  wemix: "WEMIX",
+  binance_id: "Binance ID",
+};
 
 // Siempre datos frescos de Firestore -- es un panel interno que se abre de vez en cuando,
 // no tiene sentido cachear.
 export const dynamic = "force-dynamic";
+
+// Funcion comun (no un componente, ver timeAgo en app/shared.tsx para el mismo patron) --
+// asi Date.now() no cae dentro del cuerpo de AdminPage, que la regla de purity de
+// eslint-plugin-react-hooks trata como un componente y no permite llamadas impuras ahi.
+function hoursSince(timestamp: FirebaseFirestore.Timestamp): number {
+  return Math.floor((Date.now() - timestamp.toMillis()) / (60 * 60 * 1000));
+}
 
 function formatUsd(n: number): string {
   return `$${n.toFixed(2)}`;
@@ -23,12 +36,14 @@ interface InfluencerRow {
 }
 
 export default async function AdminPage() {
-  const [usersSnap, referralsSnap] = await Promise.all([
+  const [usersSnap, referralsSnap, pendingPayoutsSnap] = await Promise.all([
     usersCol.orderBy("createdAt", "desc").get(),
     referralsCol.get(),
+    payoutRequestsCol.where("status", "==", "pending").get(),
   ]);
 
   const users = usersSnap.docs.map((doc) => ({ uid: doc.id, ...(doc.data() as UserDoc) }));
+  const usersByUid = new Map(users.map((u) => [u.uid, u]));
 
   const referralsByInfluencer = new Map<string, ReferralDoc[]>();
   for (const doc of referralsSnap.docs) {
@@ -57,8 +72,77 @@ export default async function AdminPage() {
 
   const regularUsers = users.filter((u) => u.role !== "influencer");
 
+  const influencerRowsByUid = new Map(influencerRows.map((row) => [row.uid, row]));
+
+  // Datos de contexto para que el dueño pueda detectar algo raro ANTES de aprobar (pedido
+  // explicito: "que no haya alguien haciendo algun fraude") -- al lado de cada solicitud se
+  // muestra el rollup real del afiliado (cuantos referidos, cuanto generaron en total), asi
+  // que una comision pedida que no cierra con esos numeros salta a la vista. "hoursPending"
+  // ayuda a ver si alguna solicitud ya se esta pasando del SLA de 24-48hs que se le promete
+  // al usuario.
+  const pendingPayoutRows = pendingPayoutsSnap.docs
+    .map((doc) => {
+      const request = doc.data() as PayoutRequestDoc;
+      const affiliate = usersByUid.get(request.uid);
+      const context = influencerRowsByUid.get(request.uid);
+      const hoursPending = hoursSince(request.requestedAt);
+      return { id: doc.id, request, affiliate, context, hoursPending };
+    })
+    .sort((a, b) => b.hoursPending - a.hoursPending);
+
   return (
     <div className="flex flex-col gap-8">
+      <section className="rounded-xl border border-line bg-surface p-5">
+        <h2 className="mb-3 font-headline text-lg text-text">
+          Solicitudes de pago pendientes ({pendingPayoutRows.length})
+        </h2>
+        <p className="mb-3 text-xs text-text-dim">SLA prometido: 24-48hs. Las mas viejas aparecen primero.</p>
+        {pendingPayoutRows.length === 0 ? (
+          <p className="text-sm text-text-dim">No hay solicitudes pendientes.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[960px] text-left text-sm">
+              <thead>
+                <tr className="border-b border-line text-text-dim">
+                  <th className="py-2 pr-3 font-normal">Afiliado</th>
+                  <th className="py-2 pr-3 font-normal">Monto</th>
+                  <th className="py-2 pr-3 font-normal">Metodo</th>
+                  <th className="py-2 pr-3 font-normal">Destino</th>
+                  <th className="py-2 pr-3 font-normal">Contexto (referidos / generado)</th>
+                  <th className="py-2 pr-3 font-normal">Esperando</th>
+                  <th className="py-2 pr-3 font-normal">Accion</th>
+                </tr>
+              </thead>
+              <tbody>
+                {pendingPayoutRows.map(({ id, request, affiliate, context, hoursPending }) => (
+                  <tr key={id} className="border-b border-line/60 align-top">
+                    <td className="py-2.5 pr-3 text-text">
+                      {affiliate?.name ?? "(usuario borrado)"}
+                      <div className="text-xs text-text-dim">{affiliate?.email}</div>
+                    </td>
+                    <td className="py-2.5 pr-3 font-semibold text-accent">{formatUsd(request.amountUsd)}</td>
+                    <td className="py-2.5 pr-3 text-text">{PAYOUT_METHOD_LABELS[request.method]}</td>
+                    <td className="py-2.5 pr-3 font-mono text-xs text-text">{request.destination}</td>
+                    <td className="py-2.5 pr-3 text-text-dim">
+                      {context ? `${context.referredCount} referidos / ${formatUsd(context.totalPaidUsd)} generado` : "--"}
+                    </td>
+                    <td className={`py-2.5 pr-3 ${hoursPending > 48 ? "font-semibold text-red-400" : "text-text-dim"}`}>
+                      {hoursPending}h
+                    </td>
+                    <td className="py-2.5 pr-3">
+                      <div className="flex flex-col gap-2">
+                        <ApprovePayoutForm requestId={id} />
+                        <RejectPayoutForm requestId={id} />
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
       <section className="rounded-xl border border-line bg-surface p-5">
         <h2 className="mb-3 font-headline text-lg text-text">Hacer influencer a un usuario</h2>
         <CreateInfluencerForm />

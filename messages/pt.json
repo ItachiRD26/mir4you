@@ -24,7 +24,7 @@
     "ctaSecondary": "Ver funções",
     "ctaFreeNote": "100% pago em cripto, sem precisar de cartão.",
     "heroStatValue": "3.482",
-    "heroStatLabel": "contas revisadas nas últimas 24 h",
+    "heroStatLabel": "contas no mercado agora mesmo",
     "heroStatLatencyValue": "47 s",
     "heroStatLatencyLabel": "tempo médio até o alerta",
     "scanning": "escaneando ao vivo",
@@ -81,6 +81,36 @@
         "label": "Favoritos",
         "description": "Salve as contas que te interessam e ache de novo com um clique.",
         "readout": "sua lista pessoal"
+      },
+      "equipamiento": {
+        "label": "Equipamento",
+        "description": "Armadura e acessórios por raridade, filtrados por grau e slot.",
+        "readout": "armadura e acessórios"
+      },
+      "materialesCrecimiento": {
+        "label": "Materiais de Crescimento",
+        "description": "Pedras de desenvolvimento, pergaminhos de encantamento, treino e ascensão.",
+        "readout": "progressão do personagem"
+      },
+      "materialesFabricacion": {
+        "label": "Materiais de Fabricação",
+        "description": "Aço, Platina, pedras e gemas, materiais de dragão por quantidade.",
+        "readout": "ingredientes de crafting"
+      },
+      "piedrasMagicas": {
+        "label": "Pedras Mágicas",
+        "description": "Magic Stone por tipo e Mystical Piece, filtrados por grau.",
+        "readout": "Magic Stone e Mystical Piece"
+      },
+      "invocaciones": {
+        "label": "Invocações e Outros",
+        "description": "Tickets de invocação, caixas e o resto dos itens soltos.",
+        "readout": "tickets e caixas"
+      },
+      "recursos": {
+        "label": "Recursos",
+        "description": "Cobre, Energia, Darksteel, Speed-ups, Dragon Jade e mais, por quantidade mínima.",
+        "readout": "estoque acumulado"
       }
     },
     "pricingTitle": "Um preço, buscas ilimitadas",
@@ -112,7 +142,23 @@
     "faq4Q": "Tem reembolso?",
     "faq4A": "Não, todos os pagamentos são finais -- em parte porque pagamentos em criptomoedas são irreversíveis por natureza.",
     "faq5Q": "A MIR4Hunter é afiliada à Wemade ou à MIR4?",
-    "faq5A": "Não. Somos uma ferramenta independente que organiza informações públicas do marketplace xdraco.com -- sem afiliação, patrocínio ou endosso da Wemade Co., Ltd. nem da xdraco.com."
+    "faq5A": "Não. Somos uma ferramenta independente que organiza informações públicas do marketplace xdraco.com -- sem afiliação, patrocínio ou endosso da Wemade Co., Ltd. nem da xdraco.com.",
+    "referralsTitle": "Convide amigos, ganhem os dois",
+    "referralsSubtitle": "Um só link de indicação -- desconto para quem entra, comissão recorrente para quem indica.",
+    "referralsInviteeTitle": "Para quem se cadastra",
+    "referralsInviteeBody": "20% de desconto no primeiro pagamento, usando o link ou código de quem te indicou.",
+    "referralsInviterTitle": "Para quem compartilha",
+    "referralsInviterBody": "15% de comissão recorrente em cada pagamento que a pessoa indicada fizer, enquanto continuar sendo cliente -- não só no primeiro.",
+    "referralsCta": "Gerar meu link de indicação",
+    "referralsHint": "Grátis, gerado em segundos a partir da sua conta -- sem mínimo de seguidores nem aprovação manual.",
+    "referralModalTitle": "Bem-vindo! Um amigo te indicou",
+    "referralModalBody": "Crie sua conta com este link e ganhe 20% de desconto no primeiro pagamento. O MIR4Hunter escaneia o marketplace da xdraco.com 24 horas por dia e te avisa assim que aparecer a conta que você procura.",
+    "referralModalCodeLabel": "Código de convite",
+    "referralModalCta": "Criar minha conta com 20% off",
+    "promoModalTitle": "Novo! Convide amigos, ganhem os dois",
+    "promoModalBody": "Compartilhe seu link de indicação: quem se cadastrar com ele ganha 20% de desconto no primeiro pagamento, e você ganha 15% de comissão recorrente em cada pagamento que ele fizer enquanto continuar sendo cliente.",
+    "promoModalCta": "Criar minha conta grátis",
+    "promoModalDismiss": "Agora não"
   },
   "Register": {
     "title": "Criar conta",
@@ -123,13 +169,12 @@
     "optional": "opcional",
     "referralCode": "Código de indicação",
     "referralCodePlaceholder": "ex. TILTOGAMES",
-    "referralCodeHint": "Se alguém te indicou, coloca o código dessa pessoa aqui e ganha 10% off no primeiro pagamento.",
+    "referralCodeHint": "Se alguém te indicou, coloca o código dessa pessoa aqui e ganha 20% off no primeiro pagamento.",
     "submit": "Criar conta",
     "submitting": "Criando...",
     "haveAccount": "Já tem uma conta?",
     "loginLink": "Entrar",
     "errorGeneric": "Erro inesperado",
-    "errorSession": "Não foi possível iniciar a sessão",
     "googleButton": "Continuar com Google",
     "orDivider": "ou com seu email",
     "errorGoogle": "Não deu pra continuar com Google -- tenta de novo",
@@ -139,8 +184,15 @@
       "CAPTCHA_FAILED": "Não conseguimos confirmar que você é humano -- tenta de novo",
       "EMAIL_ALREADY_EXISTS": "Já existe uma conta com esse email",
       "INVALID_REFERRAL_CODE": "Esse código de indicação não existe -- confira ou deixe vazio",
+      "TERMS_NOT_ACCEPTED": "Você precisa aceitar os Termos e a Política de Privacidade pra criar uma conta",
       "UNKNOWN": "Não foi possível criar a conta, tenta de novo"
-    }
+    },
+    "acceptTermsLabel": "Aceito os <terms>Termos e Condições</terms> e a <privacy>Política de Privacidade</privacy>",
+    "verifyTitle": "Confirme seu email",
+    "verifySentMessage": "Mandamos um link de confirmação para {email}. Toque nele para ativar sua conta e poder entrar.",
+    "resendCta": "Reenviar email",
+    "resendSending": "Enviando...",
+    "resendSent": "Enviado! Revise sua caixa de entrada (e spam)."
   },
   "Login": {
     "title": "Entrar",
@@ -155,7 +207,12 @@
     "googleButton": "Continuar com Google",
     "orDivider": "ou com seu email",
     "errorGoogle": "Não deu pra continuar com Google -- tenta de novo",
-    "forgotPasswordLink": "Esqueceu sua senha?"
+    "googleTermsNotice": "Ao continuar, você aceita nossos <terms>Termos e Condições</terms> e nossa <privacy>Política de Privacidade</privacy>.",
+    "forgotPasswordLink": "Esqueceu sua senha?",
+    "errorEmailNotVerified": "Você ainda não confirmou seu email -- revise sua caixa de entrada (e spam) para ativar sua conta.",
+    "resendVerificationCta": "Reenviar email de confirmação",
+    "resendVerificationSending": "Enviando...",
+    "resendVerificationSent": "Enviado! Revise sua caixa de entrada (e spam)."
   },
   "ForgotPassword": {
     "title": "Recupere sua senha",
@@ -165,6 +222,13 @@
     "submitting": "Enviando...",
     "sentMessage": "Se esse email tem uma conta, acabamos de mandar um link pra redefinir a senha. Confira sua caixa de entrada (e o spam).",
     "backToLogin": "← Voltar para o login"
+  },
+  "VerifyEmail": {
+    "title": "Confirmando seu email...",
+    "subtitle": "Só um segundo, estamos ativando sua conta.",
+    "errorTitle": "Não conseguimos confirmar seu email",
+    "errorBody": "Esse link pode ter vencido ou já ter sido usado. Entre na sua conta e peça pra reenviarmos o email de confirmação.",
+    "loginLink": "Ir para o login"
   },
   "ProfileMenu": {
     "account": "Minha conta",
@@ -200,6 +264,7 @@
     "greeting": "Oi",
     "subscribed": "Sua assinatura está ativa, você pode buscar em todas as categorias.",
     "needsSubscription": "Você precisa de uma assinatura ativa pra buscar. Todas as categorias ficam bloqueadas até você assinar.",
+    "expiredSubscription": "Sua assinatura venceu em {date} -- fica tranquilo, não tiramos nada de você: pagamentos em cripto não renovam sozinhos, renove quando quiser continuar buscando.",
     "subscribeButton": "Assinar agora",
     "marketTitle": "Resumo do mercado",
     "marketSubtitle": "Uma amostra ao vivo dos últimos anúncios no xdraco -- não é o mercado inteiro, só o que conseguimos escanear agora.",
@@ -427,12 +492,17 @@
     "subscriptionStatus": "Status da assinatura",
     "active": "Ativa",
     "none": "Sem assinatura",
+    "expiredLabel": "Vencida",
     "needsSubscription": "Você precisa assinar pra poder buscar.",
+    "expiredHint": "Venceu em {date} -- fica tranquilo, não tiramos nada de você: pagamentos em cripto não renovam sozinhos, renove quando quiser.",
     "subscribeTooltip": "Pagamentos em cripto (NOWPayments) -- em breve",
     "referralTitle": "Seu link de indicação",
-    "referralHint": "Compartilhe -- quem se cadastrar com esse link entra com 10% de desconto no primeiro pagamento, e você ganha uma comissão quando ele pagar.",
+    "referralHint": "Compartilhe -- quem se cadastrar com esse link entra com 20% de desconto no primeiro pagamento, e você ganha 15% de comissão em cada pagamento que ele fizer enquanto continuar sendo cliente, não só no primeiro.",
     "referralCopy": "Copiar link",
     "referralCopied": "Copiado!",
+    "applyReferralLabel": "Tem um código de indicação?",
+    "applyReferralPlaceholder": "ex. TILTOGAMES",
+    "applyReferralHint": "Opcional -- te dá 20% off neste pagamento.",
     "plansTitle": "Seu plano",
     "plansSubtitle": "Acesso completo -- buscas ilimitadas nas 9 categorias e alertas por email.",
     "planMostChosen": "Mais escolhido",
@@ -444,7 +514,23 @@
     "monthlyFeature1": "Buscas ilimitadas, 9 categorias",
     "monthlyFeature2": "Alertas por email",
     "monthlyFeature3": "Favoritos ilimitados",
-    "monthlyCta": "Escolher mensal"
+    "monthlyCta": "Escolher mensal",
+    "becomeAffiliateTitle": "Quer ganhar comissão recomendando o MIR4Hunter?",
+    "becomeAffiliateBody": "Gere seu próprio link de indicação: quem se cadastrar com ele ganha 20% de desconto no primeiro pagamento, e você ganha 15% de comissão recorrente em cada pagamento que ele fizer enquanto continuar sendo cliente, não só no primeiro.",
+    "becomeAffiliateCta": "Gerar meu link de indicação",
+    "payoutOwedTitle": "Comissão acumulada",
+    "payoutOwedHint": "O que seus indicados geraram e ainda não te pagamos.",
+    "payoutMinNotice": "Você precisa acumular pelo menos $3.00 pra solicitar um pagamento.",
+    "payoutMethodLabel": "Método de pagamento",
+    "payoutMethodUsdtBsc": "USDT (rede BSC)",
+    "payoutMethodWemix": "WEMIX (rede WEMIX)",
+    "payoutMethodBinanceId": "Binance ID",
+    "payoutDestinationLabel": "Endereço de wallet ou Binance ID",
+    "payoutSubmitCta": "Solicitar pagamento",
+    "payoutPending": "Enviando...",
+    "payoutErrorFallback": "Não conseguimos processar a solicitação -- revise os dados e tente de novo.",
+    "payoutSlaHint": "Revisamos e processamos as solicitações em 24-48 horas.",
+    "payoutPendingNotice": "Sua solicitação de ${amount} está em revisão. Processamos em 24-48 horas."
   },
   "Favoritos": {
     "back": "← Voltar ao resumo",
@@ -1843,16 +1929,16 @@
   },
   "Privacy": {
     "title": "Política de Privacidade",
-    "lastUpdated": "Última atualização: 20 de novembro de 2026",
+    "lastUpdated": "Última atualização: 2 de dezembro de 2026",
     "intro": "Esta Política de Privacidade explica quais dados a MIR4Hunter coleta, como os usamos e quais direitos você tem sobre eles. Ao criar uma conta ou usar o serviço, você aceita as práticas aqui descritas.",
     "section1Title": "1. O que é a MIR4Hunter",
     "section1Body": "MIR4Hunter é uma ferramenta independente que organiza informações publicamente disponíveis no marketplace xdraco.com sobre contas e personagens do jogo MIR4, para ajudar você a buscar, filtrar e analisar esses anúncios com mais critério. A MIR4Hunter não é afiliada, patrocinada nem endossada pela Wemade Co., Ltd. nem pela xdraco.com.",
     "section2Title": "2. Quais dados coletamos",
-    "section2Body": "Coletamos os dados que você nos fornece diretamente: e-mail e senha ao se cadastrar (gerenciados via Firebase Authentication). Também armazenamos os dados gerados ao usar o serviço: suas buscas salvas, critérios de alerta, contas marcadas como favoritas, e o status da sua assinatura e pagamentos (data, valor, moeda, status — nunca os detalhes completos da transação cripto, que são processados por terceiros). Por fim, coletamos dados técnicos básicos (endereço IP, tipo de navegador, carimbos de data/hora) para fins de segurança e prevenção de abuso.",
+    "section2Body": "Coletamos os dados que você nos fornece diretamente: nome e e-mail ao se cadastrar (por e-mail e senha, ou com sua conta Google, gerenciados via Firebase Authentication). Se você participar do programa de indicações e solicitar o pagamento de uma comissão acumulada, guardamos o endereço de wallet (USDT na rede BSC ou WEMIX) ou o Binance ID que você nos informar para esse pagamento pontual. Também armazenamos os dados gerados ao usar o serviço: suas buscas salvas, critérios de alerta, contas marcadas como favoritas, código de indicação (se você entrou com um), e o status da sua assinatura e pagamentos (data, valor, moeda, status — nunca os detalhes completos da transação cripto, que são processados por terceiros). Por fim, coletamos dados técnicos básicos (endereço IP, tipo de navegador, carimbos de data/hora) para fins de segurança e prevenção de abuso.",
     "section3Title": "3. O que NÃO coletamos",
-    "section3Body": "Não armazenamos senhas de carteiras cripto, chaves privadas, nem dados de cartão de pagamento. Os pagamentos em criptomoedas são processados pela NOWPayments; recebemos apenas a confirmação do status do pagamento, nunca suas credenciais de pagamento.",
+    "section3Body": "Não armazenamos senhas de carteiras cripto, chaves privadas, nem dados de cartão de pagamento. Os pagamentos em criptomoedas são processados pela NOWPayments; recebemos apenas a confirmação do status do pagamento, nunca suas credenciais de pagamento. O endereço de wallet ou Binance ID que você nos dá para receber uma comissão de afiliado é só um destino público de pagamento -- nunca pedimos sua chave privada nem sua frase semente, e jamais vamos pedir.",
     "section4Title": "4. Com quem compartilhamos dados",
-    "section4Body": "Compartilhamos dados apenas com os provedores que tornam o serviço possível: Firebase/Google Cloud (autenticação e banco de dados), NOWPayments (processamento de pagamentos em criptomoedas) e Cloudflare Turnstile (verificação antibot no cadastro e login). Não vendemos seus dados pessoais a terceiros nem os usamos para fins publicitários.",
+    "section4Body": "Compartilhamos dados apenas com os provedores que tornam o serviço possível: Firebase/Google Cloud (autenticação e banco de dados), Google (se você escolher entrar com sua conta Google), NOWPayments (processamento de pagamentos em criptomoedas), Cloudflare Turnstile (verificação antibot no cadastro e login) e Zoho Mail (envio de e-mails transacionais, como confirmação de conta ou de pagamento). Não vendemos seus dados pessoais a terceiros nem os usamos para fins publicitários.",
     "section5Title": "5. Por quanto tempo guardamos seus dados",
     "section5Body": "Guardamos seus dados enquanto sua conta estiver ativa. Se você solicitar a exclusão da conta, apagamos seus dados pessoais e de uso dentro de um prazo razoável, exceto os registros que devamos manter por obrigações contábeis ou legais relacionadas a pagamentos já processados.",
     "section6Title": "6. Seus direitos",
@@ -1868,12 +1954,12 @@
   },
   "Terms": {
     "title": "Termos e Condições",
-    "lastUpdated": "Última atualização: 20 de novembro de 2026",
+    "lastUpdated": "Última atualização: 2 de dezembro de 2026",
     "intro": "Estes Termos e Condições regem o uso da MIR4Hunter. Ao criar uma conta ou usar o serviço, você concorda em ficar vinculado a eles. Se não concordar, não use o serviço.",
     "section1Title": "1. Descrição do serviço",
     "section1Body": "MIR4Hunter é uma ferramenta de busca e análise que organiza informações publicamente disponíveis no marketplace xdraco.com sobre contas e personagens do jogo MIR4, para ajudar você a avaliá-las antes de decidir uma compra fora da nossa plataforma. Não vendemos contas de MIR4, não somos parte de nenhuma transação entre comprador e vendedor na xdraco.com, e não somos afiliados à Wemade Co., Ltd. nem à xdraco.com.",
     "section2Title": "2. Contas de usuário",
-    "section2Body": "Você deve ter pelo menos 18 anos para usar a MIR4Hunter. Você é responsável por manter a confidencialidade das suas credenciais de acesso e por toda atividade ocorrida na sua conta.",
+    "section2Body": "Você deve ter pelo menos 18 anos para usar a MIR4Hunter. Você é responsável por manter a confidencialidade das suas credenciais de acesso e por toda atividade ocorrida na sua conta. Contas criadas com e-mail e senha precisam confirmar o endereço de e-mail antes de poder entrar, como medida contra cadastros automatizados.",
     "section3Title": "3. Planos e assinatura",
     "section3Body": "O acesso às funções de busca, filtros e análise requer uma assinatura mensal ativa. O pagamento é feito em criptomoedas através da NOWPayments. Diferente de um cartão de crédito, o pagamento em criptomoedas NÃO se renova automaticamente: seu acesso dura exatamente o período pago, e você deve iniciar manualmente um novo pagamento para renová-lo.",
     "section4Title": "4. Política de reembolso: não há reembolsos",
@@ -1894,7 +1980,9 @@
     "section11Body": "Estes Termos são regidos pelas leis da República Dominicana. Qualquer disputa será resolvida perante os tribunais competentes dessa jurisdição.",
     "section12Title": "12. Alterações a estes termos",
     "section12Body": "Podemos atualizar estes Termos ocasionalmente. O uso continuado do serviço após uma alteração implica a aceitação dos novos termos.",
-    "section13Title": "13. Contato",
-    "section13Body": "Para qualquer dúvida sobre estes Termos, escreva para contact@mir4hunter.com."
+    "section13Title": "13. Programa de indicações e comissões",
+    "section13Body": "A MIR4Hunter oferece um programa de indicações opcional: qualquer usuário pode gerar seu próprio código/link para compartilhar. Quem se cadastrar com esse código ganha um desconto único no primeiro pagamento, e quem compartilhou ganha uma comissão recorrente sobre os pagamentos reais dessa pessoa enquanto ela continuar sendo cliente. Os percentuais de desconto e comissão podem mudar daqui para frente a qualquer momento, sem afetar o que já foi creditado. Para receber uma comissão acumulada é preciso solicitar pela sua conta (depois de atingir um mínimo acumulado) e informar um endereço de wallet (USDT na rede BSC ou WEMIX) ou seu Binance ID; revisamos cada solicitação manualmente antes de pagar, dentro de um prazo estimado de 24 a 48 horas, e podemos recusar uma solicitação se detectarmos dados incorretos ou atividade fraudulenta, sem que isso gere direito a reclamação. Não garantimos um valor, frequência nem prazo exato de pagamento.",
+    "section14Title": "14. Contato",
+    "section14Body": "Para qualquer dúvida sobre estes Termos, escreva para contact@mir4hunter.com."
   }
 }

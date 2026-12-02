@@ -162,6 +162,10 @@ export interface RegionOption {
 // completo de BW no estaba confirmado contra nada real y generaba confusion ("que servidor
 // del diablo es Black Wolf?") -- mas seguro mostrar el codigo tal cual que inventarle un
 // nombre.
+// BW sacado de la lista (dic 2026, pedido del dueño: "quita BW de las regiones las
+// cuentas en esa region no existen en el mercado") -- era un codigo de servidor real de
+// MIR4 pero sin ninguna cuenta publicada en xdraco bajo esa region, asi que ofrecerlo como
+// filtro solo invitaba a una busqueda que siempre da 0 resultados.
 export const REGION_OPTIONS: RegionOption[] = [
   { code: "", label: "Todas" },
   { code: "ASIA", label: "ASIA" },
@@ -169,7 +173,6 @@ export const REGION_OPTIONS: RegionOption[] = [
   { code: "NA", label: "NA" },
   { code: "SA", label: "SA" },
   { code: "INMENA", label: "INMENA" },
-  { code: "BW", label: "BW" },
 ];
 
 export interface ResourceOption {

@@ -8,7 +8,7 @@
 // del dashboard) es un sistema aparte.
 //
 // No confundir con los iconos funcionales de app/shared.tsx (LockIcon, CloseIcon, etc).
-import { Boxes, type LucideIcon, Pickaxe, Sparkles, Star, Swords } from "lucide-react";
+import { Boxes, Coins, Gem, Hammer, type LucideIcon, PackageOpen, Pickaxe, Shield, Sparkles, Sprout, Star, Swords } from "lucide-react";
 
 type IconProps = { className?: string };
 
@@ -62,3 +62,13 @@ export const MinersSealIcon = sealIcon(Pickaxe);
 // categorias distintas si el usuario ya conoce el dashboard.
 export const LegendarySealIcon = sealIcon(Sparkles);
 export const FavoritesSealIcon = sealIcon(Star);
+// Mismos glifos que el sidebar del dashboard (CategoryIcons.tsx) para cada categoria --
+// agregados dic 2026 al pasar la seccion de "formas de buscar" de 5 tarjetas curadas a las
+// 9 categorias reales (antes el titulo decia "Nine ways to search" pero solo se mostraban
+// 5, dejando ademas un hueco visual en la grilla de 3 columnas).
+export const EquipmentSealIcon = sealIcon(Shield);
+export const InvocationsSealIcon = sealIcon(PackageOpen);
+export const GrowthMaterialsSealIcon = sealIcon(Sprout);
+export const FabricationMaterialsSealIcon = sealIcon(Hammer);
+export const MagicStonesSealIcon = sealIcon(Gem);
+export const ResourcesSealIcon = sealIcon(Coins);

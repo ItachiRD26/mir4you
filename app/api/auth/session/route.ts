@@ -22,6 +22,17 @@ export async function POST(request: Request) {
   }
   try {
     const decoded = await adminAuth.verifyIdToken(idToken);
+
+    // Anti-bot (pedido del dueño, dic 2026): una cuenta creada con email/password no puede
+    // iniciar sesion hasta confirmar el correo (ver verifyEmailEmail en
+    // api/auth/register/route.ts). Google NUNCA cae aca -- decoded.email_verified ya llega
+    // en true de entrada para ese provider, Firebase lo verifica por su cuenta. Se chequea
+    // el provider explicito (no solo email_verified a secas) para no bloquear por error un
+    // futuro provider que tampoco necesite esto.
+    if (decoded.firebase?.sign_in_provider === "password" && !decoded.email_verified) {
+      return NextResponse.json({ error: "Email sin verificar", code: "EMAIL_NOT_VERIFIED" }, { status: 403 });
+    }
+
     const sessionCookie = await createSessionCookie(idToken);
     await setSessionCookie(sessionCookie);
 

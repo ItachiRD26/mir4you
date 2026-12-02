@@ -164,6 +164,19 @@ export default async function DashboardPage() {
   const latest = candidates.slice(0, 6);
 
   const subscribed = isSubscriptionActive(userDoc);
+  // Pedido del dueño, dic 2026: "que al entrar le muestre que su suscripcion esta
+  // caducada para que no piense que fue que le robamos o algo" -- subscriptionStatus YA
+  // distingue "none" (nunca se suscribio) de "expired" (tuvo una y vencio, ver
+  // expireOverdueSubscriptions en lib/subscriptions.ts), pero antes esta pagina mostraba
+  // el mismo texto generico "necesitas suscripcion" para los dos casos. Alguien que SI
+  // pago antes necesita el motivo real (los pagos en cripto no se renuevan solos), no el
+  // mismo cartel que ve quien nunca pago nada.
+  const expired = !subscribed && userDoc?.subscriptionStatus === "expired";
+  const expiredDateLabel = userDoc?.subscriptionCurrentPeriodEnd
+    ? userDoc.subscriptionCurrentPeriodEnd
+        .toDate()
+        .toLocaleDateString(locale === "en" ? "en-US" : locale === "pt" ? "pt-BR" : "es-ES")
+    : null;
 
   return (
     <div className="relative overflow-hidden scene-depth">
@@ -187,13 +200,18 @@ export default async function DashboardPage() {
                 subscribed ? "border-positive bg-positive-soft text-positive" : "border-new bg-new-soft text-new"
               }`}
             >
-              {subscribed ? t("subscribed") : t("needsSubscription")}
+              {subscribed
+                ? t("subscribed")
+                : expired
+                  ? t("expiredSubscription", { date: expiredDateLabel ?? "" })
+                  : t("needsSubscription")}
             </span>
             {!subscribed && (
               <SubscribeModal
                 locale={locale}
                 label={t("subscribeButton")}
                 triggerClassName="glow-cta inline-flex items-center rounded-full border border-accent bg-accent-soft px-3 py-1 text-xs font-semibold text-accent transition hover:bg-accent hover:text-accent-ink"
+                showReferralField={!userDoc?.referredByUid}
               />
             )}
           </div>

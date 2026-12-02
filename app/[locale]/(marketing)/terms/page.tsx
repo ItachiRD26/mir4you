@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 
-const SECTION_KEYS = Array.from({ length: 13 }, (_, i) => `section${i + 1}` as const);
+const SECTION_KEYS = Array.from({ length: 14 }, (_, i) => `section${i + 1}` as const);
 
 export default function TermsPage() {
   const t = useTranslations("Terms");

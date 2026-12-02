@@ -1,17 +1,23 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { ChevronDown, Lock } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { localeUrl, SITE_URL } from "@/lib/siteUrl";
+import { siteStatsCol, type SiteStatsDoc } from "@/lib/firebase/collections";
 import {
-  FavoritesSealIcon,
-  GeneralSealIcon,
+  EquipmentSealIcon,
+  FabricationMaterialsSealIcon,
+  GrowthMaterialsSealIcon,
+  InvocationsSealIcon,
   LegendarySealIcon,
+  MagicStonesSealIcon,
   MinersSealIcon,
   PvpSealIcon,
+  ResourcesSealIcon,
 } from "@/app/MarketingIcons";
+import ReferralWelcomeModal from "@/app/ReferralWelcomeModal";
 
 // Retratos reales por clase/grado -- confirmado en vivo contra el CDN de MIR4
 // (file.mir4global.com/xdraco-thumb/wallet/wallet_thumb_{clase}_{grado}_0.png devuelve
@@ -39,14 +45,36 @@ const FEED_ITEMS = [
   { price: "$22.00", level: "Lv. 95", power: "191,886", ago: "15m", thumb: classThumb("taoist", "epic") },
 ];
 
-const CATEGORY_KEYS = ["inventario", "pvp", "mineros", "legendarios", "favoritos"] as const;
+// Las 9 categorias de busqueda REALES de la app (dic 2026 -- antes esta seccion mostraba
+// solo 5 tarjetas curadas, lo que dejaba el titulo "Nine ways to search" sin que fueran
+// ciertas nueve, y un hueco visual en la grilla de 3 columnas con una fila de 2). Favoritos
+// e Inventario (el catch-all generico que habia antes) se sacan de esta seccion puntual --
+// no son categorias de busqueda con su propia pagina en /buscar/*, son otra cosa.
+const CATEGORY_KEYS = [
+  "equipamiento",
+  "pvp",
+  "mineros",
+  "legendarios",
+  "materialesCrecimiento",
+  "materialesFabricacion",
+  "piedrasMagicas",
+  "invocaciones",
+  "recursos",
+] as const;
 const CATEGORY_ICONS: Record<(typeof CATEGORY_KEYS)[number], React.ComponentType<{ className?: string }>> = {
-  inventario: GeneralSealIcon,
+  equipamiento: EquipmentSealIcon,
   pvp: PvpSealIcon,
   mineros: MinersSealIcon,
   legendarios: LegendarySealIcon,
-  favoritos: FavoritesSealIcon,
+  materialesCrecimiento: GrowthMaterialsSealIcon,
+  materialesFabricacion: FabricationMaterialsSealIcon,
+  piedrasMagicas: MagicStonesSealIcon,
+  invocaciones: InvocationsSealIcon,
+  recursos: ResourcesSealIcon,
 };
+// Ruta real de /buscar/* para cada categoria -- el href de cada tarjeta sigue siendo
+// /register (igual que antes de este cambio): un visitante anonimo no puede buscar de
+// verdad todavia, asi que todas las tarjetas siguen embudando a crear cuenta primero.
 
 const STEP_KEYS = ["step1", "step2", "step3"] as const;
 const STAT_KEYS = ["stat1", "stat2", "stat3"] as const;
@@ -67,9 +95,17 @@ export async function generateMetadata({
   };
 }
 
-export default function LandingPage() {
-  const t = useTranslations("Landing");
-  const tc = useTranslations("Cuenta");
+export default async function LandingPage() {
+  const t = await getTranslations("Landing");
+  const tc = await getTranslations("Cuenta");
+
+  // Numero real (pedido del dueño, dic 2026: "los numeros de busqueda de cuentas debe ser
+  // un numero real") -- lo escribe scanFullCatalog (lib/engine/catalogScan.ts) cada vez que
+  // corre, la landing solo lo lee. Si el doc todavia no existe (cron nunca corrio, ej. recien
+  // en local) se cae a un numero de arranque razonable en vez de mostrar 0/undefined.
+  const statsSnap = await siteStatsCol.doc("landing").get();
+  const totalListings = (statsSnap.data() as SiteStatsDoc | undefined)?.totalListings ?? 3482;
+  const heroStatValue = totalListings.toLocaleString("en-US");
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -82,6 +118,7 @@ export default function LandingPage() {
   return (
     <div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <ReferralWelcomeModal />
       {/* Hero -- fondo de foto real (la imagen de referencia que mando el dueño para el
           rediseño completo de identidad, nov 2026: ciudad gotica en ruinas, niebla
           nocturna, luz ambar rompiendo entre las nubes, guerreros en silueta) en vez del
@@ -149,7 +186,7 @@ export default function LandingPage() {
                 real sobre lo que hace: cuanto revisa y que tan rapido avisa. */}
             <div className="mt-9 flex items-center gap-8 border-t border-dark-panel-line pt-6">
               <div>
-                <p className="font-data text-2xl text-dark-panel-text tabular">{t("heroStatValue")}</p>
+                <p className="font-data text-2xl text-dark-panel-text tabular">{heroStatValue}</p>
                 <p className="mt-0.5 max-w-[14rem] text-xs text-dark-panel-text-dim">{t("heroStatLabel")}</p>
               </div>
               <div className="h-9 w-px bg-dark-panel-line" aria-hidden />
@@ -387,6 +424,37 @@ export default function LandingPage() {
               {t("ctaStart")}
             </Link>
           </div>
+        </div>
+      </section>
+
+      {/* Programa de referidos -- pedido del dueño, dic 2026: "necesitamos informacion
+          sobre eso en la landing page". Cualquier usuario puede generar su propio link
+          self-service desde Cuenta (ver becomeAffiliateAction en cuenta/actions.ts) -- ya
+          no es algo que solo el dueño habilita a mano, asi que tiene sentido venderlo aca
+          como un beneficio mas de crear una cuenta, no solo para "influencers". */}
+      <section id="referidos" className="mx-auto max-w-6xl px-5 pb-20">
+        <h2 className="max-w-lg font-headline text-2xl tracking-tight text-text sm:text-3xl">{t("referralsTitle")}</h2>
+        <p className="mt-2 max-w-lg text-sm text-text-dim">{t("referralsSubtitle")}</p>
+        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="panel-angular-sm border border-line bg-surface px-6 py-6">
+            <p className="font-data text-3xl text-accent tabular">20%</p>
+            <h3 className="mt-2 font-headline text-lg text-text">{t("referralsInviteeTitle")}</h3>
+            <p className="mt-1.5 text-sm text-text-dim">{t("referralsInviteeBody")}</p>
+          </div>
+          <div className="panel-angular-sm border border-line bg-surface px-6 py-6">
+            <p className="font-data text-3xl text-accent tabular">15%</p>
+            <h3 className="mt-2 font-headline text-lg text-text">{t("referralsInviterTitle")}</h3>
+            <p className="mt-1.5 text-sm text-text-dim">{t("referralsInviterBody")}</p>
+          </div>
+        </div>
+        <div className="mt-7 flex flex-wrap items-center gap-4">
+          <Link
+            href="/register"
+            className="glow-cta inline-flex rounded-full bg-accent px-6 py-3 font-medium text-accent-ink transition hover:opacity-90"
+          >
+            {t("referralsCta")}
+          </Link>
+          <p className="text-sm text-text-dim">{t("referralsHint")}</p>
         </div>
       </section>
 

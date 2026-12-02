@@ -29,17 +29,38 @@ export const PLAN_DAYS: Record<PlanKey, number> = {
   monthly: 30,
 };
 
-// Pedido explicito del dueño, nov 2026: "los usuarios normales que entren con el link
-// tendran un 10% de descuento en el primer mes" / "a los influencers les dare un 10% de
-// lo que pague cada referido".
-export const REFERRAL_DISCOUNT_PCT = 10;
-export const INFLUENCER_COMMISSION_PCT = 10;
+// Auditoria de seguridad dic 2026: subscribeAction (cuenta/actions.ts) casteaba el campo
+// "plan" del formulario directo `as PlanKey` sin chequear nada -- un valor inesperado
+// (typo, campo manipulado) pasaba de largo hasta reventar recien adentro de priceForPlan/
+// PLAN_DAYS con un undefined silencioso, en vez de fallar claro ahi mismo.
+export function isValidPlan(plan: string): plan is PlanKey {
+  return plan in PLAN_PRICES_USD;
+}
+
+// 10%/10% -> 20%/15% (dic 2026, pedido del dueño: "armame un buen programa de referidos
+// que le venga bien tanto a los usuarios como al creador de contenido como a mi"). A
+// proposito NO son el mismo numero: el descuento es UNA sola vez (ver
+// firstPaymentDiscountUsed en UserDoc), mientras que la comision es RECURRENTE -- se
+// recalcula en CADA pago que haga ese referido mientras siga siendo cliente, no solo el
+// primero (ver recordPayment en lib/referrals.ts, usa totalPaidByReferredUsd acumulado,
+// no solo el pago actual). Con eso, 15% recurrente le deja mas plata en total al
+// influencer a lo largo de la vida del referido que un 20% de un solo pago, sin pegarle al
+// margen del dueño todos los meses como pegaria un 20% recurrente.
+export const REFERRAL_DISCOUNT_PCT = 20;
+export const INFLUENCER_COMMISSION_PCT = 15;
+
+// $3 = lo que vale 1k de Oro en el mercado de MIR4 hoy (pedido del dueño, dic 2026: "un
+// minimo de pago de 3$ me parece correcto... seria como medio incentivo") -- umbral minimo
+// de comision acumulada para poder pedir un pago (ver requestPayout en lib/referrals.ts).
+// Evita solicitudes de centavos que no justifiquen el tiempo de revision del dueño.
+export const MIN_PAYOUT_USD = 3;
 
 export function round2(n: number): number {
   return Math.round(n * 100) / 100;
 }
 
-// Precio final de un plan, con el 10% de descuento de referido aplicado o no.
+// Precio final de un plan, con el descuento de referido aplicado o no (ver
+// REFERRAL_DISCOUNT_PCT).
 export function priceForPlan(plan: PlanKey, applyReferralDiscount: boolean): number {
   const base = PLAN_PRICES_USD[plan];
   return applyReferralDiscount ? round2(base * (1 - REFERRAL_DISCOUNT_PCT / 100)) : base;

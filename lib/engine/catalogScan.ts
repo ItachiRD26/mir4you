@@ -1,5 +1,5 @@
 import { FieldValue } from "firebase-admin/firestore";
-import { jobStateCol, nftCacheCol, type NftCacheDoc } from "@/lib/firebase/collections";
+import { jobStateCol, nftCacheCol, siteStatsCol, type NftCacheDoc } from "@/lib/firebase/collections";
 import { scanSaleList } from "@/lib/scraper";
 import type { ListCandidate, WatcherConfig } from "@/lib/types";
 
@@ -15,12 +15,13 @@ function sleep(ms: number) {
 // MIR4 requests mas seguido que el resto de la app.
 const CHUNK_PAUSE_MS = 400;
 
-// Un solo tick de Vercel Cron (maxDuration=60 en app/api/cron/catalog-scan/route.ts, ver
+// Un solo tick de Vercel Cron (maxDuration=120 en app/api/cron/catalog-scan/route.ts, ver
 // ese archivo) no puede garantizar terminar el catalogo entero de una sola pasada -- se
 // deja margen real antes del limite de duracion para que SIEMPRE alcance a persistir
 // job_state con el cursor actualizado al final, pase lo que pase con cuantos chunks se
-// llegaron a procesar.
-const DEFAULT_BUDGET_MS = 45_000;
+// llegaron a procesar. Subido al doble (45s -> 90s) dic 2026 junto con maxDuration, al
+// confirmar Vercel Pro -- mismo margen proporcional de antes (15s de aire bajo el tope).
+const DEFAULT_BUDGET_MS = 90_000;
 
 // scanSaleList (lib/scraper.ts) trae TODO lo publicado que matchea classId+nivel+precio,
 // pero tiene un tope de seguridad de 20 paginas por llamada -- en un catalogo real de
@@ -236,6 +237,19 @@ export async function scanFullCatalog(budgetMs: number = DEFAULT_BUDGET_MS): Pro
     }
 
     if (chunksProcessed < CHUNKS.length) await sleep(CHUNK_PAUSE_MS);
+  }
+
+  // Numero real para site_stats/landing (ver SiteStatsDoc en lib/firebase/collections.ts)
+  // -- count() es una agregacion barata (no lee los documentos completos), asi que hacerla
+  // en cada tick del cron (cada 10 min) no pesa nada mas de lo que ya pesa este cron.
+  try {
+    const countSnap = await nftCacheCol.where("dataType", "==", "listing").count().get();
+    await siteStatsCol.doc("landing").set({
+      totalListings: countSnap.data().count,
+      updatedAt: FieldValue.serverTimestamp(),
+    });
+  } catch (err) {
+    console.error("catalogScan: no se pudo actualizar site_stats/landing:", err);
   }
 
   return { found, written, errors, chunksProcessed, totalChunks: CHUNKS.length, pruned, cursor, cycleId, completedFullCycle };

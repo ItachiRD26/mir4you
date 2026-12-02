@@ -473,6 +473,7 @@ export function ItemHoverCard({
   grade,
   tier,
   quantity,
+  comerciable,
   children,
 }: {
   iconUrl: string;
@@ -480,6 +481,12 @@ export function ItemHoverCard({
   grade?: string;
   tier?: string;
   quantity?: number;
+  // Pedido explicito del dueño, dic 2026: "el puntico verde no es tan distintivo aparte
+  // que la leyenda de si algo en trade o no esta abajo" -- el puntito de la esquina del
+  // tile se queda (sigue sirviendo para escanear varios items de un vistazo), pero aca se
+  // suma la palabra entera, visible apenas pasas el mouse por CUALQUIER item de la pagina,
+  // sin tener que ir a buscar la leyenda que solo vive pegada a la seccion de Equipado.
+  comerciable?: boolean;
   children: React.ReactNode;
 }) {
   const gradeLabel = grade ? GRADE_OPTIONS.find((g) => g.code === grade)?.label : undefined;
@@ -493,6 +500,16 @@ export function ItemHoverCard({
         {(gradeLabel || tierLabel) && (
           <span className="text-center text-[10px] text-text-dim">
             {[gradeLabel, tierLabel].filter(Boolean).join(" · ")}
+          </span>
+        )}
+        {comerciable !== undefined && (
+          <span
+            className={`flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium ${
+              comerciable ? "border-positive bg-positive-soft text-positive" : "border-line bg-bg text-text-dim"
+            }`}
+          >
+            <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${comerciable ? "bg-positive" : "bg-text-dim"}`} />
+            {comerciable ? "Comerciable" : "Bound"}
           </span>
         )}
         {quantity !== undefined && (
@@ -527,7 +544,7 @@ export function ItemSlot({
   const border = (grade && GRADE_STYLES[grade]?.border) || "border-line";
   const title = comerciable === undefined ? label : `${label} (${comerciable ? "comerciable" : "bound"}, inferido)`;
   return (
-    <ItemHoverCard iconUrl={iconUrl} label={label} grade={grade} tier={tier}>
+    <ItemHoverCard iconUrl={iconUrl} label={label} grade={grade} tier={tier} comerciable={comerciable}>
       <div
         title={title}
         className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-md border bg-bg p-1 ${border}`}
@@ -535,7 +552,7 @@ export function ItemSlot({
         <Image src={iconUrl} alt={label} width={34} height={34} unoptimized className="h-full w-full object-contain" />
         {comerciable !== undefined && (
           <span
-            className={`absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border border-bg ${
+            className={`absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-bg ${
               comerciable ? "bg-positive" : "bg-text-dim"
             }`}
           />
@@ -565,7 +582,7 @@ export function IconGridTile({
   const border = (grade && GRADE_STYLES[grade]?.border) || "border-line";
   const title = comerciable === undefined ? label : `${label} (${comerciable ? "comerciable" : "bound"}, inferido)`;
   return (
-    <ItemHoverCard iconUrl={iconUrl} label={label} grade={grade} quantity={quantity}>
+    <ItemHoverCard iconUrl={iconUrl} label={label} grade={grade} quantity={quantity} comerciable={comerciable}>
       <div
         title={title}
         className={`relative flex aspect-square flex-col items-center justify-center rounded-lg border-2 bg-bg p-2.5 ${border}`}
@@ -576,7 +593,7 @@ export function IconGridTile({
         </span>
         {comerciable !== undefined && (
           <span
-            className={`absolute left-1 top-1 h-2 w-2 rounded-full border border-bg ${
+            className={`absolute left-1 top-1 h-2.5 w-2.5 rounded-full border-2 border-bg ${
               comerciable ? "bg-positive" : "bg-text-dim"
             }`}
           />

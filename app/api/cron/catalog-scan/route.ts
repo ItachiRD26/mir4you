@@ -4,11 +4,12 @@ import { scanFullCatalog } from "@/lib/engine/catalogScan";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 // Vercel Cron invoca esta ruta cada 10 minutos (ver vercel.json en la raiz). Se deja
-// margen real bajo el tope de duracion real de la plataforma (Hobby cappea serverless
-// functions a 60s) para que scanFullCatalog (budget interno de 45s, ver
-// lib/engine/catalogScan.ts) siempre tenga tiempo de persistir job_state antes de que el
-// propio Vercel corte la invocacion.
-export const maxDuration = 60;
+// margen real bajo el tope de duracion de la plataforma para que scanFullCatalog (budget
+// interno, ver DEFAULT_BUDGET_MS en lib/engine/catalogScan.ts) siempre tenga tiempo de
+// persistir job_state antes de que el propio Vercel corte la invocacion. Subido al doble
+// (60s -> 120s) dic 2026 al confirmar que el proyecto esta en Vercel Pro (permite hasta
+// 300s) -- antes estaba tope en 60s porque ese es el limite real del plan Hobby.
+export const maxDuration = 120;
 
 // Vercel manda este header solo EL MISMO vercel que configura el cron (no viene de un
 // request externo cualquiera) -- confirmado en la documentacion de Vercel Cron: cuando el

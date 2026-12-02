@@ -24,7 +24,7 @@
     "ctaSecondary": "See features",
     "ctaFreeNote": "100% paid in crypto, no card required.",
     "heroStatValue": "3,482",
-    "heroStatLabel": "accounts reviewed in the last 24 h",
+    "heroStatLabel": "accounts tracked in the market right now",
     "heroStatLatencyValue": "47 s",
     "heroStatLatencyLabel": "average time to alert",
     "scanning": "live scanning",
@@ -81,6 +81,36 @@
         "label": "Favorites",
         "description": "Save accounts you care about and find them again in one click.",
         "readout": "your personal list"
+      },
+      "equipamiento": {
+        "label": "Equipment",
+        "description": "Armor and accessories by rarity, filtered by grade and slot.",
+        "readout": "armor and accessories"
+      },
+      "materialesCrecimiento": {
+        "label": "Growth Materials",
+        "description": "Development stones, enchanting scrolls, training, and ascension.",
+        "readout": "character progression"
+      },
+      "materialesFabricacion": {
+        "label": "Fabrication Materials",
+        "description": "Steel, Platinum, stones and gems, dragon materials by amount.",
+        "readout": "crafting ingredients"
+      },
+      "piedrasMagicas": {
+        "label": "Magic Stones",
+        "description": "Magic Stone by type and Mystical Piece, filtered by grade.",
+        "readout": "Magic Stone and Mystical Piece"
+      },
+      "invocaciones": {
+        "label": "Summons and Others",
+        "description": "Summon tickets, boxes, and all the other loose items.",
+        "readout": "tickets and boxes"
+      },
+      "recursos": {
+        "label": "Resources",
+        "description": "Copper, Energy, Darksteel, Speed-ups, Dragon Jade and more, by minimum amount.",
+        "readout": "accumulated stock"
       }
     },
     "pricingTitle": "One price, unlimited searches",
@@ -112,7 +142,23 @@
     "faq4Q": "Do you offer refunds?",
     "faq4A": "No, all payments are final -- in part because cryptocurrency payments are irreversible by nature.",
     "faq5Q": "Is MIR4Hunter affiliated with Wemade or MIR4?",
-    "faq5A": "No. We're an independent tool that organizes public information from the xdraco.com marketplace -- not affiliated with, sponsored by, or endorsed by Wemade Co., Ltd. or xdraco.com."
+    "faq5A": "No. We're an independent tool that organizes public information from the xdraco.com marketplace -- not affiliated with, sponsored by, or endorsed by Wemade Co., Ltd. or xdraco.com.",
+    "referralsTitle": "Invite friends, you both win",
+    "referralsSubtitle": "One referral link -- a discount for whoever joins, recurring commission for whoever invites.",
+    "referralsInviteeTitle": "If you're invited",
+    "referralsInviteeBody": "20% off your first payment, using the link or code from whoever invited you.",
+    "referralsInviterTitle": "If you share",
+    "referralsInviterBody": "15% recurring commission on every payment the person you invited makes, for as long as they stay a customer -- not just the first one.",
+    "referralsCta": "Generate my referral link",
+    "referralsHint": "Free, generated in seconds from your account -- no follower minimum or manual approval.",
+    "referralModalTitle": "Welcome! A friend invited you",
+    "referralModalBody": "Create your account with this link and get 20% off your first payment. MIR4Hunter scans the xdraco.com marketplace around the clock and alerts you the moment the account you're looking for shows up.",
+    "referralModalCodeLabel": "Invitation code",
+    "referralModalCta": "Create my account with 20% off",
+    "promoModalTitle": "New! Invite friends, you both win",
+    "promoModalBody": "Share your referral link: anyone who signs up with it gets 20% off their first payment, and you earn 15% recurring commission on every payment they make for as long as they stay a customer.",
+    "promoModalCta": "Create my free account",
+    "promoModalDismiss": "Not now"
   },
   "Register": {
     "title": "Create account",
@@ -123,13 +169,12 @@
     "optional": "optional",
     "referralCode": "Referral code",
     "referralCodePlaceholder": "e.g. TILTOGAMES",
-    "referralCodeHint": "If someone invited you, enter their code here and get 10% off your first payment.",
+    "referralCodeHint": "If someone invited you, enter their code here and get 20% off your first payment.",
     "submit": "Create account",
     "submitting": "Creating...",
     "haveAccount": "Already have an account?",
     "loginLink": "Log in",
     "errorGeneric": "Unexpected error",
-    "errorSession": "Could not start the session",
     "googleButton": "Continue with Google",
     "orDivider": "or with your email",
     "errorGoogle": "Couldn't continue with Google -- try again",
@@ -139,8 +184,15 @@
       "CAPTCHA_FAILED": "We couldn't verify you're human -- try again",
       "EMAIL_ALREADY_EXISTS": "There's already an account with that email",
       "INVALID_REFERRAL_CODE": "That referral code doesn't exist -- check it or leave it empty",
+      "TERMS_NOT_ACCEPTED": "You need to accept the Terms and Privacy Policy to create an account",
       "UNKNOWN": "Couldn't create the account, try again"
-    }
+    },
+    "acceptTermsLabel": "I agree to the <terms>Terms and Conditions</terms> and the <privacy>Privacy Policy</privacy>",
+    "verifyTitle": "Confirm your email",
+    "verifySentMessage": "We sent a confirmation link to {email}. Tap it to activate your account and sign in.",
+    "resendCta": "Resend email",
+    "resendSending": "Sending...",
+    "resendSent": "Sent! Check your inbox (and spam)."
   },
   "Login": {
     "title": "Log in",
@@ -155,7 +207,12 @@
     "googleButton": "Continue with Google",
     "orDivider": "or with your email",
     "errorGoogle": "Couldn't continue with Google -- try again",
-    "forgotPasswordLink": "Forgot your password?"
+    "googleTermsNotice": "By continuing, you agree to our <terms>Terms and Conditions</terms> and our <privacy>Privacy Policy</privacy>.",
+    "forgotPasswordLink": "Forgot your password?",
+    "errorEmailNotVerified": "You haven't confirmed your email yet -- check your inbox (and spam) to activate your account.",
+    "resendVerificationCta": "Resend confirmation email",
+    "resendVerificationSending": "Sending...",
+    "resendVerificationSent": "Sent! Check your inbox (and spam)."
   },
   "ForgotPassword": {
     "title": "Reset your password",
@@ -165,6 +222,13 @@
     "submitting": "Sending...",
     "sentMessage": "If that email has an account, we just sent a password reset link to it. Check your inbox (and spam folder).",
     "backToLogin": "← Back to log in"
+  },
+  "VerifyEmail": {
+    "title": "Confirming your email...",
+    "subtitle": "Give us a second, we're activating your account.",
+    "errorTitle": "We couldn't confirm your email",
+    "errorBody": "This link may have expired or already been used. Log in and ask us to resend the confirmation email.",
+    "loginLink": "Go to log in"
   },
   "ProfileMenu": {
     "account": "My account",
@@ -200,6 +264,7 @@
     "greeting": "Hi",
     "subscribed": "Your subscription is active, you can search every category.",
     "needsSubscription": "You need an active subscription to search. Every category is locked until you subscribe.",
+    "expiredSubscription": "Your subscription expired on {date} -- don't worry, nothing was taken from you: crypto payments don't auto-renew, so renew whenever you want to keep searching.",
     "subscribeButton": "Subscribe now",
     "marketTitle": "Market summary",
     "marketSubtitle": "A live sample of the latest xdraco listings -- not the whole market, just what we could scan right now.",
@@ -427,12 +492,17 @@
     "subscriptionStatus": "Subscription status",
     "active": "Active",
     "none": "No subscription",
+    "expiredLabel": "Expired",
     "needsSubscription": "You need to subscribe to be able to search.",
+    "expiredHint": "Expired on {date} -- don't worry, nothing was taken from you: crypto payments don't auto-renew, renew whenever you're ready.",
     "subscribeTooltip": "Crypto payments (NOWPayments) -- coming soon",
     "referralTitle": "Your referral link",
-    "referralHint": "Share it -- anyone who signs up with this link gets 10% off their first payment, and you earn a commission when they pay.",
+    "referralHint": "Share it -- anyone who signs up with this link gets 20% off their first payment, and you earn 15% commission on every payment they make for as long as they stay a customer, not just the first one.",
     "referralCopy": "Copy link",
     "referralCopied": "Copied!",
+    "applyReferralLabel": "Have a referral code?",
+    "applyReferralPlaceholder": "e.g. TILTOGAMES",
+    "applyReferralHint": "Optional -- gets you 20% off this payment.",
     "plansTitle": "Your plan",
     "plansSubtitle": "Full access -- unlimited searches across all 9 categories and email alerts.",
     "planMostChosen": "Most chosen",
@@ -444,7 +514,23 @@
     "monthlyFeature1": "Unlimited searches, 9 categories",
     "monthlyFeature2": "Email alerts",
     "monthlyFeature3": "Unlimited favorites",
-    "monthlyCta": "Choose monthly"
+    "monthlyCta": "Choose monthly",
+    "becomeAffiliateTitle": "Want to earn commission recommending MIR4Hunter?",
+    "becomeAffiliateBody": "Generate your own referral link: anyone who signs up with it gets 20% off their first payment, and you earn 15% recurring commission on every payment they make for as long as they stay a customer, not just the first one.",
+    "becomeAffiliateCta": "Generate my referral link",
+    "payoutOwedTitle": "Accumulated commission",
+    "payoutOwedHint": "What your referrals have generated that we haven't paid you yet.",
+    "payoutMinNotice": "You need at least $3.00 accumulated to request a payout.",
+    "payoutMethodLabel": "Payout method",
+    "payoutMethodUsdtBsc": "USDT (BSC network)",
+    "payoutMethodWemix": "WEMIX (WEMIX network)",
+    "payoutMethodBinanceId": "Binance ID",
+    "payoutDestinationLabel": "Wallet address or Binance ID",
+    "payoutSubmitCta": "Request payout",
+    "payoutPending": "Sending...",
+    "payoutErrorFallback": "We couldn't process the request -- check the details and try again.",
+    "payoutSlaHint": "We review and process requests within 24-48 hours.",
+    "payoutPendingNotice": "Your request for ${amount} is under review. We process it within 24-48 hours."
   },
   "Favoritos": {
     "back": "← Back to overview",
@@ -1843,16 +1929,16 @@
   },
   "Privacy": {
     "title": "Privacy Policy",
-    "lastUpdated": "Last updated: November 20, 2026",
+    "lastUpdated": "Last updated: December 2, 2026",
     "intro": "This Privacy Policy explains what data MIR4Hunter collects, how we use it, and what rights you have over it. By creating an account or using the service, you accept the practices described here.",
     "section1Title": "1. What MIR4Hunter is",
     "section1Body": "MIR4Hunter is an independent tool that organizes publicly available information from the xdraco.com marketplace about MIR4 game accounts and characters, to help you search, filter, and analyze those listings more effectively. MIR4Hunter is not affiliated with, sponsored by, or endorsed by Wemade Co., Ltd. or xdraco.com.",
     "section2Title": "2. What data we collect",
-    "section2Body": "We collect the data you give us directly: email and password when you register (handled via Firebase Authentication). We also store data generated by using the service: your saved searches, alert criteria, favorited accounts, and your subscription and payment status (date, amount, currency, status — never the full crypto transaction details, which are handled by a third party). Finally, we collect basic technical data (IP address, browser type, timestamps) for security and abuse-prevention purposes.",
+    "section2Body": "We collect the data you give us directly: name and email when you register (either with email and password, or with your Google account, handled via Firebase Authentication). If you take part in the referral program and request payout of an accumulated commission, we store the wallet address (USDT on the BSC network or WEMIX) or Binance ID you give us for that specific payout. We also store data generated by using the service: your saved searches, alert criteria, favorited accounts, referral code (if you signed up with one), and your subscription and payment status (date, amount, currency, status — never the full crypto transaction details, which are handled by a third party). Finally, we collect basic technical data (IP address, browser type, timestamps) for security and abuse-prevention purposes.",
     "section3Title": "3. What we do NOT collect",
-    "section3Body": "We do not store crypto wallet passwords, private keys, or payment card data. Cryptocurrency payments are processed through NOWPayments; we only receive confirmation of payment status, never your payment credentials.",
+    "section3Body": "We do not store crypto wallet passwords, private keys, or payment card data. Cryptocurrency payments are processed through NOWPayments; we only receive confirmation of payment status, never your payment credentials. The wallet address or Binance ID you give us to receive an affiliate commission is only a public payout destination -- we never ask for, and will never ask for, your private key or seed phrase.",
     "section4Title": "4. Who we share data with",
-    "section4Body": "We share data only with the providers that make the service possible: Firebase/Google Cloud (authentication and database), NOWPayments (cryptocurrency payment processing), and Cloudflare Turnstile (anti-bot verification on registration and login). We do not sell your personal data to third parties or use it for advertising.",
+    "section4Body": "We share data only with the providers that make the service possible: Firebase/Google Cloud (authentication and database), Google (if you choose to sign in with your Google account), NOWPayments (cryptocurrency payment processing), Cloudflare Turnstile (anti-bot verification on registration and login), and Zoho Mail (sending transactional emails, such as account or payment confirmation). We do not sell your personal data to third parties or use it for advertising.",
     "section5Title": "5. How long we keep your data",
     "section5Body": "We keep your data while your account is active. If you request account deletion, we erase your personal and usage data within a reasonable timeframe, except for records we must keep for accounting or legal obligations related to payments already processed.",
     "section6Title": "6. Your rights",
@@ -1868,12 +1954,12 @@
   },
   "Terms": {
     "title": "Terms & Conditions",
-    "lastUpdated": "Last updated: November 20, 2026",
+    "lastUpdated": "Last updated: December 2, 2026",
     "intro": "These Terms & Conditions govern your use of MIR4Hunter. By creating an account or using the service, you agree to be bound by them. If you do not agree, do not use the service.",
     "section1Title": "1. Description of the service",
     "section1Body": "MIR4Hunter is a search and analysis tool that organizes publicly available information from the xdraco.com marketplace about MIR4 game accounts and characters, to help you evaluate them before deciding on a purchase outside our platform. We do not sell MIR4 accounts, we are not a party to any transaction between buyer and seller on xdraco.com, and we are not affiliated with Wemade Co., Ltd. or xdraco.com.",
     "section2Title": "2. User accounts",
-    "section2Body": "You must be at least 18 years old to use MIR4Hunter. You are responsible for keeping your login credentials confidential and for all activity that occurs under your account.",
+    "section2Body": "You must be at least 18 years old to use MIR4Hunter. You are responsible for keeping your login credentials confidential and for all activity that occurs under your account. Accounts created with email and password must confirm the email address before being able to log in, as a measure against automated signups.",
     "section3Title": "3. Plans and subscription",
     "section3Body": "Access to search, filter, and analysis features requires an active monthly subscription. Payment is made in cryptocurrency through NOWPayments. Unlike a credit card, a cryptocurrency payment does NOT auto-renew: your access lasts exactly the paid period, and you must manually start a new payment to renew it.",
     "section4Title": "4. Refund policy: no refunds",
@@ -1894,7 +1980,9 @@
     "section11Body": "These Terms are governed by the laws of the Dominican Republic. Any dispute will be resolved before the competent courts of that jurisdiction.",
     "section12Title": "12. Changes to these terms",
     "section12Body": "We may update these Terms from time to time. Continued use of the service after a change means you accept the new terms.",
-    "section13Title": "13. Contact",
-    "section13Body": "For any questions about these Terms, write to us at contact@mir4hunter.com."
+    "section13Title": "13. Referral program and commissions",
+    "section13Body": "MIR4Hunter offers an optional referral program: any user can generate their own code/link to share. Whoever signs up with that code gets a one-time discount on their first payment, and whoever shared it earns a recurring commission on that person's real payments for as long as they remain a customer. Discount and commission percentages may change going forward at any time, without affecting what has already been credited. To collect an accumulated commission you must request it from your account (once a minimum accumulated amount is reached) and provide a wallet address (USDT on the BSC network or WEMIX) or your Binance ID; we manually review each request before paying it, within an estimated 24-48 hour window, and we may reject a request if we detect incorrect details or fraudulent activity, with no right to a claim as a result. We do not guarantee an exact payout amount, frequency, or timeframe.",
+    "section14Title": "14. Contact",
+    "section14Body": "For any questions about these Terms, write to us at contact@mir4hunter.com."
   }
 }

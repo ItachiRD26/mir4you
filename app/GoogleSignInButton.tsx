@@ -12,16 +12,22 @@ export default function GoogleSignInButton({
   onBeforeRedirect,
   redirectTo,
   locale,
+  disabled,
 }: {
   label: string;
   onError: (message: string) => void;
   onBeforeRedirect?: () => void;
   redirectTo: string;
   locale?: string;
+  // Pedido del dueño, dic 2026: "que el usuario tenga que aceptarlos al crear una cuenta"
+  // -- register/page.tsx lo usa para no dejar crear una cuenta por Google sin tildar el
+  // checkbox de Terminos/Privacidad primero (login/page.tsx no lo pasa, ahi no hace falta).
+  disabled?: boolean;
 }) {
   const [loading, setLoading] = useState(false);
 
   async function handleClick() {
+    if (disabled) return;
     setLoading(true);
     try {
       const credential = await signInWithPopup(clientAuth, googleProvider);
@@ -51,7 +57,7 @@ export default function GoogleSignInButton({
     <button
       type="button"
       onClick={handleClick}
-      disabled={loading}
+      disabled={loading || disabled}
       className="flex items-center justify-center gap-2.5 rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-medium text-text transition hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-50"
     >
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">

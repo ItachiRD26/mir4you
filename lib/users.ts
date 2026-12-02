@@ -20,7 +20,10 @@ export function buildNewUserDoc(input: {
   referredByCode?: string | null;
   referredByUid?: string | null;
   locale?: string | null;
-}): Omit<UserDoc, "createdAt"> & { createdAt: FirebaseFirestore.FieldValue } {
+}): Omit<UserDoc, "createdAt" | "termsAcceptedAt"> & {
+  createdAt: FirebaseFirestore.FieldValue;
+  termsAcceptedAt: FirebaseFirestore.FieldValue;
+} {
   return {
     email: input.email,
     name: input.name,
@@ -35,5 +38,11 @@ export function buildNewUserDoc(input: {
     referredByUid: input.referredByUid ?? null,
     firstPaymentDiscountUsed: false,
     preferredLocale: normalizeLocale(input.locale),
+    renewalReminderSentAt: null,
+    // Se estampa SIEMPRE que se crea una cuenta nueva, sin importar el metodo (email/
+    // password via api/auth/register, que exige el checkbox antes de llegar aca -- o
+    // Google via api/auth/session, que muestra el mismo aviso como texto junto al boton en
+    // vez de un checkbox aparte, ver register/page.tsx y login/page.tsx).
+    termsAcceptedAt: FieldValue.serverTimestamp(),
   };
 }

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
-import ThemeToggle from "@/app/ThemeToggle";
 import ProfileMenu from "@/app/ProfileMenu";
 import {
   AlertsIcon,
@@ -226,7 +225,6 @@ export default function DashboardShell({
             {/* Selector de idioma sacado del dashboard a proposito (pedido del dueño, dic
                 2026) -- se queda solo en el header de la landing, de ahi en adelante el
                 idioma que tiene la cuenta es el que se capturo en el registro. */}
-            <ThemeToggle />
             <ProfileMenu name={name} email={email} />
           </div>
         </header>

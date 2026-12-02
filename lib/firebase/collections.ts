@@ -21,7 +21,7 @@ export interface UserDoc {
   referredByCode: string | null;
   referredByUid: string | null;
   // Se pone en true la PRIMERA vez que se le registra un pago (ver lib/referrals.ts,
-  // recordPayment) -- evita que un usuario referido reciba el 10% de descuento mas de
+  // recordPayment) -- evita que un usuario referido reciba el descuento de referido mas de
   // una vez (ej. si cancela y vuelve a pagar un mes despues).
   firstPaymentDiscountUsed: boolean;
   // Capturado automaticamente del segmento de locale de la URL en el momento del
@@ -30,6 +30,17 @@ export interface UserDoc {
   // No hay pantalla para cambiarlo todavia; si hace falta mas adelante, este es el campo a
   // exponer en un selector dentro de Cuenta.
   preferredLocale: "es" | "en" | "pt";
+  // Marca que ya se le mando el correo de "tu suscripcion vence pronto" para el CICLO
+  // ACTUAL (ver sendRenewalReminders en lib/subscriptions.ts) -- evita que el cron horario
+  // se lo mande de nuevo cada hora mientras sigue dentro de la ventana de recordatorio. Se
+  // resetea a null cada vez que se registra un pago nuevo (ver recordPayment en
+  // lib/referrals.ts), asi el proximo ciclo tiene su propio recordatorio.
+  renewalReminderSentAt: Timestamp | null;
+  // Pedido del dueño, dic 2026: "que el usuario tenga que aceptarlos al crear una cuenta"
+  // (Terminos y Politica de Privacidad) -- se estampa UNA sola vez, al crear la cuenta (ver
+  // buildNewUserDoc en lib/users.ts), nunca se vuelve a tocar. Sirve de respaldo real de
+  // cuando acepto, no solo un booleano sin fecha.
+  termsAcceptedAt: Timestamp | null;
 }
 
 // Guarda el ULTIMO set de filtros que el usuario uso en una categoria de busqueda, para
@@ -141,6 +152,16 @@ export interface JobStateDoc {
   lastSummary: Record<string, unknown>;
 }
 
+// Numeros REALES que muestra la landing (dic 2026, pedido del dueño: "los numeros de
+// busqueda de cuentas debe ser un numero real" -- antes heroStatValue era un texto fijo en
+// messages/*.json). Un solo doc (id "landing"), actualizado al final de cada corrida de
+// scanFullCatalog (lib/engine/catalogScan.ts) con un count() barato sobre nft_cache en vez
+// de que la landing misma tenga que contar nada en cada visita.
+export interface SiteStatsDoc {
+  totalListings: number;
+  updatedAt: Timestamp;
+}
+
 // Un pago registrado para un usuario -- se escribe tanto a mano desde el panel de admin
 // (boton "Registrar pago", recordedBy: "admin-manual") como por el webhook real de
 // NOWPayments (recordedBy: "nowpayments", ver app/api/payments/nowpayments/webhook).
@@ -183,9 +204,40 @@ export interface ReferralDoc {
   commissionPaidOutUsd: number;
 }
 
+// Como se le paga una comision a un afiliado (pedido del dueño, dic 2026: "los usuarios
+// para los pagos deben poner una direccion de deposito de USDT en la RED BSC o una
+// direccion de WEMIX en la RED de wemix o en su efecto un BINANCE ID" -- exactamente estas
+// 3 opciones, nada de texto libre). Las 3 redes son suficiente para que el dueño pague a
+// mano desde su propia wallet/exchange; no hay integracion automatica con NOWPayments para
+// esto (pedido explicito: "en vez de 100% automatico que estos pagos vayan al panel admin
+// para revision").
+export type PayoutMethod = "usdt_bsc" | "wemix" | "binance_id";
+
+// Una solicitud de pago de comision hecha por un afiliado -- reemplaza el flujo anterior de
+// "nos vamos a poner en contacto para coordinar el pago" (ver commissionEarnedEmail en
+// lib/emailTemplates.ts) por algo que el dueño revisa el mismo desde /admin, con un SLA de
+// 24-48hs (pedido del dueño). "amountUsd" es una FOTO del saldo debido en el momento de la
+// solicitud (ver requestPayout en lib/referrals.ts) -- nunca se recalcula sola, asi que si
+// llegan mas comisiones despues de pedir el pago no inflan esta solicitud ya hecha.
+export interface PayoutRequestDoc {
+  uid: string;
+  amountUsd: number;
+  method: PayoutMethod;
+  // Direccion de wallet (USDT BSC / WEMIX) o Binance ID segun "method" -- un solo campo,
+  // el formato esperado depende del metodo (ver validatePayoutDestination en
+  // lib/referrals.ts).
+  destination: string;
+  status: "pending" | "paid" | "rejected";
+  requestedAt: Timestamp;
+  reviewedAt: Timestamp | null;
+  reviewedBy: string | null;
+  rejectionReason: string | null;
+}
+
 export const usersCol = db.collection("users");
 export const paymentsCol = db.collection("payments");
 export const referralsCol = db.collection("referrals");
+export const payoutRequestsCol = db.collection("payout_requests");
 // Mapa codigo -> influencerUid, id del doc = el codigo en mayusculas ("TILTOGAMES").
 // Separado de users/{uid}.referralCode a proposito: buscar "quien es el dueño de este
 // codigo" en el registro es un simple doc.get() por id (sin indices compuestos ni
@@ -199,3 +251,4 @@ export const searchFiltersCol = db.collection("search_filters");
 export const searchJobsCol = db.collection("search_jobs");
 export const nftCacheCol = db.collection("nft_cache");
 export const jobStateCol = db.collection("job_state");
+export const siteStatsCol = db.collection("site_stats");

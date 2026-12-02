@@ -3,6 +3,7 @@ import { adminAuth } from "@/lib/firebase/admin";
 import { usersCol, type UserDoc } from "@/lib/firebase/collections";
 import { sendMail } from "@/lib/email";
 import { passwordResetEmail } from "@/lib/emailTemplates";
+import { isEmailThrottled } from "@/lib/emailThrottle";
 import { normalizeLocale } from "@/lib/users";
 import { SITE_URL } from "@/lib/siteUrl";
 
@@ -24,9 +25,18 @@ export async function POST(request: Request) {
   // Siempre devolvemos ok:true exista o no el email -- mismo criterio anti-enumeracion
   // que tenia el flujo anterior (ver comentario que tenia forgot-password/page.tsx): este
   // formulario nunca debe poder usarse para averiguar que emails estan registrados.
-  if (email && email.includes("@")) {
+  if (email && email.includes("@") && !(await isEmailThrottled(email))) {
     try {
       const userRecord = await adminAuth.getUserByEmail(email);
+
+      // Auditoria de seguridad dic 2026: si alguien te robo la sesion, antes esa sesion
+      // robada seguia funcionando hasta que expirara sola (14 dias) aunque resetearas la
+      // contraseña -- este flujo usa la pagina de accion alojada por Firebase, no una
+      // propia, asi que no hay un paso de "el reset se completo" donde enganchar esto. En
+      // cambio, se revoca ACA, apenas se PIDE el reset -- mata cualquier sesion existente
+      // (robada o no) de una, sin esperar a que el link se llegue a usar.
+      await adminAuth.revokeRefreshTokens(userRecord.uid);
+
       const resetLink = await adminAuth.generatePasswordResetLink(email, { url: `${SITE_URL}/login` });
       const userDoc = (await usersCol.doc(userRecord.uid).get()).data() as UserDoc | undefined;
       const name = userDoc?.name || userRecord.displayName || "";

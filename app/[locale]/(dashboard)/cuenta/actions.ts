@@ -1,20 +1,30 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { usersCol, type UserDoc } from "@/lib/firebase/collections";
 import { getCurrentUser } from "@/lib/firebase/session";
 import { createInvoice, getPaymentStatus, parseOrderId } from "@/lib/nowpayments";
-import { priceForPlan, type PlanKey } from "@/lib/pricing";
-import { recordPayment } from "@/lib/referrals";
+import { isValidPlan, priceForPlan } from "@/lib/pricing";
+import { becomeAffiliate, linkReferralIfMissing, recordPayment, requestPayout } from "@/lib/referrals";
 import { localeUrl } from "@/lib/siteUrl";
 import { routing } from "@/i18n/routing";
 
 export async function subscribeAction(formData: FormData): Promise<void> {
-  const plan = String(formData.get("plan")) as PlanKey;
+  const plan = String(formData.get("plan"));
   const locale = String(formData.get("locale") || routing.defaultLocale);
+  // Opcional, solo tiene efecto si el usuario TODAVIA no tiene un referido vinculado (ver
+  // linkReferralIfMissing) -- cubre a quien se registro sin el codigo a mano y lo consigue
+  // recien ahora, al momento de pagar.
+  const referralCode = String(formData.get("referralCode") || "").trim();
 
   const user = await getCurrentUser();
   if (!user) redirect(localeUrl("/login", locale, routing.defaultLocale));
+  if (!isValidPlan(plan)) redirect(localeUrl("/cuenta", locale, routing.defaultLocale));
+
+  if (referralCode) {
+    await linkReferralIfMissing(user.uid, referralCode);
+  }
 
   const userSnap = await usersCol.doc(user.uid).get();
   const userDoc = userSnap.data() as UserDoc | undefined;
@@ -73,4 +83,35 @@ export async function reconcileNowPaymentsReturn(npId: string, expectedUserId: s
     console.error(`reconcileNowPaymentsReturn: no se pudo reconciliar NP_id=${npId}:`, err);
     return false;
   }
+}
+
+// El uid SIEMPRE viene de la sesion (getCurrentUser), nunca de un campo del formulario --
+// asi nadie puede generarle un codigo de afiliado a otra cuenta pasando un uid ajeno.
+export async function becomeAffiliateAction(formData: FormData): Promise<{ error?: string }> {
+  const locale = String(formData.get("locale") || routing.defaultLocale);
+  const user = await getCurrentUser();
+  if (!user) return { error: "NOT_LOGGED_IN" };
+
+  const result = await becomeAffiliate(user.uid);
+  if ("error" in result) return { error: result.error };
+
+  revalidatePath(localeUrl("/cuenta", locale, routing.defaultLocale));
+  return {};
+}
+
+// Mismo cuidado: el uid viene de la sesion, no del formulario. El monto tampoco -- lo
+// recalcula requestPayout server-side a partir del saldo real (ver lib/referrals.ts), el
+// formulario solo manda el metodo de pago y la direccion/ID de destino.
+export async function requestPayoutAction(formData: FormData): Promise<{ error?: string }> {
+  const locale = String(formData.get("locale") || routing.defaultLocale);
+  const user = await getCurrentUser();
+  if (!user) return { error: "NOT_LOGGED_IN" };
+
+  const method = String(formData.get("method") || "");
+  const destination = String(formData.get("destination") || "");
+  const result = await requestPayout(user.uid, method, destination);
+  if (result.error) return { error: result.error };
+
+  revalidatePath(localeUrl("/cuenta", locale, routing.defaultLocale));
+  return {};
 }

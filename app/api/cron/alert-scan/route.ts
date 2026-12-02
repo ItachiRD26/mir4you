@@ -3,10 +3,11 @@ import { runAlertScan } from "@/lib/alerts";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-// runAlertScan tiene su propio presupuesto interno de 45s (ver RUN_BUDGET_MS en
-// lib/alerts.ts) -- mismo margen que catalog-scan/detail-backfill, le da aire a Vercel
-// para no cortar a mitad de un sendMail/batch.commit en curso.
-export const maxDuration = 60;
+// runAlertScan tiene su propio presupuesto interno (ver RUN_BUDGET_MS en lib/alerts.ts) --
+// mismo margen que catalog-scan/detail-backfill, le da aire a Vercel para no cortar a
+// mitad de un sendMail/batch.commit en curso. Subido al doble (60s -> 120s) dic 2026, junto
+// con el resto de los crons, al confirmar Vercel Pro.
+export const maxDuration = 120;
 
 function isAuthorized(request: Request): boolean {
   const secret = process.env.CRON_SECRET;
