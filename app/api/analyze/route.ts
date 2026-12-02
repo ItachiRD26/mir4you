@@ -41,6 +41,9 @@ export async function GET(request: Request) {
 
     return NextResponse.json({ ...analysis, precio_usd, last_sale_usd });
   } catch (err) {
+    // No logueaba nada -- cuando esto falla de verdad (API de MIR4 caida/lenta), no habia
+    // forma de confirmarlo despues en los logs de Vercel, solo el reporte a ojo del dueño.
+    console.error(`api/analyze: fallo analizando seq=${seqOrUrl}:`, err);
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "No se pudo analizar la cuenta" },
       { status: 400 },

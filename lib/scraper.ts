@@ -149,7 +149,16 @@ async function fetchJson<T>(url: string, attempts = 3): Promise<T> {
       if (i < attempts - 1) await sleep(1500);
     }
   }
-  throw lastError;
+  // Bug real reportado por el dueño (dic 2026: "analizar cuenta falla????", el server de
+  // MIR4 andaba inestable) -- hasta aca, el mensaje que le llegaba al usuario era el error
+  // tecnico crudo ("fetch failed", sin mas contexto, via analizar/page.tsx -> api/analyze/
+  // route.ts, que devuelve err.message tal cual). Se agotaron los 3 reintentos de arriba,
+  // asi que esto ya es un fallo real de conexion, no un hiccup puntual -- se envuelve en un
+  // mensaje que el usuario pueda entender, conservando el error original como "cause" para
+  // que siga apareciendo completo en los logs del servidor.
+  throw new Error("La API de MIR4 no está respondiendo ahora mismo -- probá de nuevo en unos minutos.", {
+    cause: lastError,
+  });
 }
 
 function buildListUrl(
