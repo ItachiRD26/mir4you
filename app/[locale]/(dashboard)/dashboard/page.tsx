@@ -1,6 +1,5 @@
 import Image from "next/image";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
 import SubscribeModal from "@/app/SubscribeModal";
 import { isSubscriptionActive } from "@/lib/access";
 import { getCurrentUser } from "@/lib/firebase/session";
@@ -9,8 +8,8 @@ import { scanListCandidates } from "@/lib/engine/catalogScan";
 import { getWemixUsdRate } from "@/lib/priceRate";
 import { isNftStillListed } from "@/lib/scraper";
 import type { ListCandidate, WatcherConfig } from "@/lib/types";
-import { AccountAvatar, CLASS_ACCENT, CLASS_LABELS, ExternalLinkIcon, PowerIcon } from "@/app/shared";
 import { AnalyzeIcon, PriceTagIcon, TrendIcon } from "@/app/CategoryIcons";
+import LatestListingCard from "@/app/LatestListingCard";
 
 // Sin esto, Next cacheaba la respuesta entera de la pagina (confirmado en vivo: header
 // "x-nextjs-cache: HIT" en requests nuevas) -- una vez que el escaneo de mercado devolvia
@@ -257,56 +256,16 @@ export default async function DashboardPage() {
               <p className="max-w-xs text-sm text-text-dim">{t("marketUnavailable")}</p>
             </div>
           ) : (
-          <div className="flex flex-col divide-y divide-line">
-            {latest.map((c) => {
-              const accent = CLASS_ACCENT[c.classId] ?? "#6b7280";
-              return (
-                <div
-                  key={c.id}
-                  className="group relative flex items-center gap-3 overflow-hidden px-5 py-3 transition hover:bg-surface-hover"
-                >
-                  <span
-                    className="absolute inset-y-0 left-0 w-0.5 opacity-70 transition group-hover:opacity-100"
-                    style={{ background: accent }}
-                  />
-                  <AccountAvatar clase={c.classId} powerScore={c.powerScore} size={40} />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm text-text">
-                      Lv. {c.level} · {CLASS_LABELS[c.classId] ?? c.classId}
-                    </p>
-                    <p className="flex items-center gap-1 text-[11px] text-text-dim">
-                      <PowerIcon />
-                      {c.powerScore.toLocaleString("es")}
-                    </p>
-                  </div>
-                  <p className="shrink-0 font-data text-base font-medium text-accent tabular">
-                    ${(c.priceWemix * rate).toFixed(2)}
-                  </p>
-                  {/* Antes toda la fila era un solo <a> hacia xdraco -- pedido explicito
-                      del dueño: poder analizarla directo desde aca, sin tener que salir a
-                      xdraco primero. /analizar?seq= precarga y dispara el analisis solo
-                      (ver useEffect en analizar/page.tsx). */}
-                  <Link
-                    href={`/analizar?seq=${c.id}`}
-                    aria-label={t("analyzeAction")}
-                    title={t("analyzeAction")}
-                    className="shrink-0 rounded-full border border-line p-1.5 text-text-dim transition hover:border-accent hover:text-accent"
-                  >
-                    <AnalyzeIcon className="h-3.5 w-3.5" />
-                  </Link>
-                  <a
-                    href={c.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="xdraco"
-                    title="xdraco"
-                    className="shrink-0 rounded-full border border-line p-1.5 text-text-dim transition hover:border-accent hover:text-accent"
-                  >
-                    <ExternalLinkIcon className="h-3.5 w-3.5" />
-                  </a>
-                </div>
-              );
-            })}
+          <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 lg:grid-cols-6">
+            {latest.map((c) => (
+              <LatestListingCard
+                key={c.id}
+                candidate={c}
+                priceUsd={c.priceWemix * rate}
+                listedLabel={t("listedBadge")}
+                analyzeLabel={t("analyzeAction")}
+              />
+            ))}
           </div>
         )}
         </section>

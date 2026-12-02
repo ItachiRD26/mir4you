@@ -274,6 +274,7 @@
     "marketAvgPrice": "Preço médio",
     "latestListedTitle": "Últimas anunciadas",
     "analyzeAction": "Analisar",
+    "listedBadge": "Anunciada",
     "latestListedHint": "Power médio da amostra: {power}",
     "marketUnavailable": "Não conseguimos conectar com o mercado do MIR4 agora. Tenta de novo daqui a pouco."
   },

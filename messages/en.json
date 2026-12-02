@@ -274,6 +274,7 @@
     "marketAvgPrice": "Average price",
     "latestListedTitle": "Latest listed",
     "analyzeAction": "Analyze",
+    "listedBadge": "Listed",
     "latestListedHint": "Sample average power: {power}",
     "marketUnavailable": "We couldn't reach the MIR4 market right now. Try again in a bit."
   },
