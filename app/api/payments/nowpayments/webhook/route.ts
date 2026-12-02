@@ -1,19 +1,9 @@
 import { SDK_PAYMENT_STATUSES, type PaymentStatus } from "@nowpaymentsio/nowpayments-sdk-nodejs";
 import { NextResponse } from "next/server";
-import { verifyAndParseWebhook } from "@/lib/nowpayments";
-import type { PlanKey } from "@/lib/pricing";
+import { parseOrderId, verifyAndParseWebhook } from "@/lib/nowpayments";
 import { recordPayment } from "@/lib/referrals";
 
 export const runtime = "nodejs";
-
-// order_id lo armamos nosotros al crear la invoice (ver cuenta/actions.ts) como
-// "{uid}:{plan}:{nonce}" -- ":" nunca aparece en un uid de Firebase Auth, asi que separar
-// por el primer y segundo ":" es seguro.
-function parseOrderId(orderId: string): { userId: string; plan: PlanKey } | null {
-  const [userId, plan] = orderId.split(":");
-  if (!userId || plan !== "monthly") return null;
-  return { userId, plan };
-}
 
 // Tambien se acredita en "partially_paid" a proposito (cambio 30 nov 2026, caso real del
 // dueño): un pago en SHIBA quedo marcado como parcial por una diferencia de fracciones de
@@ -59,7 +49,12 @@ export async function POST(request: Request) {
   }
 
   try {
-    await recordPayment({ userId: parsed.userId, plan: parsed.plan, recordedBy: "nowpayments" });
+    await recordPayment({
+      userId: parsed.userId,
+      plan: parsed.plan,
+      recordedBy: "nowpayments",
+      externalPaymentId: payment.payment_id ?? payment.id,
+    });
   } catch (err) {
     // Bug real encontrado 1 dic 2026: esto no tenia try/catch -- un recordPayment() que
     // tira (ej. usuario no encontrado) quedaba como una excepcion sin manejar, Next

@@ -151,6 +151,15 @@ export interface JobStateDoc {
 export interface PaymentDoc {
   userId: string;
   plan: "weekly" | "monthly" | "annual";
+  // id de pago de NOWPayments (payment_id) -- null para pagos cargados a mano desde el
+  // admin (recordedBy: "admin-manual"). Sirve como clave de idempotencia: el id del doc
+  // es `np_${externalPaymentId}` cuando este campo esta presente (ver recordPayment en
+  // lib/referrals.ts), asi que el MISMO pago de NOWPayments nunca se puede acreditar dos
+  // veces aunque dispare mas de un camino a la vez -- el webhook (que para esta cuenta
+  // confirmamos que no llega de forma confiable) Y el chequeo activo que hace /cuenta con
+  // el NP_id del redirect (ver cuenta/actions.ts, dic 2026: "la clave esta en como
+  // manejamos el NP").
+  externalPaymentId: string | null;
   amountUsd: number;
   discountApplied: boolean;
   createdAt: Timestamp;

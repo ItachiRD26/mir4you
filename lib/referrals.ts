@@ -101,15 +101,19 @@ export async function promoteToInfluencer(uid: string, desiredCode: string): Pro
 // El corazon de todo el sistema: registra un pago y aplica TODOS sus efectos en cadena --
 // extiende la suscripcion, marca el descuento de primer pago como usado si corresponde, y
 // si el pagador fue referido por alguien, actualiza el rollup de ese influencer (total
-// pagado, comision debida al 10%). Hoy SOLO lo llama la accion manual "Registrar pago" del
-// panel de admin (no existe un procesador de pagos conectado todavia, ver
-// NOWPAYMENTS_API_KEY sin usar en .env.example) -- el dia que haya un webhook real, ese
-// webhook llama a esta MISMA funcion en vez de reescribir la logica.
+// pagado, comision debida al 10%). La llaman tres caminos: la accion manual "Registrar
+// pago" del panel de admin, el webhook de NOWPayments, y el chequeo activo que hace
+// /cuenta con el NP_id del redirect de vuelta del checkout (ver cuenta/actions.ts, dic
+// 2026 -- el webhook para esta cuenta no llega de forma confiable). Los ultimos dos
+// pueden terminar llamando esto para el MISMO pago real -- por eso params.externalPaymentId
+// (el payment_id de NOWPayments) es la clave de idempotencia: si ya existe un PaymentDoc
+// con ese id, no se vuelve a acreditar.
 export async function recordPayment(params: {
   userId: string;
   plan: PlanKey;
   recordedBy: PaymentDoc["recordedBy"];
-}): Promise<{ amountUsd: number; discountApplied: boolean }> {
+  externalPaymentId?: string | null;
+}): Promise<{ amountUsd: number; discountApplied: boolean; alreadyRecorded: boolean }> {
   const userRef = usersCol.doc(params.userId);
   const userSnap = await userRef.get();
   if (!userSnap.exists) throw new Error("USER_NOT_FOUND");
@@ -129,12 +133,38 @@ export async function recordPayment(params: {
   const paymentDoc: Omit<PaymentDoc, "createdAt"> & { createdAt: FirebaseFirestore.FieldValue } = {
     userId: params.userId,
     plan: params.plan,
+    externalPaymentId: params.externalPaymentId ?? null,
     amountUsd,
     discountApplied,
     createdAt: FieldValue.serverTimestamp(),
     recordedBy: params.recordedBy,
   };
-  await paymentsCol.doc(`${params.userId}_${now}`).set(paymentDoc);
+
+  // Id determinista a partir del pago real de NOWPayments (en vez de `${userId}_${now}`)
+  // -- create() tira si el doc ya existe, asi que dos llamadas para el mismo pago (webhook
+  // + chequeo de /cuenta disparando casi a la vez) nunca pueden acreditar dos veces aunque
+  // las dos lleguen a pasar el chequeo previo de "no existe todavia".
+  const paymentRef = params.externalPaymentId
+    ? paymentsCol.doc(`np_${params.externalPaymentId}`)
+    : paymentsCol.doc(`${params.userId}_${now}`);
+
+  if (params.externalPaymentId) {
+    const existing = await paymentRef.get();
+    if (existing.exists) {
+      return { amountUsd: 0, discountApplied: false, alreadyRecorded: true };
+    }
+    try {
+      await paymentRef.create(paymentDoc);
+    } catch (err) {
+      const code = (err as { code?: number | string })?.code;
+      if (code === 6 || code === "already-exists") {
+        return { amountUsd: 0, discountApplied: false, alreadyRecorded: true };
+      }
+      throw err;
+    }
+  } else {
+    await paymentRef.set(paymentDoc);
+  }
 
   await userRef.update({
     subscriptionStatus: "active",
@@ -191,7 +221,7 @@ export async function recordPayment(params: {
     }
   }
 
-  return { amountUsd, discountApplied };
+  return { amountUsd, discountApplied, alreadyRecorded: false };
 }
 
 // Registra que el dueño ya le pago (por fuera de la app, en cripto/transferencia/lo que

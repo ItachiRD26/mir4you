@@ -3,8 +3,9 @@
 import { redirect } from "next/navigation";
 import { usersCol, type UserDoc } from "@/lib/firebase/collections";
 import { getCurrentUser } from "@/lib/firebase/session";
-import { createInvoice } from "@/lib/nowpayments";
+import { createInvoice, getPaymentStatus, parseOrderId } from "@/lib/nowpayments";
 import { priceForPlan, type PlanKey } from "@/lib/pricing";
+import { recordPayment } from "@/lib/referrals";
 import { localeUrl } from "@/lib/siteUrl";
 import { routing } from "@/i18n/routing";
 
@@ -30,4 +31,32 @@ export async function subscribeAction(formData: FormData): Promise<void> {
   });
 
   redirect(invoiceUrl);
+}
+
+// NOWPayments agrega "?NP_id={payment_id}" al volver al success_url del checkout -- antes
+// nada leia ese parametro, asi que la unica forma de que la suscripcion se acreditara era
+// esperar el webhook, que para esta cuenta confirmamos (nov/dic 2026) que no llega de
+// forma confiable pese a estar bien configurado de nuestro lado. Esto es el chequeo
+// activo: cuando /cuenta carga con un NP_id en la URL, le preguntamos a NOWPayments el
+// estado REAL de ESE pago puntual y lo acreditamos nosotros mismos si ya esta pagado, sin
+// esperar a que ellos nos avisen. Nunca tira -- si NOWPayments tarda, el id no existe
+// todavia, o la API falla, se ignora en silencio y la pagina se renderiza igual (el admin
+// siempre puede acreditarlo a mano como ultimo recurso).
+export async function reconcileNowPaymentsReturn(npId: string): Promise<void> {
+  try {
+    const payment = await getPaymentStatus(npId);
+    if (payment.status !== "paid" && payment.status !== "partially_paid") return;
+
+    const parsed = payment.order_id ? parseOrderId(payment.order_id) : null;
+    if (!parsed) return;
+
+    await recordPayment({
+      userId: parsed.userId,
+      plan: parsed.plan,
+      recordedBy: "nowpayments",
+      externalPaymentId: payment.payment_id ?? payment.id ?? npId,
+    });
+  } catch (err) {
+    console.error(`reconcileNowPaymentsReturn: no se pudo reconciliar NP_id=${npId}:`, err);
+  }
 }

@@ -5,9 +5,22 @@ import { usersCol, type UserDoc } from "@/lib/firebase/collections";
 import { SITE_URL } from "@/lib/siteUrl";
 import { UserAvatar } from "@/app/shared";
 import ReferralCodeCard from "@/app/ReferralCodeCard";
-import { subscribeAction } from "./actions";
+import { reconcileNowPaymentsReturn, subscribeAction } from "./actions";
 
-export default async function CuentaPage() {
+export default async function CuentaPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ NP_id?: string }>;
+}) {
+  // El usuario vuelve aca con ?NP_id=... apenas termina el checkout de NOWPayments --
+  // reconciliamos ANTES de leer userDoc para que si ya esta pagado, el estado de
+  // suscripcion que se muestra abajo ya salga "Activa" en esta misma carga de pagina, sin
+  // depender de que el webhook haya llegado (ver reconcileNowPaymentsReturn en ./actions.ts).
+  const { NP_id: npId } = await searchParams;
+  if (npId) {
+    await reconcileNowPaymentsReturn(npId);
+  }
+
   const user = await getCurrentUser();
   const userDoc = user ? ((await usersCol.doc(user.uid).get()).data() as UserDoc | undefined) : undefined;
   const t = await getTranslations("Cuenta");
