@@ -24,6 +24,7 @@ import { computeTradeableItemIds, getItemMatcher, inferGearTradeable } from "./p
 import { parseStatNumber } from "./pvpStats";
 import { BUILDING_DEFS } from "./buildingLevels";
 import { getCachedOrFetch } from "./engine/detailCache";
+import { nftCacheCol, type NftCacheDoc } from "./firebase/collections";
 
 // webapi.mir4global.com y wemixplay.com resuelven mal por IPv6 en muchas redes: el
 // primer intento de conexion se queda colgado ~10s probando IPv6 antes de caer a IPv4 y
@@ -1044,13 +1045,61 @@ export function extractSeq(input: string): string {
   return match ? match[1] : input.trim();
 }
 
+// Busca si esta cuenta ya aparece en nuestro propio cache de listados (ver writeListingBatch
+// en lib/engine/catalogScan.ts) -- si esta, ya sabemos su transportID sin pegarle en vivo a
+// xdraco. Pedido del dueño (dic 2026: "xdraco siempre anda jodido, necesito descargar
+// todo... para que todos puedan ver la info siempre"): es el primer paso para que Analizar
+// una cuenta que ya escaneamos no dependa de que la API de MIR4 este arriba en ese momento.
+async function findListingBySeq(seq: string): Promise<ListCandidate | null> {
+  try {
+    const snap = await nftCacheCol.where("dataType", "==", "listing").get();
+    for (const doc of snap.docs) {
+      try {
+        const candidate = JSON.parse((doc.data() as NftCacheDoc).payload) as ListCandidate;
+        if (candidate.id === seq) return candidate;
+      } catch {
+        // doc puntual con payload corrupto -- se ignora, no tira abajo la busqueda
+      }
+    }
+  } catch (err) {
+    console.error(`analyzeCharacter: error buscando seq=${seq} en el cache de listados:`, err);
+  }
+  return null;
+}
+
 // Analisis a demanda de UNA cuenta puntual (no pasa por el filtro de precio/nivel/clase
 // del ciclo automatico, el usuario pide la cuenta directamente). Muestra TODO lo
 // comerciable que tiene, no solo lo que matchea algun preset configurado -- a diferencia
 // de inspectInventory, que recorta a los itemFilters de la config.
 export async function analyzeCharacter(seqOrUrl: string): Promise<CharacterAnalysis> {
   const seq = extractSeq(seqOrUrl);
-  const summary = await fetchCharacterSummaryRaw(seq);
+  // Si la cuenta ya esta en nuestro cache de listados, el resumen (nombre/equipo puesto/
+  // nivel/clase) tambien puede venir del cache -- lo escribe detailBackfill.ts cada vez
+  // que procesa esta cuenta en su recorrida (ver backfillCharacterDetails abajo). Si todavia
+  // no tiene summary cacheado, esto hace el pedido en vivo UNA vez y lo deja guardado para
+  // la proxima. Solo si la cuenta ni siquiera esta en nuestro catalogo (nunca escaneada, o
+  // un seq/link invalido) se pide 100% en vivo, sin alternativa.
+  const cachedListing = await findListingBySeq(seq);
+  const summary = cachedListing
+    ? await getCachedOrFetch(cachedListing.transportID, "summary", () => fetchCharacterSummaryRaw(seq))
+    : await fetchCharacterSummaryRaw(seq);
+  return analyzeCharacterWithSummary(seq, summary);
+}
+
+// Variante para detailBackfill.ts, que YA conoce el transportID (viene del listado que esta
+// procesando) -- se salta por completo la busqueda de arriba y el pedido en vivo que
+// analyzeCharacter necesitaria para resolverlo desde cero. Antes, detailBackfill llamaba a
+// analyzeCharacter(candidate.url) tal cual: terminaba bajando el resumen completo (nombre/
+// equipo puesto) en CADA vuelta igual, pero lo tiraba sin guardarlo -- de ahi que Analizar
+// siguiera sin cache para ese dato aunque el backfill ya lo hubiera bajado hacia instantes.
+export async function backfillCharacterDetails(candidate: ListCandidate): Promise<void> {
+  const summary = await getCachedOrFetch(candidate.transportID, "summary", () =>
+    fetchCharacterSummaryRaw(candidate.id),
+  );
+  await analyzeCharacterWithSummary(candidate.id, summary);
+}
+
+async function analyzeCharacterWithSummary(seq: string, summary: CharacterSummary): Promise<CharacterAnalysis> {
   if (!summary.transportID) {
     throw new Error("No se encontro esa cuenta (verifica el seq o el link de xdraco)");
   }
@@ -1061,13 +1110,10 @@ export async function analyzeCharacter(seqOrUrl: string): Promise<CharacterAnaly
   // solo del transportID -- comparte cache con lo que ya haya pedido una busqueda PvP/
   // Mineros/Legendarios de esta misma cuenta (mismos dataType: "potential"/"stats"/etc),
   // asi Analizar una cuenta que ya aparecio en una busqueda reciente no vuelve a pagar
-  // esos requests. Quedan afuera a proposito:
+  // esos requests. Queda afuera a proposito:
   //   - stillListed (isNftStillListed): es justo el dato mas sensible a frescura de toda
   //     la cuenta, cachearlo por horas podria mostrarle al usuario una cuenta vendida
   //     como si siguiera disponible.
-  //   - fetchCharacterSummaryRaw (ya resuelto arriba, fuera de este Promise.all): necesita
-  //     el "seq" para encontrar el transportID en primer lugar -- no hay transportID
-  //     todavia con el que indexar el cache en ese punto (y es un solo request barato).
   const [
     invRes,
     resources,

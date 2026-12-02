@@ -1,7 +1,7 @@
 import { FieldValue } from "firebase-admin/firestore";
 import { readCachedListings } from "@/lib/engine/catalogScan";
 import { jobStateCol, nftCacheCol, type NftCacheDoc } from "@/lib/firebase/collections";
-import { analyzeCharacter } from "@/lib/scraper";
+import { backfillCharacterDetails } from "@/lib/scraper";
 import type { ListCandidate } from "@/lib/types";
 
 const JOB_NAME = "detail-backfill";
@@ -135,11 +135,16 @@ export async function backfillDetails(budgetMs: number = DEFAULT_BUDGET_MS): Pro
     try {
       const meta = await readDetailMeta(candidate.transportID);
       if (needsBackfill(candidate, meta)) {
-        // Carrera contra un timeout propio -- analyzeCharacter() en si no tiene limite de
-        // tiempo (ver lib/scraper.ts), asi que sin esto una sola cuenta colgada bloquea el
-        // chequeo de presupuesto de ahi abajo indefinidamente.
+        // Carrera contra un timeout propio -- backfillCharacterDetails() en si no tiene
+        // limite de tiempo (ver lib/scraper.ts), asi que sin esto una sola cuenta colgada
+        // bloquea el chequeo de presupuesto de ahi abajo indefinidamente. Usa
+        // backfillCharacterDetails (no analyzeCharacter) porque esta YA conoce el
+        // transportID del candidate -- se salta la resolucion por seq que analyzeCharacter
+        // necesitaria desde cero, y de paso deja el resumen (nombre/equipo puesto) guardado
+        // en cache para que Analizar lo pueda leer sin pedirlo en vivo (pedido del dueño:
+        // "necesito descargar todo... para que todos puedan ver la info siempre").
         await Promise.race([
-          analyzeCharacter(candidate.url),
+          backfillCharacterDetails(candidate),
           new Promise((_resolve, reject) =>
             setTimeout(() => reject(new Error("timeout analizando la cuenta")), ACCOUNT_TIMEOUT_MS),
           ),
