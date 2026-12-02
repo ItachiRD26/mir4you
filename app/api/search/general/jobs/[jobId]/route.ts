@@ -7,13 +7,27 @@ import type { WatcherConfig } from "@/lib/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export const maxDuration = 90;
+// Subido a 180s (igual que pvp/mineros/legendarios/analyze) al confirmar Vercel Pro --
+// mas margen real para que una tanda lenta pueda avanzar mas antes de tener que cortar.
+export const maxDuration = 180;
 
-// Cuantos candidatos se revisan en detalle por tanda -- corto a proposito (cada uno
-// puede tardar hasta ~15-20s reales contra la API de MIR4) para que una sola tanda nunca
-// se acerque al limite de duracion del servidor, sin importar cuantos candidatos falten
-// en total. El cliente llama a esto en loop hasta que el trabajo queda "done".
+// Cuantos candidatos se revisan en detalle por tanda COMO MUCHO -- pensado para que una
+// sola tanda nunca se acerque al limite de duracion del servidor en un dia normal. El
+// cliente llama a esto en loop hasta que el trabajo queda "done".
 const BATCH_SIZE = 3;
+
+// Bug real (dic 2026, reportado por el dueño: "en busqueda queda esto: Unexpected token
+// 'A', 'An error o'... is not valid JSON") -- checkGeneralCandidate atrapa sus propios
+// errores de red, pero cada candidato puede hacer VARIOS pedidos en vivo (inventario,
+// recursos, resumen, etc.), cada uno con sus propios reintentos (ver fetchJson en
+// lib/scraper.ts) -- un dia que la API de MIR4 anda lenta, 3 candidatos pueden tardar mas
+// de los 90s de maxDuration juntos. Cuando eso pasa, VERCEL mata la funcion a la fuerza
+// ANTES de que el codigo llegue a su propio return -- la respuesta que le llega al cliente
+// ya no es nuestro JSON, es la pagina de error generica de la plataforma ("An error
+// occurred..."), de ahi el "no es JSON valido". Mismo patron que ya se uso en
+// catalogScan.ts/detailBackfill.ts: cortar la tanda ANTES del limite real, nunca confiar en
+// que "unos pocos candidatos" siempre entran comodos en el tiempo disponible.
+const TICK_BUDGET_MS = 165_000;
 
 async function loadOwnedJob(jobId: string, uid: string) {
   const ref = searchJobsCol.doc(jobId);
@@ -66,14 +80,18 @@ export async function POST(request: Request, { params }: { params: Promise<{ job
   const config = job.data.criteria as unknown as WatcherConfig;
   const batch = job.data.candidates.slice(job.data.checkedCount, job.data.checkedCount + BATCH_SIZE);
 
+  const startedAt = Date.now();
   const newMatches = [];
+  let processed = 0;
   for (const candidate of batch) {
     if (request.signal.aborted) break;
+    if (Date.now() - startedAt > TICK_BUDGET_MS) break;
     const match = await checkGeneralCandidate(config, candidate, job.data.rate);
     if (match) newMatches.push(match);
+    processed++;
   }
 
-  const checkedCount = Math.min(job.data.checkedCount + batch.length, job.data.candidatesFound);
+  const checkedCount = Math.min(job.data.checkedCount + processed, job.data.candidatesFound);
   const matches = [...job.data.matches, ...newMatches];
   const status = checkedCount >= job.data.candidatesFound ? "done" : "running";
 

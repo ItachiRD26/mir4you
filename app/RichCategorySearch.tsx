@@ -584,6 +584,13 @@ export default function RichCategorySearch({
   const [viewMode, setViewMode] = useState<ViewMode>("list");
   const currentJobIdRef = useRef<string | null>(null);
   const stopRequestedRef = useRef(false);
+  // Bug real (dic 2026, reportado por el dueño: "no funciona el detener busqueda") --
+  // antes stopSearch solo ponia stopRequestedRef en true, pero el tick que YA estaba en
+  // vuelo (ver tickLoop abajo) seguia esperando su propio fetch hasta que terminara solo
+  // (podia tardar hasta 180s un dia que la API de MIR4 anda lenta) antes de que el loop
+  // volviera a chequear el flag. Este AbortController deja cortar ESE fetch puntual al
+  // toque, asi "Detener busqueda" responde de inmediato en vez de sentirse roto.
+  const tickAbortControllerRef = useRef<AbortController | null>(null);
   // Tira horizontal de "Seleccionados" (ver selectedStrip mas abajo) -- scroll con los
   // botones ‹/› en vez de obligar al usuario a arrastrar con el mouse/trackpad.
   const selectedStripRef = useRef<HTMLDivElement>(null);
@@ -660,8 +667,26 @@ export default function RichCategorySearch({
 
   async function tickLoop(jobId: string) {
     while (!stopRequestedRef.current) {
-      const res = await fetch(`/api/search/general/jobs/${jobId}`, { method: "POST" });
-      const data = await res.json();
+      const controller = new AbortController();
+      tickAbortControllerRef.current = controller;
+      let res: Response;
+      try {
+        res = await fetch(`/api/search/general/jobs/${jobId}`, { method: "POST", signal: controller.signal });
+      } catch (err) {
+        if (stopRequestedRef.current) break; // abortado a proposito por stopSearch, no es un error real
+        throw err;
+      }
+      // Bug real (dic 2026: "Unexpected token 'A', 'An error o'... is not valid JSON") --
+      // si el servidor se corta a la fuerza (timeout de la plataforma) antes de devolver
+      // su propio JSON, el body es la pagina de error generica de Vercel. res.json() tira
+      // un SyntaxError crudo en ese caso -- lo distinguimos aca para mostrar un mensaje
+      // que se entienda en vez del error de parseo tal cual.
+      let data;
+      try {
+        data = await res.json();
+      } catch {
+        throw new Error(t("errorGeneric"));
+      }
       if (!res.ok) throw new Error(data.error ?? t("errorGeneric"));
       setMatches(data.matches);
       setSearchMeta({ candidatesFound: data.candidatesFound, checked: data.checkedCount });
@@ -1159,6 +1184,7 @@ export default function RichCategorySearch({
   function stopSearch() {
     stopRequestedRef.current = true;
     setCancelled(true);
+    tickAbortControllerRef.current?.abort();
     if (currentJobIdRef.current) {
       fetch(`/api/search/general/jobs/${currentJobIdRef.current}`, { method: "DELETE" }).catch(() => {});
     }
@@ -1845,7 +1871,15 @@ export default function RichCategorySearch({
         {categories.length > 0 ? (
           <div className="flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-end sm:gap-5">
             <div className="min-w-0 flex-1">{selectedStrip}</div>
-            <div className="shrink-0">{searchBlock}</div>
+            {/* Bug real (dic 2026, reportado por el dueño con captura): sin un max-width
+                aca, el texto largo de searchingHint ("Checks ALL candidates...") empujaba
+                el ancho "natural" de este bloque hacia arriba -- al tener shrink-0, el
+                flex nunca lo dejaba angostarse de ese ancho, asi que le robaba casi todo
+                el espacio a selectedStrip (el de al lado, que SI se puede angostar), y el
+                texto de "Selected" terminaba una palabra por linea. Con un tope de ancho
+                real, el hint envuelve adentro de su propia columna en vez de ensanchar
+                todo el bloque. */}
+            <div className="shrink-0 sm:max-w-xs">{searchBlock}</div>
           </div>
         ) : (
           <div className="border-t border-line pt-6">{searchBlock}</div>
