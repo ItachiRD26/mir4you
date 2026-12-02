@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { ChevronDown, Lock } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -50,6 +51,7 @@ const CATEGORY_ICONS: Record<(typeof CATEGORY_KEYS)[number], React.ComponentType
 const STEP_KEYS = ["step1", "step2", "step3"] as const;
 const STAT_KEYS = ["stat1", "stat2", "stat3"] as const;
 const TERM_KEYS = ["term1", "term2", "term3", "term4", "term5", "term6", "term7", "term8"] as const;
+const FAQ_KEYS = ["faq1", "faq2", "faq3", "faq4", "faq5"] as const;
 
 export async function generateMetadata({
   params,
@@ -286,7 +288,13 @@ export default function LandingPage() {
       </section>
 
       {/* Vocabulario del juego -- ancla la herramienta en MIR4 especificamente, en vez
-          de un dashboard de filtros generico */}
+          de un dashboard de filtros generico. Cada termino se muestra con un candado
+          (idea tomada de mir4collection.com, dic 2026 -- "filtros premium visibles pero
+          bloqueados" -- a un visitante sin cuenta le mostramos la profundidad real de
+          filtros que tiene la herramienta en vez de solo describirla) -- no bloquea nada
+          de verdad aca (es la landing, nadie esta logueado), es la version "escaparate"
+          del mismo candado que ya ven los usuarios sin suscripcion en las paginas de
+          busqueda reales (ver needsPremiumButton en RichCategorySearch.tsx/buscar/*). */}
       <section className="mx-auto max-w-6xl px-5 py-16">
         <div className="panel-angular-sm border border-line bg-surface px-6 py-10 sm:px-10">
           <h2 className="max-w-lg font-headline text-2xl tracking-tight text-text sm:text-3xl">{t("vernacularTitle")}</h2>
@@ -295,12 +303,20 @@ export default function LandingPage() {
             {TERM_KEYS.map((key) => (
               <span
                 key={key}
-                className="rounded-full border border-legendary/40 bg-legendary-soft px-3.5 py-1.5 font-data text-sm text-legendary"
+                className="flex items-center gap-1.5 rounded-full border border-legendary/40 bg-legendary-soft px-3.5 py-1.5 font-data text-sm text-legendary"
               >
+                <Lock className="h-3 w-3 shrink-0 opacity-70" strokeWidth={2} />
                 {t(key)}
               </span>
             ))}
           </div>
+          <Link
+            href="/register"
+            className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline"
+          >
+            <Lock className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
+            {t("unlockHint")}
+          </Link>
         </div>
       </section>
 
@@ -366,6 +382,26 @@ export default function LandingPage() {
               {t("ctaStart")}
             </Link>
           </div>
+        </div>
+      </section>
+
+      {/* Preguntas frecuentes -- responde las objeciones justo despues del precio
+          (pedido del dueño, dic 2026, inspirado en el FAQ de mir4collection.com: "que
+          responda que desbloquea"). <details>/<summary> nativos en vez de un acordeon a
+          JS -- no hace falta useState para esto, y la pagina se queda 100% Server
+          Component. */}
+      <section className="mx-auto max-w-6xl px-5 pb-20">
+        <h2 className="font-headline text-2xl tracking-tight text-text sm:text-3xl">{t("faqTitle")}</h2>
+        <div className="mt-8 divide-y divide-line border-y border-line">
+          {FAQ_KEYS.map((key) => (
+            <details key={key} className="group py-5">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-headline text-base text-text marker:content-none [&::-webkit-details-marker]:hidden">
+                {t(`${key}Q`)}
+                <ChevronDown className="h-4 w-4 shrink-0 text-text-dim transition group-open:rotate-180" strokeWidth={2} />
+              </summary>
+              <p className="mt-2.5 max-w-2xl text-sm text-text-dim">{t(`${key}A`)}</p>
+            </details>
+          ))}
         </div>
       </section>
     </div>

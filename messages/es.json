@@ -84,7 +84,7 @@
       }
     },
     "pricingTitle": "Un precio, búsquedas ilimitadas",
-    "pricingSubtitle": "Suscribite por $6 al mes, pagando en cripto, y buscá sin límite en todas las categorías.",
+    "pricingSubtitle": "Suscribite por $2.99 al mes, pagando en cripto, y buscá sin límite en todas las categorías.",
     "perMonth": "/ mes",
     "feature1": "Búsquedas ilimitadas en las 9 categorías",
     "feature2": "Alertas por correo, sin tener la web abierta",
@@ -100,7 +100,19 @@
     "term5": "Ancient Coin",
     "term6": "Darksteel",
     "term7": "Old Silver",
-    "term8": "Potential PvP"
+    "term8": "Potential PvP",
+    "unlockHint": "Desbloqueá estos filtros y más de 30 en total -- creá tu cuenta",
+    "faqTitle": "Preguntas frecuentes",
+    "faq1Q": "¿Qué incluye la suscripción?",
+    "faq1A": "Acceso ilimitado a las 9 categorías de búsqueda, alertas por correo cuando aparece una cuenta que matchea tus filtros, y favoritos ilimitados para seguir cuentas puntuales.",
+    "faq2Q": "¿Cómo pago?",
+    "faq2A": "100% en criptomonedas (USDT, BTC, ETH y más) a través de NOWPayments. No pedimos tarjeta ni datos bancarios.",
+    "faq3Q": "¿Se renueva sola la suscripción?",
+    "faq3A": "No. Al ser un pago en cripto, no se puede cobrar de forma automática -- tu acceso dura exactamente el período pagado y vos decidís cuándo renovarlo.",
+    "faq4Q": "¿Hay reembolsos?",
+    "faq4A": "No, todos los pagos son finales -- en parte porque los pagos en criptomonedas son irreversibles por naturaleza.",
+    "faq5Q": "¿MIR4Hunter está afiliado a Wemade o a MIR4?",
+    "faq5A": "No. Somos una herramienta independiente que organiza información pública del marketplace de xdraco.com -- sin afiliación, auspicio ni respaldo de Wemade Co., Ltd. ni de xdraco.com."
   },
   "Register": {
     "title": "Crear cuenta",
@@ -423,7 +435,7 @@
     "planComingSoon": "Próximamente",
     "monthlyName": "Mensual",
     "monthlyTagline": "El plan más elegido.",
-    "monthlyPrice": "$6",
+    "monthlyPrice": "$2.99",
     "monthlyPeriod": "/ mes",
     "monthlyFeature1": "Búsquedas ilimitadas, 9 categorías",
     "monthlyFeature2": "Alertas por correo",

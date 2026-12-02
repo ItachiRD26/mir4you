@@ -84,7 +84,7 @@
       }
     },
     "pricingTitle": "One price, unlimited searches",
-    "pricingSubtitle": "Subscribe for $6/month, paid in crypto, and search every category without limits.",
+    "pricingSubtitle": "Subscribe for $2.99/month, paid in crypto, and search every category without limits.",
     "perMonth": "/ month",
     "feature1": "Unlimited searches across all 9 categories",
     "feature2": "Email alerts, no need to keep the site open",
@@ -100,7 +100,19 @@
     "term5": "Ancient Coin",
     "term6": "Darksteel",
     "term7": "Old Silver",
-    "term8": "Potential PvP"
+    "term8": "Potential PvP",
+    "unlockHint": "Unlock these filters and 30+ more -- create your account",
+    "faqTitle": "Frequently asked questions",
+    "faq1Q": "What's included in the subscription?",
+    "faq1A": "Unlimited access to all 9 search categories, email alerts when an account matches your filters, and unlimited favorites to track specific accounts.",
+    "faq2Q": "How do I pay?",
+    "faq2A": "100% in cryptocurrency (USDT, BTC, ETH and more) through NOWPayments. We never ask for a card or bank details.",
+    "faq3Q": "Does the subscription auto-renew?",
+    "faq3A": "No. Since it's a crypto payment, it can't be charged automatically -- your access lasts exactly the period you paid for, and you decide when to renew.",
+    "faq4Q": "Do you offer refunds?",
+    "faq4A": "No, all payments are final -- in part because cryptocurrency payments are irreversible by nature.",
+    "faq5Q": "Is MIR4Hunter affiliated with Wemade or MIR4?",
+    "faq5A": "No. We're an independent tool that organizes public information from the xdraco.com marketplace -- not affiliated with, sponsored by, or endorsed by Wemade Co., Ltd. or xdraco.com."
   },
   "Register": {
     "title": "Create account",
@@ -423,7 +435,7 @@
     "planComingSoon": "Coming soon",
     "monthlyName": "Monthly",
     "monthlyTagline": "The most chosen plan.",
-    "monthlyPrice": "$6",
+    "monthlyPrice": "$2.99",
     "monthlyPeriod": "/ month",
     "monthlyFeature1": "Unlimited searches, 9 categories",
     "monthlyFeature2": "Email alerts",

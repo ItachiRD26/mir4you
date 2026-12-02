@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { subscribeAction } from "@/app/[locale]/(dashboard)/cuenta/actions";
 
-// Mismo plan unico que Cuenta/page.tsx (1 dic 2026, solo mensual $6), pero en un modal --
+// Mismo plan unico que Cuenta/page.tsx (1 dic 2026, solo mensual, $2.99 desde el mismo
+// dia), pero en un modal --
 // para que suscribirse desde el dashboard no obligue a navegar a otra pagina. Ambos lados
 // llaman al mismo subscribeAction (Server Action, ver cuenta/actions.ts), asi que el flujo
 // real (crear la invoice de NOWPayments y redirigir) es identico desde cualquiera de los
